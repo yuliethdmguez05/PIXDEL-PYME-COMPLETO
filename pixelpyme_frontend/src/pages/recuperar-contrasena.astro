@@ -1,7 +1,7 @@
 ---
-
 import "../styles/login.css";
 ---
+
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
@@ -13,302 +13,390 @@ import "../styles/login.css";
     <main class="login-container">
       <div class="login-card">
 
+        <!-- PASO 1 -->
+        <section id="paso1">
+          <div class="icon">🔐</div>
 
-    <!-- PASO 1 -->
-    <section id="paso1">
-      <div class="icon">🔐</div>
+          <h1>Recuperar contraseña</h1>
 
-      <h1>Recuperar contraseña</h1>
+          <p class="subtitle">
+            Ingresa tu correo electrónico para recibir un código de recuperación.
+          </p>
 
-      <p class="subtitle">
-        Ingresa tu correo electrónico para recibir un código de recuperación.
-      </p>
+          <form id="formCorreo">
+            <div class="input-group">
+              <label for="email">Correo electrónico</label>
+              <input
+                type="email"
+                id="email"
+                placeholder="Ingresa tu correo"
+                autocomplete="email"
+                required
+              />
+            </div>
 
-      <form id="formCorreo">
+            <button type="submit">Enviar código</button>
+          </form>
 
-        <div class="input-group">
-          <label for="email">Correo electrónico</label>
+          <div class="registro-link">
+            <a href="/inicioSeccion">← Volver al inicio de sesión</a>
+          </div>
 
-          <input
-            type="email"
-            id="email"
-            placeholder="Ingresa tu correo"
-            autocomplete="email"
-            required
-          />
-        </div>
+          <p id="mensajeCorreo"></p>
+        </section>
 
-        <button type="submit">
-          Enviar código
-        </button>
+        <!-- PASO 2 -->
+        <section id="paso2" style="display: none;">
+          <div class="icon">📩</div>
 
-      </form>
+          <h1>Verificar código</h1>
 
-      <div class="registro-link">
-        <a href="/inicioSeccion">
-          ← Volver al inicio de sesión
-        </a>
+          <p class="subtitle">
+            Hemos enviado un código de 6 dígitos a tu correo electrónico.
+          </p>
+
+          <form id="formCodigo">
+            <div class="input-group">
+              <label for="codigo">Código de recuperación</label>
+              <input
+                type="text"
+                id="codigo"
+                placeholder="Ingresa el código"
+                maxlength="6"
+                inputmode="numeric"
+                required
+              />
+            </div>
+
+            <button type="submit">Verificar código</button>
+          </form>
+
+          <div class="registro-link">
+            <a href="#" id="volverCorreo">← Cambiar correo</a>
+          </div>
+
+          <p id="mensajeCodigo"></p>
+        </section>
+
+        <!-- PASO 3 -->
+        <section id="paso3" style="display: none;">
+          <div class="icon">🔑</div>
+
+          <h1>Nueva contraseña</h1>
+
+          <p class="subtitle">
+            Crea una nueva contraseña para tu cuenta de PixelPyme.
+          </p>
+
+          <form id="formPassword">
+            <div class="input-group">
+              <label for="nuevaPassword">Nueva contraseña</label>
+
+              <div class="campo-password">
+                <input
+                  type="password"
+                  id="nuevaPassword"
+                  placeholder="Ingresa tu nueva contraseña"
+                  autocomplete="new-password"
+                  required
+                />
+
+                <button
+                  type="button"
+                  class="boton-ver-password"
+                  data-password="nuevaPassword"
+                  aria-label="Mostrar contraseña"
+                  aria-pressed="false"
+                >👁</button>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="confirmarPassword">Confirmar contraseña</label>
+
+              <div class="campo-password">
+                <input
+                  type="password"
+                  id="confirmarPassword"
+                  placeholder="Repite tu nueva contraseña"
+                  autocomplete="new-password"
+                  required
+                />
+
+                <button
+                  type="button"
+                  class="boton-ver-password"
+                  data-password="confirmarPassword"
+                  aria-label="Mostrar confirmación de contraseña"
+                  aria-pressed="false"
+                >👁</button>
+              </div>
+            </div>
+
+            <button type="submit">Cambiar contraseña</button>
+          </form>
+
+          <p id="mensajePassword"></p>
+        </section>
+
+        <!-- PASO 4 -->
+        <section id="paso4" style="display: none;">
+          <div class="icon">✅</div>
+
+          <h1>¡Contraseña actualizada!</h1>
+
+          <p class="subtitle">
+            Tu contraseña se cambió correctamente.
+          </p>
+
+          <button
+            type="button"
+            id="btnIniciarSesion"
+          >
+            Iniciar sesión
+          </button>
+        </section>
+
       </div>
-
-      <p id="mensajeCorreo"></p>
-    </section>
-
-
-    <!-- PASO 2 -->
-    <section id="paso2" style="display: none;">
-      <div class="icon">📩</div>
-
-      <h1>Verificar código</h1>
-
-      <p class="subtitle">
-        Hemos enviado un código de 6 dígitos a tu correo electrónico.
-      </p>
-
-      <form id="formCodigo">
-
-        <div class="input-group">
-          <label for="codigo">Código de recuperación</label>
-
-          <input
-            type="text"
-            id="codigo"
-            placeholder="Ingresa el código"
-            maxlength="6"
-            inputmode="numeric"
-            required
-          />
-        </div>
-
-        <button type="submit">
-          Verificar código
-        </button>
-
-      </form>
-
-      <div class="registro-link">
-        <a href="#" id="volverCorreo">
-          ← Cambiar correo
-        </a>
-      </div>
-
-      <p id="mensajeCodigo"></p>
-    </section>
-
-
-    <!-- PASO 3 -->
-    <section id="paso3" style="display: none;">
-      <div class="icon">🔑</div>
-
-      <h1>Nueva contraseña</h1>
-
-      <p class="subtitle">
-        Crea una nueva contraseña para tu cuenta de PixelPyme.
-      </p>
-
-      <form id="formPassword">
-
-        <div class="input-group">
-          <label for="nuevaPassword">Nueva contraseña</label>
-
-          <input
-            type="password"
-            id="nuevaPassword"
-            placeholder="Ingresa tu nueva contraseña"
-            required
-          />
-        </div>
-
-        <div class="input-group">
-          <label for="confirmarPassword">
-            Confirmar contraseña
-          </label>
-
-          <input
-            type="password"
-            id="confirmarPassword"
-            placeholder="Repite tu nueva contraseña"
-            required
-          />
-        </div>
-
-        <button type="submit">
-          Cambiar contraseña
-        </button>
-
-      </form>
-
-      <p id="mensajePassword"></p>
-    </section>
-
-
-    <!-- PASO 4 -->
-    <section id="paso4" style="display: none;">
-      <div class="icon">✅</div>
-
-      <h1>¡Contraseña actualizada!</h1>
-
-      <p class="subtitle">
-        Tu contraseña se cambió correctamente.
-      </p>
-
-      <button
-        type="button"
-        onclick="window.location.href='/inicioSeccion'"
-      >
-        Iniciar sesión
-      </button>
-    </section>
-
-  </div>
-</main>
-
-
-<script>
-  const paso1 = document.getElementById("paso1") as HTMLElement;
-  const paso2 = document.getElementById("paso2") as HTMLElement;
-  const paso3 = document.getElementById("paso3") as HTMLElement;
-  const paso4 = document.getElementById("paso4") as HTMLElement;
-
-  const formCorreo = document.getElementById("formCorreo") as HTMLFormElement;
-  const formCodigo = document.getElementById("formCodigo") as HTMLFormElement;
-  const formPassword = document.getElementById("formPassword") as HTMLFormElement;
-
-  const emailInput = document.getElementById("email") as HTMLInputElement;
-  const codigoInput = document.getElementById("codigo") as HTMLInputElement;
-
-  const nuevaPassword =
-    document.getElementById("nuevaPassword") as HTMLInputElement;
-
-  const confirmarPassword =
-    document.getElementById("confirmarPassword") as HTMLInputElement;
-
-  const mensajeCorreo =
-    document.getElementById("mensajeCorreo") as HTMLParagraphElement;
-
-  const mensajeCodigo =
-    document.getElementById("mensajeCodigo") as HTMLParagraphElement;
-
-  const mensajePassword =
-    document.getElementById("mensajePassword") as HTMLParagraphElement;
-
-  let correoUsuario = "";
-
-// PASO 1: ingresar correo y solicitar código al backend
-formCorreo?.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  correoUsuario = emailInput.value.trim();
-
-  if (!correoUsuario) {
-    mensajeCorreo.textContent =
-      "Ingresa tu correo electrónico.";
-    return;
-  }
-
-  mensajeCorreo.textContent = "Verificando correo...";
-
-  try {
-    const respuesta = await fetch(
-      "http://127.0.0.1:8001/api/recuperar",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          email: correoUsuario
-        })
-      }
-    );
-
-    const datos = await respuesta.json();
-
-    if (!respuesta.ok) {
-      mensajeCorreo.textContent =
-        datos.mensaje || "No se pudo procesar la solicitud.";
-      return;
-    }
-
-    console.log("Respuesta del backend:", datos);
-
-    mensajeCorreo.textContent = "";
-
-    paso1.style.display = "none";
-    paso2.style.display = "block";
-
-  } catch (error) {
-    console.error("Error conectando con el backend:", error);
-
-    mensajeCorreo.textContent =
-      "No se pudo conectar con el servidor.";
-  }
-});
-  // PASO 2: verificar código
-  formCodigo?.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const codigo = codigoInput.value.trim();
-
-    if (codigo.length !== 6) {
-      mensajeCodigo.textContent =
-        "El código debe tener 6 dígitos.";
-      return;
-    }
-
-    console.log("Código ingresado:", codigo);
-    console.log("Correo:", correoUsuario);
-
-    mensajeCodigo.textContent = "";
-
-    paso2.style.display = "none";
-    paso3.style.display = "block";
-  });
-
-
-  // VOLVER AL PASO 1
-  const volverCorreo =
-    document.getElementById("volverCorreo") as HTMLAnchorElement;
-
-  volverCorreo?.addEventListener("click", (event) => {
-    event.preventDefault();
-
-    paso2.style.display = "none";
-    paso1.style.display = "block";
-
-    mensajeCodigo.textContent = "";
-  });
-
-
-  // PASO 3: cambiar contraseña
-  formPassword?.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const passwordNueva = nuevaPassword.value;
-    const passwordConfirmada = confirmarPassword.value;
-
-    if (passwordNueva.length < 6) {
-      mensajePassword.textContent =
-        "La contraseña debe tener mínimo 6 caracteres.";
-      return;
-    }
-
-    if (passwordNueva !== passwordConfirmada) {
-      mensajePassword.textContent =
-        "Las contraseñas no coinciden.";
-      return;
-    }
-
-    console.log("Correo:", correoUsuario);
-    console.log("Nueva contraseña:", passwordNueva);
-
-    mensajePassword.textContent = "";
-
-    paso3.style.display = "none";
-    paso4.style.display = "block";
-  });
-</script>
-
-
-
+    </main>
+
+    <script>
+      const paso1 = document.getElementById("paso1") as HTMLElement;
+      const paso2 = document.getElementById("paso2") as HTMLElement;
+      const paso3 = document.getElementById("paso3") as HTMLElement;
+      const paso4 = document.getElementById("paso4") as HTMLElement;
+
+      const formCorreo =
+        document.getElementById("formCorreo") as HTMLFormElement;
+      const formCodigo =
+        document.getElementById("formCodigo") as HTMLFormElement;
+      const formPassword =
+        document.getElementById("formPassword") as HTMLFormElement;
+
+      const emailInput =
+        document.getElementById("email") as HTMLInputElement;
+      const codigoInput =
+        document.getElementById("codigo") as HTMLInputElement;
+      const nuevaPassword =
+        document.getElementById("nuevaPassword") as HTMLInputElement;
+      const confirmarPassword =
+        document.getElementById("confirmarPassword") as HTMLInputElement;
+
+      const mensajeCorreo =
+        document.getElementById("mensajeCorreo") as HTMLParagraphElement;
+      const mensajeCodigo =
+        document.getElementById("mensajeCodigo") as HTMLParagraphElement;
+      const mensajePassword =
+        document.getElementById("mensajePassword") as HTMLParagraphElement;
+
+      const volverCorreo =
+        document.getElementById("volverCorreo") as HTMLAnchorElement;
+      const btnIniciarSesion =
+        document.getElementById("btnIniciarSesion") as HTMLButtonElement;
+
+      const API = "http://127.0.0.1:8001";
+
+      let correoUsuario = "";
+      let codigoVerificado = "";
+
+      // Mostrar u ocultar las contraseñas con los botones del ojo.
+      document.querySelectorAll<HTMLButtonElement>(".boton-ver-password")
+        .forEach((boton) => {
+          boton.addEventListener("click", () => {
+            const idCampo = boton.dataset.password;
+
+            if (!idCampo) return;
+
+            const campo =
+              document.getElementById(idCampo) as HTMLInputElement | null;
+
+            if (!campo) return;
+
+            const mostrar = campo.type === "password";
+
+            campo.type = mostrar ? "text" : "password";
+            boton.setAttribute("aria-pressed", String(mostrar));
+            boton.setAttribute(
+              "aria-label",
+              mostrar ? "Ocultar contraseña" : "Mostrar contraseña"
+            );
+            boton.textContent = mostrar ? "" : "👁";
+          });
+        });
+
+      // PASO 1: solicitar código.
+      formCorreo.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        correoUsuario = emailInput.value.trim();
+
+        if (!correoUsuario) {
+          mensajeCorreo.textContent = "Ingresa tu correo electrónico.";
+          return;
+        }
+
+        mensajeCorreo.textContent = "Solicitando código...";
+
+        try {
+          const respuesta = await fetch(`${API}/api/recuperar`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              email: correoUsuario
+            })
+          });
+
+          const datos = await respuesta.json();
+
+          if (!respuesta.ok) {
+            mensajeCorreo.textContent =
+              datos.mensaje || "No se pudo solicitar el código.";
+            return;
+          }
+
+          mensajeCorreo.textContent = "";
+          codigoInput.value = "";
+
+          paso1.style.display = "none";
+          paso2.style.display = "block";
+        } catch (error) {
+          console.error("Error solicitando el código:", error);
+          mensajeCorreo.textContent =
+            "No se pudo conectar con el servidor.";
+        }
+      });
+
+      // PASO 2: verificar código.
+      formCodigo.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const codigo = codigoInput.value.trim();
+
+        if (!/^\d{6}$/.test(codigo)) {
+          mensajeCodigo.textContent =
+            "Ingresa un código válido de 6 dígitos.";
+          return;
+        }
+
+        mensajeCodigo.textContent = "Verificando código...";
+
+        try {
+          const respuesta = await fetch(`${API}/api/verificar-codigo`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              token: codigo
+            })
+          });
+
+          const datos = await respuesta.json();
+
+          if (!respuesta.ok) {
+            mensajeCodigo.textContent =
+              datos.mensaje ||
+              "El código es incorrecto o ha expirado.";
+            return;
+          }
+
+          codigoVerificado = codigo;
+          mensajeCodigo.textContent = "";
+
+          paso2.style.display = "none";
+          paso3.style.display = "block";
+        } catch (error) {
+          console.error("Error verificando el código:", error);
+          mensajeCodigo.textContent =
+            "No se pudo verificar el código.";
+        }
+      });
+
+      // Volver a ingresar el correo.
+      volverCorreo.addEventListener("click", (event) => {
+        event.preventDefault();
+
+        codigoVerificado = "";
+
+        paso2.style.display = "none";
+        paso1.style.display = "block";
+
+        mensajeCodigo.textContent = "";
+        mensajeCorreo.textContent = "";
+      });
+
+      // PASO 3: cambiar contraseña.
+      formPassword.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const passwordNueva = nuevaPassword.value;
+        const passwordConfirmada = confirmarPassword.value;
+
+        if (passwordNueva.length < 8) {
+          mensajePassword.textContent =
+            "La contraseña debe tener mínimo 8 caracteres.";
+          nuevaPassword.focus();
+          return;
+        }
+
+        if (passwordNueva !== passwordConfirmada) {
+          mensajePassword.textContent =
+            "Las contraseñas no coinciden.";
+          confirmarPassword.focus();
+          return;
+        }
+
+        if (!codigoVerificado) {
+          mensajePassword.textContent =
+            "Primero debes verificar el código de recuperación.";
+          return;
+        }
+
+        mensajePassword.textContent = "Actualizando contraseña...";
+
+        try {
+          const respuesta = await fetch(
+            `${API}/api/restablecer-password`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                token: codigoVerificado,
+                password: passwordNueva
+              })
+            }
+          );
+
+          const datos = await respuesta.json();
+
+          if (!respuesta.ok) {
+            mensajePassword.textContent =
+              datos.mensaje || "No se pudo cambiar la contraseña.";
+            return;
+          }
+
+          mensajePassword.textContent = "";
+          codigoVerificado = "";
+
+          formPassword.reset();
+
+          paso3.style.display = "none";
+          paso4.style.display = "block";
+        } catch (error) {
+          console.error("Error cambiando la contraseña:", error);
+          mensajePassword.textContent =
+            "No se pudo conectar con el servidor.";
+        }
+      });
+
+      // Ir al inicio de sesión.
+      btnIniciarSesion.addEventListener("click", () => {
+        window.location.href = "/inicioSeccion";
+      });
+    </script>
   </body>
 </html>

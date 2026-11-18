@@ -1,302 +1,179 @@
-
-
-    *.solicitud-seccion {
-
-      margin-top: 40px;
-
-      margin-bottom: 40px;
-
-    }
-
-
-
-    .descripcion-solicitud {
-
-      color: #737d91;
-
-      margin-bottom: 20px;
-
-      line-height: 1.5;
-
-    }
-
-
-
-    .solicitud-card {
-
-      background: white;
-
-      padding: 30px;
-
-      border-radius: 16px;
-
-      border:
-        1px solid
-        #e5e9f2;
-
-      box-shadow:
-        0 5px 20px
-        rgba(
-          2,
-          22,
-          112,
-          0.08
-        );
-
-      max-width: 800px;
-
-    }
-
-
-
-    .campo {
-
-      margin-bottom: 20px;
-
-    }
-
-
-
-    .campo label {
-
-      display: block;
-
-      margin-bottom: 8px;
-
-      color: #021670;
-
-      font-weight: bold;
-
-    }
-
-
-
-    .campo select,
-    .campo textarea {
-
-      width: 100%;
-
-      padding: 13px;
-
-      border:
-        1px solid
-        #dce1eb;
-
-      border-radius: 10px;
-
-      font-size: 15px;
-
-      font-family:
-        Arial,
-        Helvetica,
-        sans-serif;
-
-      outline: none;
-
-      background: white;
-
-    }
-
-
-
-    .campo select:focus,
-    .campo textarea:focus {
-
-      border-color: #021670;
-
-      box-shadow:
-        0 0 0 3px
-        rgba(
-          2,
-          22,
-          112,
-          0.08
-        );
-
-    }
-
-
-
-    .campo textarea {
-
-      resize: vertical;
-
-    }
-
-
-
-    .btn-solicitud {
-
-      width: 100%;
-
-      padding: 14px;
-
-      border: none;
-
-      border-radius: 10px;
-
-      background: #021670;
-
-      color: white;
-
-      font-size: 15px;
-
-      font-weight: bold;
-
-      cursor: pointer;
-
-      transition: 0.3s;
-
-    }
-
-
-
-    .btn-solicitud:hover {
-
-      background: #0632b8;
-
-      transform:
-        translateY(-2px);
-
-    }
-
-
-
-    #resultadoSolicitud {
-
-      text-align: center;
-
-      margin-top: 15px;
-
-      font-weight: bold;
-
-    }
-
-
-
-    /* =========================
-       RESPONSIVE
-    ========================= */
-
-    @media (max-width: 900px) {
-
-      .sidebar {
-
-        width: 210px;
-
-      }
-
-
-      .contenido {
-
-        padding: 25px;
-
-      }
-
-
-      .tarjetas {
-
-        grid-template-columns: 1fr;
-
-      }
-
-
-      .icono-bienvenida {
-
-        display: none;
-
-      }
-
-    }
-
-
-
-    @media (max-width: 650px) {
-
-      .contenedor {
-
-        flex-direction: column;
-
-      }
-
-
-      .sidebar {
-
-        width: 100%;
-
-        min-height: auto;
-
-      }
-
-
-      nav {
-
-        flex-direction: row;
-
-        flex-wrap: wrap;
-
-      }
-
-
-      .cerrar-sesion {
-
-        margin-top: 20px;
-
-      }
-
-
-      .topbar {
-
-        flex-direction: column;
-
-        align-items: flex-start;
-
-        gap: 20px;
-
-      }
-
-
-      .bienvenida {
-
-        padding: 25px;
-
-      }
-
-
-      .bienvenida h1 {
-
-        font-size: 28px;
-
-      }
-
-
-      .solicitud-card {
-
-        padding: 20px;
-
-      }
-
-    }
-
-
-    .boton-volver {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 20px;
-  background: #0b30ac;
-  color: white;
+:root {
+  --fondo: #f4f5f7;
+  --oscuro: #1a1a1a;
+  --amarillo: #e8d06e;
+  --amarillo-claro: #fdf6d8;
+  --ambar: #ffc107;
+  --texto: #1f2937;
+  --texto-suave: #6b7280;
+  --borde: #e5e7eb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, var(--amarillo-claro), transparent 45%),
+    var(--fondo);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--texto);
+}
+
+/* ===== Sección principal ===== */
+.solicitud-seccion {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 48px 20px 64px;
+}
+
+.solicitud-seccion h2 {
+  margin: 0 0 12px;
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--oscuro);
+}
+
+.boton-volver {
+  display: inline-block;
+  margin-bottom: 20px;
+  padding: 10px 20px;
+  background: #fff;
+  color: var(--oscuro);
+  font-size: 14px;
+  font-weight: 700;
   text-decoration: none;
-  border-radius: 10px;
-  font-size: 15px;
-  font-weight: 600;
-  transition: 0.3s;
-  border: 1px solid #4d6fe3;
+  border-radius: 999px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s, box-shadow 0.15s;
 }
 
 .boton-volver:hover {
-  background: #456be0;
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
 }
 
+.descripcion-solicitud {
+  margin: 0 0 28px;
+  color: var(--texto-suave);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* ===== Tarjeta del formulario ===== */
+.solicitud-card {
+  padding: 32px;
+  background: #fff;
+  border-radius: 20px;
+  border-top: 6px solid var(--amarillo);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.campo {
+  margin-bottom: 22px;
+}
+
+.campo label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--oscuro);
+}
+
+.campo select,
+.campo textarea {
+  width: 100%;
+  padding: 13px 16px;
+  background: #fafafa;
+  color: var(--texto);
+  font-family: inherit;
+  font-size: 15px;
+  border: 1.5px solid var(--borde);
+  border-radius: 12px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.campo select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231a1a1a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 44px;
+}
+
+.campo textarea {
+  resize: vertical;
+  min-height: 130px;
+  line-height: 1.5;
+}
+
+.campo textarea::placeholder {
+  color: #9ca3af;
+}
+
+.campo select:hover,
+.campo textarea:hover {
+  border-color: #d1d5db;
+}
+
+.campo select:focus,
+.campo textarea:focus {
+  background: #fff;
+  border-color: var(--ambar);
+  box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.2);
+}
+
+/* ===== Botón enviar ===== */
+.btn-solicitud {
+  width: 100%;
+  padding: 15px;
+  background: var(--oscuro);
+  color: var(--ambar);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.btn-solicitud:hover {
+  background: #000;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+}
+
+.btn-solicitud:active {
+  transform: translateY(0);
+}
+
+/* ===== Resultado (el color lo pone tu JS) ===== */
+#resultadoSolicitud {
+  min-height: 24px;
+  margin: 16px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ===== Móvil ===== */
+@media (max-width: 520px) {
+  .solicitud-seccion {
+    padding: 28px 16px 48px;
+  }
+
+  .solicitud-seccion h2 {
+    font-size: 24px;
+  }
+
+  .solicitud-card {
+    padding: 22px 18px;
+  }
+}

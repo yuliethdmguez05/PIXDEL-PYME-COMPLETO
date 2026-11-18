@@ -1,0 +1,493 @@
+:root {
+  --azul: #3b3f9e;
+  --azul-claro: #b4b8e0;
+  --fondo: #f4f6fb;
+}
+
+.factura {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 16px;
+  background: var(--fondo);
+  color: var(--azul);
+  font-family: Arial, Helvetica, sans-serif;
+  box-sizing: border-box;
+  box-shadow: 0 10px 30px rgba(59, 63, 158, 0.25);
+  border-radius: 6px;
+}
+
+body {
+  margin: 0;
+  padding-top: 20px;
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: white;
+}
+
+.encabezado {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  grid-template-areas:
+    "marca fotos productos marcas"
+    "datos datos datos datos";
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.marca {
+  grid-area: marca;
+}
+
+.marca-sub {
+  font-size: 0.8rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.marca-nombre {
+  font-size: 2.6rem;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 1px 1px 0 var(--azul-claro);
+}
+
+.fotos {
+  grid-area: fotos;
+  min-height: 70px;
+  background: var(--azul-claro);
+  border-radius: 4px;
+}
+
+.productos,
+.marcas {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.7rem;
+  font-weight: bold;
+}
+
+.productos {
+  grid-area: productos;
+}
+
+.marcas {
+  grid-area: marcas;
+  text-align: center;
+}
+
+.datos-negocio {
+  grid-area: datos;
+}
+
+.datos-negocio p {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.factura input {
+  font-family: inherit;
+  color: #222;
+}
+
+/* ---------- FRANJA ---------- */
+.franja {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.tipo {
+  display: grid;
+  grid-template-rows: auto auto;
+  grid-auto-flow: column;
+  gap: 4px 14px;
+  align-content: center;
+  background: var(--azul);
+  color: white;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-weight: bold;
+}
+
+.tipo label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tipo input {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  background: white;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.tipo input:checked {
+  background: var(--azul-claro);
+  box-shadow: inset 0 0 0 4px white;
+}
+
+.fecha {
+  flex: 1;
+}
+
+.fecha small {
+  display: block;
+  text-align: center;
+  font-size: 0.65rem;
+  font-weight: bold;
+}
+
+.dmy {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: white;
+  border: 2px solid var(--azul);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.dmy b {
+  background: var(--azul);
+  color: white;
+  font-size: 0.7rem;
+  text-align: center;
+  padding: 3px;
+}
+
+.dmy input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px;
+  border: none;
+  border-right: 1px solid var(--azul);
+  background: transparent;
+  text-align: center;
+}
+
+.dmy input:last-of-type {
+  border-right: none;
+}
+
+.numero {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  background: white;
+  border: 2px solid var(--azul);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.numero-titulo {
+  grid-column: 1 / -1;
+  background: var(--azul);
+  color: white;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: bold;
+  padding: 3px 8px;
+}
+
+.numero label {
+  padding: 0 6px;
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+
+.numero input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-size: 1.2rem;
+}
+
+/* ---------- PERSONAS ---------- */
+.personas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.fila {
+  display: flex;
+  gap: 12px;
+}
+
+.campo {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  font-weight: bold;
+}
+
+.campo-grande {
+  flex: 2.5;
+}
+
+.campo label {
+  white-space: nowrap;
+}
+
+.campo input {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 4px;
+  border: none;
+  border-bottom: 1px solid var(--azul);
+  background: transparent;
+  font-size: 1rem;
+}
+
+.campo input:focus {
+  outline: none;
+  border-bottom: 2px solid var(--azul);
+}
+
+/* ---------- DETALLE ---------- */
+.detalle {
+  border: 2px solid var(--azul);
+  border-radius: 10px;
+  overflow: hidden;
+  background: white;
+  margin-bottom: 8px;
+}
+
+.detalle table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.detalle th {
+  background: var(--azul-claro);
+  padding: 6px;
+  font-size: 1.1rem;
+}
+
+.detalle th:nth-child(1) {
+  width: 12%;
+}
+
+.detalle th:nth-child(3) {
+  width: 25%;
+}
+
+.detalle td {
+  padding: 0;
+  border: 1px solid var(--azul-claro);
+}
+
+.detalle td:first-child {
+  border-left: none;
+}
+
+.detalle td:last-child {
+  border-right: none;
+}
+
+.detalle td input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px;
+  border: none;
+  background: transparent;
+  font-size: 1rem;
+}
+
+.pie-detalle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 2px solid var(--azul);
+}
+
+.nota {
+  margin: 0;
+  padding: 8px;
+  align-self: center;
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+.totales {
+  display: flex;
+  flex-direction: column;
+  border-left: 2px solid var(--azul);
+}
+
+.total-fila {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.total-fila + .total-fila {
+  background: var(--azul-claro);
+  border-top: 2px solid var(--azul);
+}
+
+.total-fila input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-size: 1.1rem;
+  text-align: right;
+}
+
+/* ---------- CUOTAS ---------- */
+.cuotas {
+  border: 2px solid var(--azul);
+  border-radius: 10px;
+  overflow: hidden;
+  background: white;
+  margin-bottom: 8px;
+}
+
+.cuotas h2 {
+  margin: 0;
+  text-align: center;
+  font-size: 1.4rem;
+}
+
+.grupos-cuotas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.columna-cuotas {
+  display: flex;
+  flex-direction: column;
+}
+
+.columna-cuotas + .columna-cuotas {
+  border-left: 1px solid var(--azul-claro);
+}
+
+.cuota {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr;
+  align-items: center;
+  border-top: 1px solid var(--azul-claro);
+}
+
+.cuota span {
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.cuota input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 6px;
+  border: none;
+  background: transparent;
+}
+
+.cuota:nth-child(odd) input {
+  background: var(--azul-claro);
+}
+
+/* ---------- FIRMAS ---------- */
+.firmas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 2px solid var(--azul);
+  border-radius: 10px;
+  overflow: hidden;
+  background: white;
+}
+
+.firma {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px;
+  border-right: 1px solid var(--azul-claro);
+}
+
+.firma:last-child {
+  border-right: none;
+}
+
+.rol {
+  font-weight: bold;
+}
+
+.espacio-firma {
+  height: 70px;
+}
+
+.linea {
+  border-bottom: 1px solid var(--azul);
+}
+
+.huella {
+  position: absolute;
+  right: 12px;
+  bottom: 38px;
+  width: 44px;
+  height: 70px;
+  border: 2px solid var(--azul);
+  border-radius: 8px;
+}
+
+.huella + .linea {
+  margin-right: 56px;
+}
+
+.firma label {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+  font-weight: bold;
+}
+
+.firma label input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  border-bottom: 1px solid var(--azul-claro);
+  background: transparent;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: -1;
+  pointer-events: none;
+  transform: rotate(-20deg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='170'%3E%3Ctext x='10' y='50' font-family='Arial' font-weight='900' font-size='26' fill='%233b3f9e' fill-opacity='0.07'%3EEL TRIUNFO MER%3C/text%3E%3Ctext x='250' y='135' font-family='Arial' font-weight='900' font-size='26' fill='%233b3f9e' fill-opacity='0.07'%3EEL TRIUNFO MER%3C/text%3E%3C/svg%3E");
+}
+.fila-credito td:nth-child(2) {
+  font-weight: bold;
+  padding: 0 8px;
+}
+.fila-credito td span {
+  font-weight: bold;
+  margin-right: 6px;
+}
+
+.fila-credito td input {
+  width: 45%;
+  border: none;
+  border-bottom: 1px solid #3b3f9a;
+  background: transparent;
+  padding: 0 4px;
+}

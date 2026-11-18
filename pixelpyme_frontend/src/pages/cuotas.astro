@@ -1,0 +1,350 @@
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+          <a href="/Administrador" class="volver-inicio">← Volver al inicio</a>
+
+    <title>Cuotas — PixelPyme</title>
+  </head>
+
+  <body>
+    <!-- CONTENIDO EXCLUSIVO DE CUOTAS -->
+    <main class="contenido-unico">
+      <header class="encabezado">
+        <div>
+          <p class="saludo">Administración</p>
+          <h1>Cuotas</h1>
+        </div>
+      </header>
+
+      <section class="panel-lista">
+        <div class="barra-herramientas">
+          <input
+            type="search"
+            id="buscadorFacturas"
+            class="buscador"
+            placeholder="Buscar por cliente o número de factura..."
+          />
+          <select id="filtroEstado" class="filtro">
+            <option value="todos">Todos los estados</option>
+            <option value="Con saldo">Con saldo</option>
+            <option value="Pagada">Pagada</option>
+            <option value="Sin cuotas registradas">Sin cuotas registradas</option>
+          </select>
+          <span id="contadorFacturas" class="contador"></span>
+        </div>
+
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>No. factura</th>
+              <th>Cliente</th>
+              <th>Detalle</th>
+              <th>Tipo</th>
+              <th>Fecha</th>
+              <th>Total</th>
+              <th>Cuotas</th>
+              <th>Saldo</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoTablaFacturas">
+            <tr><td colspan="10" class="tabla-vacia">Cargando facturas...</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <script>
+const API = "http://localhost:8001";
+      interface Factura {
+        id_factura: number;
+        numero_factura: string;
+        tipo: string;
+        fecha_factura: string;
+        total: string;
+        numero_cuotas: number;
+        cuotas_pagadas: number;
+        saldo: string;
+        cliente: string;
+        detalle?: string;
+      }
+
+      let facturas: Factura[] = [];
+
+      const cuerpo = document.getElementById("cuerpoTablaFacturas") as HTMLTableSectionElement;
+      const buscador = document.getElementById("buscadorFacturas") as HTMLInputElement;
+      const filtroEstado = document.getElementById("filtroEstado") as HTMLSelectElement;
+      const contador = document.getElementById("contadorFacturas") as HTMLSpanElement;
+
+      const tipos: Record<string, string> = {
+        credito: "Crédito",
+        contado: "Contado",
+        separe: "Plan Separe",
+      };
+
+      const clasesEstado: Record<string, string> = {
+        "Pagada": "estado-pagada",
+        "Con saldo": "estado-saldo",
+        "Sin cuotas registradas": "estado-sin",
+      };
+
+      const normalizar = (t: string) =>
+        t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+      const aPesos = (n: number | string) =>
+        Number(n).toLocaleString("es-CO", {
+          style: "currency",
+          currency: "COP",
+          maximumFractionDigits: 0,
+        });
+
+      function estadoDe(f: Factura): string {
+        if (Number(f.numero_cuotas) > 0) {
+          return Number(f.saldo) <= 0 ? "Pagada" : "Con saldo";
+        }
+        return f.tipo === "contado" ? "Pagada" : "Sin cuotas registradas";
+      }
+
+     async function cargarFacturas() {
+  try {
+    const token = localStorage.getItem("token");
+
+    const respuesta = await fetch(`${API}/todas-las-facturas`, {
+      credentials: "include",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (respuesta.status === 401) {
+      window.location.href = "/login";
+      return;
+    }
+
+    if (!respuesta.ok) throw new Error(`Error ${respuesta.status}`);
+
+    const datos = await respuesta.json();
+    if (!Array.isArray(datos)) throw new Error("La respuesta no es una lista");
+
+    facturas = datos;
+    pintar();
+  } catch (error) {
+    console.error("Error al cargar facturas:", error);
+    cuerpo.innerHTML =
+      '<tr><td colspan="10" class="tabla-vacia">No se pudieron cargar las facturas</td></tr>';
+  }
+}
+
+      function pintar() {
+        const texto = normalizar(buscador.value.trim());
+        const estadoElegido = filtroEstado.value;
+
+        const filtradas = facturas.filter((f) => {
+          const coincideTexto = normalizar(`${f.numero_factura} ${f.cliente}`).includes(texto);
+          const coincideEstado = estadoElegido === "todos" || estadoDe(f) === estadoElegido;
+          return coincideTexto && coincideEstado;
+        });
+
+        contador.textContent = `${filtradas.length} de ${facturas.length}`;
+        cuerpo.innerHTML = "";
+
+        if (filtradas.length === 0) {
+          const fila = document.createElement("tr");
+          const celda = document.createElement("td");
+          celda.colSpan = 10;
+          celda.className = "tabla-vacia";
+          celda.textContent = facturas.length === 0
+            ? "Aún no hay facturas registradas"
+            : "No se encontraron facturas con ese filtro";
+          fila.appendChild(celda);
+          cuerpo.appendChild(fila);
+          return;
+        }
+
+        filtradas.forEach((f) => {
+          const fila = document.createElement("tr");
+          const conCuotas = Number(f.numero_cuotas) > 0;
+          const estado = estadoDe(f);
+
+          const fecha = String(f.fecha_factura).slice(0, 10).split("-").reverse().join("/");
+
+      // 1. Aquí metemos los datos en orden, incluyendo el detalle de la compra
+          const datos = [
+            f.numero_factura,
+            f.cliente,
+            f.detalle || "Compra general", // <-- NUEVO DETALLE
+            tipos[f.tipo] ?? f.tipo,
+            fecha,
+            aPesos(f.total),
+            conCuotas ? `${f.cuotas_pagadas} de ${f.numero_cuotas}` : "—",
+            conCuotas ? aPesos(f.saldo) : "—",
+          ];
+
+          // 2. Recorre la lista y crea las celdas en la tabla
+          datos.forEach((valor) => {
+            const celda = document.createElement("td");
+            celda.textContent = String(valor);
+            fila.appendChild(celda);
+          });
+
+          // 3. Celda de Estado
+          const celdaEstado = document.createElement("td");
+          const etiqueta = document.createElement("span");
+          etiqueta.className = `estado ${clasesEstado[estado]}`;
+          etiqueta.textContent = estado;
+          celdaEstado.appendChild(etiqueta);
+          fila.appendChild(celdaEstado);
+
+          // 4. ¡FALTA ESTO! La celda con el botón de "Ver factura"
+         const celdaAcciones = document.createElement("td");
+          const btnVer = document.createElement("a");
+          
+          // Asegúrate de que use ?id= con el id_factura
+          btnVer.href = `/ver-factura?id=${f.id_factura}`;
+          
+          btnVer.className = "btn-ver";
+          btnVer.textContent = "Ver factura";
+          celdaAcciones.appendChild(btnVer);
+          fila.appendChild(celdaAcciones);
+
+          // 5. Se añade la fila completa al cuerpo de la tabla
+          cuerpo.appendChild(fila);
+        });
+      }
+
+      buscador.addEventListener("input", pintar);
+      filtroEstado.addEventListener("change", pintar);
+
+      cargarFacturas();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  body {
+    background-color: #f4f6f8;
+    font-family: system-ui, -apple-system, sans-serif;
+    margin: 0;
+    padding: 20px;
+  }
+
+  .contenido-unico {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .encabezado { 
+    margin-bottom: 24px; 
+  }
+  
+  .saludo { 
+    color: #6b7280; 
+    font-size: 14px; 
+    margin-bottom: 4px; 
+  }
+
+  .encabezado h1 {
+    margin: 0;
+    color: #111827;
+    font-size: 24px;
+  }
+
+  .barra-herramientas { 
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+    margin-bottom: 16px; 
+    flex-wrap: wrap; 
+  }
+
+  .buscador { 
+    flex: 1; 
+    min-width: 240px; 
+    padding: 10px 14px; 
+    border: 1px solid #d6d6d6; 
+    border-radius: 8px; 
+    font-size: 14px; 
+    outline: none; 
+    background: #fff;
+  }
+
+  .filtro { 
+    padding: 10px 12px; 
+    border: 1px solid #d6d6d6; 
+    border-radius: 8px; 
+    font-size: 14px; 
+    background: #fff; 
+    outline: none; 
+    cursor: pointer; 
+  }
+
+  .contador { 
+    color: #6b7280; 
+    font-size: 13px; 
+    white-space: nowrap; 
+    margin-left: auto; 
+  }
+
+  .panel-lista { 
+    background: #fff; 
+    padding: 20px; 
+    border-radius: 12px; 
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); 
+  }
+
+  .tabla { 
+    width: 100%; 
+    border-collapse: collapse; 
+    text-align: left; 
+    font-size: 14px; 
+  }
+
+  .tabla th { 
+    padding: 12px 16px; 
+    background: #f9fafb; 
+    color: #374151; 
+    font-weight: 600; 
+    border-bottom: 1px solid #e5e7eb; 
+  }
+
+  .tabla td { 
+    padding: 12px 16px; 
+    border-bottom: 1px solid #f3f4f6; 
+    color: #1f2937; 
+  }
+
+  .tabla tr:hover td { 
+    background: #fdfbf7; 
+  }
+
+  .tabla-vacia { 
+    text-align: center; 
+    color: #9ca3af; 
+    padding: 32px !important; 
+    font-style: italic; 
+  }
+
+  .estado { 
+    padding: 4px 12px; 
+    border-radius: 999px; 
+    font-size: 12px; 
+    font-weight: 600; 
+    white-space: nowrap; 
+    display: inline-block; 
+  }
+  
+  .estado-pagada { 
+    background: #dcfce7; 
+    color: #166534; 
+  }
+  
+  .estado-saldo { 
+    background: #fef3c7; 
+    color: #92400e; 
+  }
+  
+  .estado-sin { 
+    background: #f3f4f6; 
+    color: #6b7280; 
+  }
+</style>

@@ -1,10 +1,14 @@
+
 import { Context } from "../Dependencies/dependencias.ts";
+
 import {
   obtenerProductos,
-  obtenerProductoPorId
+  obtenerProductoPorId,
+  obtenerAtributosProducto,
+  obtenerImagenesProducto
 } from "../models/productoModel.ts";
 
-export async function listarProductos(ctx:Context) {
+export async function listarProductos(ctx: Context) {
   try {
     const productos = await obtenerProductos();
 
@@ -20,11 +24,11 @@ export async function listarProductos(ctx:Context) {
   }
 }
 
-export async function buscarProductoPorId(ctx:Context) {
+export async function buscarProductoPorId(ctx: Context) {
   try {
-    const id = Number(ctx.state.id);
+    const id = Number(ctx.request.url.pathname.split("/").pop());
 
-    if (!id) {
+    if (!Number.isInteger(id) || id <= 0) {
       ctx.response.status = 400;
       ctx.response.body = {
         mensaje: "ID de producto inválido"
@@ -42,8 +46,15 @@ export async function buscarProductoPorId(ctx:Context) {
       return;
     }
 
+    const atributos = await obtenerAtributosProducto(id);
+    const imagenes = await obtenerImagenesProducto(id);
+
     ctx.response.status = 200;
-    ctx.response.body = productos[0];
+    ctx.response.body = {
+      ...productos[0],
+      atributos,
+      imagenes
+    };
   } catch (error) {
     console.error("Error al obtener producto:", error);
 

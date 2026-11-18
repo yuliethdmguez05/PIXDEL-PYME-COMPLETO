@@ -1,237 +1,248 @@
 ---
 import "../styles/login.css";
 ---
-<html lang="es"> <head> <meta charset="UTF-8" /> <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <title>Iniciar sesión</title> </head>
 
-<body> <main class="login-container"> <div class="login-card">
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iniciar sesión — PixelPyme</title>
+  </head>
 
-    <div class="icon">🔧</div>
+  <body>
+    <main class="login-container">
+      <div class="login-card">
+        <div class="icon">🔧</div>
 
-    <h1>Bienvenido</h1>
+        <h1>Bienvenido</h1>
+        <p class="subtitle">Inicia sesión en PixelPyme</p>
 
-    <p class="subtitle">Inicia sesión en PixelPyme</p>
+        <form id="loginForm">
+          <div class="input-group">
+            <label for="email">Correo electrónico</label>
+            <input
+              type="email"
+              id="email"
+              placeholder="Ingresa tu correo"
+              autocomplete="email"
+              required
+            />
+          </div>
 
-    <form id="loginForm">
+          <div class="input-group">
+            <label for="password">Contraseña</label>
 
-      <div class="input-group">
-        <label for="email">Correo electrónico</label>
+            <div class="password-container">
+              <input
+                type="password"
+                id="password"
+                placeholder="Ingresa tu contraseña"
+                autocomplete="current-password"
+                required
+              />
 
-        <input
-          type="email"
-          id="email"
-          placeholder="Ingresa tu correo"
-          autocomplete="off"
-          required
-        />
-      </div>
+              <button
+                type="button"
+                id="mostrarPassword"
+                class="password-toggle"
+                aria-label="Mostrar contraseña"
+              >
+                👁️
+              </button>
+            </div>
+          </div>
 
-      <div class="input-group">
-        <label for="password">Contraseña</label>
+          <div class="recuperar-link">
+            <a href="/recuperar-contrasena">
+              ¿Olvidaste tu contraseña?
+            </a>
+          </div>
 
-        <div class="password-container">
-          <input
-            type="password"
-            id="password"
-            placeholder="Ingresa tu contraseña"
-            autocomplete="new-password"
-            required
-          />
+          <button type="submit">
+            Iniciar sesión
+          </button>
 
           <button
             type="button"
-            id="mostrarPassword"
-            class="password-toggle"
-            aria-label="Mostrar contraseña"
+            class="google-btn"
+            id="googleLogin"
           >
-            👁️
+            <span class="google-icon">G</span>
+            <span>Continuar con Google</span>
           </button>
-        </div>
+
+          <div class="registro-link">
+            <span>¿No tienes una cuenta?</span>
+            <a href="/registro">Regístrate aquí</a>
+          </div>
+
+          <p id="mensaje"></p>
+        </form>
       </div>
-
-      <div class="recuperar-link">
-        <a href="/recuperar-contrasena">
-          ¿Olvidaste tu contraseña?
-        </a>
-      </div>
-
-      <button type="submit">
-        Iniciar sesión
-      </button>
-
-      <button
-        type="button"
-        class="google-btn"
-        onclick="window.location.href='http://127.0.0.1:8001/api/auth/google'"
-      >
-        <span class="google-icon">G</span>
-        <span>Continuar con Google</span>
-      </button>
-
-      <div class="registro-link">
-        <span>¿No tienes una cuenta?</span>
-        <a href="/registro">Regístrate aquí</a>
-      </div>
-
-      <p id="mensaje"></p>
-
-    </form>
-
-  </div>
-</main>
+    </main>
 
     <script>
-      const formulario =
-        document.getElementById("loginForm") as HTMLFormElement;
+      const formulario = document.getElementById(
+        "loginForm"
+      ) as HTMLFormElement;
 
-      const mensaje =
-        document.getElementById("mensaje") as HTMLParagraphElement;
+      const mensaje = document.getElementById(
+        "mensaje"
+      ) as HTMLParagraphElement;
 
-        const passwordInput= 
-        document.getElementById("password") as HTMLInputElement;
+      const passwordInput = document.getElementById(
+        "password"
+      ) as HTMLInputElement;
 
-        const mostrarpassword = 
-        document.getElementById("mostrarPassword") as HTMLButtonElement;
+      const mostrarPassword = document.getElementById(
+        "mostrarPassword"
+      ) as HTMLButtonElement;
 
-         mostrarpassword.addEventListener("click", () => {
-          if (passwordInput.type === "password"){
-            passwordInput.type = "text"
-          } else {
-            passwordInput.type="password"
-          }
-        });
-      
+      const googleLogin = document.getElementById(
+        "googleLogin"
+      ) as HTMLButtonElement;
 
+      // Mostrar u ocultar la contraseña.
+      mostrarPassword.addEventListener("click", () => {
+        if (passwordInput.type === "password") {
+          passwordInput.type = "text";
+          mostrarPassword.setAttribute(
+            "aria-label",
+            "Ocultar contraseña"
+          );
+        } else {
+          passwordInput.type = "password";
+          mostrarPassword.setAttribute(
+            "aria-label",
+            "Mostrar contraseña"
+          );
+        }
+      });
+
+      // Iniciar sesión con Google.
+      googleLogin.addEventListener("click", () => {
+        window.location.href =
+          "http://localhost:8001/api/auth/google";
+      });
+
+      // Iniciar sesión con correo y contraseña.
       formulario.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const email =
-          (document.getElementById("email") as HTMLInputElement).value;
+        const email = (
+          document.getElementById("email") as HTMLInputElement
+        ).value.trim();
 
-        const password =
-          (document.getElementById("password") as HTMLInputElement).value;
+        const password = passwordInput.value;
 
-        console.log("Email:", email);
-        console.log("Password:", password);
-
-    
+        mensaje.textContent = "Iniciando sesión...";
+        mensaje.className = "";
 
         try {
           const respuesta = await fetch(
             "http://localhost:8001/api/login",
             {
               method: "POST",
+              credentials: "include",
               headers: {
                 "Content-Type": "application/json"
               },
               body: JSON.stringify({
-                email: email,
-                password: password
+                email,
+                password
               })
             }
           );
 
-          console.log("STATUS:", respuesta.status);
-
           const datos = await respuesta.json();
 
-          console.log("DATOS:", datos);
-          console.log("ROL:", datos.rol);
-          console.log("USUARIO RECIBIDO:", datos.usuario);
-          console.log("ID RECIBIDO:", datos.usuario?.id);
+          console.log("ESTADO DEL LOGIN:", respuesta.status);
+          console.log("RESPUESTA DEL LOGIN:", {
+            rol: datos.rol,
+            usuario: datos.usuario
+          });
 
-          if (respuesta.ok) {
-
-            // Mensaje de éxito
-            mensaje.textContent =
-              "Inicio de sesión exitoso ✅";
-
-            mensaje.className = "exito";
-
-            // Guardar token
-            localStorage.setItem(
-              "token",
-              datos.token
-            );
-
-            // Guardar ID del usuario
-            if (datos.usuario?.id !== undefined) {
-
-              localStorage.setItem(
-                "usuario_id",
-                String(datos.usuario.id)
-              );
-
-              console.log(
-                "ID guardado:",
-                datos.usuario.id
-              );
-
-            } else {
-
-              console.error(
-                "El backend no está enviando el ID del usuario"
-              );
-            }
-
-console.log("USUARIO COMPLETO:", datos.usuario);
-if (datos.usuario) {
-  localStorage.setItem(
-    "usuario_nombre",
-    `${datos.usuario.nombre} ${datos.usuario.apellido}`
-  );
-
-  console.log(
-    "Nombre guardado:",
-    datos.usuario.nombre,
-    datos.usuario.apellido
-  );
-}
-const rol = datos.rol?.toLowerCase();
-
-if (rol === "administrador") {
-  setTimeout(() => {
-    window.location.href = "/Administrador";
-  }, 1500);
-} else if (rol === "usuario") {
-  setTimeout(() => {
-    window.location.href = "/usuario";
-  }, 1500);
-} else {
-  mensaje.textContent = "Rol no reconocido";
-  mensaje.className = "error";
-}
-
-    
-         
-
-          } else {
-
-            // Error de login
+          if (!respuesta.ok) {
             mensaje.textContent =
               datos.Message ||
               datos.mensaje ||
               "Correo o contraseña incorrectos";
 
             mensaje.className = "error";
+            return;
           }
 
-        } catch (error) {
+          const usuario = datos.usuario;
 
-          console.error(
-            "Error al conectar con el servidor:",
-            error
-          );
+          if (!usuario) {
+            mensaje.textContent =
+              "El servidor no devolvió los datos del usuario.";
+
+            mensaje.className = "error";
+            return;
+          }
+
+          // Obtener nombre y apellido del usuario.
+          const nombre = String(usuario.nombre || "").trim();
+          const apellido = String(usuario.apellido || "").trim();
+          const nombreCompleto = `${nombre} ${apellido}`.trim();
+
+          if (
+            !nombreCompleto ||
+            nombreCompleto.toLowerCase() === "nombre apellido"
+          ) {
+            console.error(
+              "El backend no está enviando el nombre correcto.",
+              usuario
+            );
+
+            mensaje.textContent =
+              "No se pudo obtener el nombre del usuario. Revisa los datos del servidor.";
+
+            mensaje.className = "error";
+            return;
+          }
+
+          // Guardar los datos recibidos del servidor.
+          localStorage.setItem("token", datos.token || "");
+          localStorage.setItem("usuario_id", String(usuario.id));
+          localStorage.setItem("usuario_nombre", nombreCompleto);
+          localStorage.setItem("usuario_email", usuario.email || "");
+          localStorage.setItem("rol", datos.rol || "");
+
+          console.log("Nombre guardado:", nombreCompleto);
+          console.log("ID guardado:", usuario.id);
+          console.log("Rol recibido:", datos.rol);
+
+          mensaje.textContent = "Inicio de sesión exitoso ✅";
+          mensaje.className = "exito";
+
+          // Redirigir según el rol.
+          const rol = String(datos.rol || "").trim().toLowerCase();
+
+          if (rol === "administrador") {
+            setTimeout(() => {
+              window.location.href = "/Administrador";
+            }, 1000);
+          } else if (rol === "usuario") {
+            setTimeout(() => {
+              window.location.href = "/usuario";
+            }, 1000);
+          } else {
+            mensaje.textContent =
+              "Inicio de sesión correcto, pero el rol no está reconocido.";
+
+            mensaje.className = "error";
+          }
+        } catch (error) {
+          console.error("Error al conectar con el servidor:", error);
 
           mensaje.textContent =
-            "No se pudo conectar con el servidor";
+            "No se pudo conectar con el servidor. Comprueba que el backend esté funcionando.";
 
           mensaje.className = "error";
         }
       });
     </script>
-
-
   </body>
 </html>
-
-

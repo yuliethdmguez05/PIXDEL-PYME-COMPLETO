@@ -110,9 +110,120 @@ export const contarClientes = async () => {
 };
 
 // Elimina un cliente (el AND rol evita borrar administradores por error)
+
 export const eliminarCliente = async (id: number) => {
-  return await client.execute(
-    `DELETE FROM usuarios WHERE id_usuario = ? AND rol = 'Usuario'`,
-    [id],
-  );
+  // Inicia una transacción para mantener la integridad de los datos.
+  await client.execute("START TRANSACTION");
+
+  try {
+    // Comprueba que exista y que sea un usuario normal.
+    const resultado = await client.execute(
+      `SELECT id_usuario
+       FROM usuarios
+       WHERE id_usuario = ? AND rol = 'Usuario'`,
+      [id],
+    );
+
+    if (!resultado.rows || resultado.rows.length === 0) {
+      await client.execute("ROLLBACK");
+      return { afectadas: 0 };
+    }
+
+    // Elimina primero los registros dependientes de recuperación.
+    await client.execute(
+      `DELETE FROM recuperacion_password
+       WHERE id_usuario = ?`,
+      [id],
+    );
+
+    // Después elimina al usuario.
+    const eliminacion = await client.execute(
+      `DELETE FROM usuarios
+       WHERE id_usuario = ? AND rol = 'Usuario'`,
+      [id],
+    );
+
+    await client.execute("COMMIT");
+
+    return eliminacion;
+  } catch (error) {
+    await client.execute("ROLLBACK");
+    throw error;
+  }
 };
+
+
+
+
+export async function actualizarPasswordUsuario(
+  idUsuario: number,
+  passwordHash: string
+) {
+  return await client.execute(
+    `UPDATE usuarios
+     SET password = ?
+     WHERE id_usuario = ?`,
+    [passwordHash, idUsuario]
+  );
+}
+
+
+
+export async function guardarVerificacionCorreo(
+  nombres: string,
+  apellidos: string,
+  email: string,
+  passwordHash: string,
+  codigoHash: string,
+  expiraEn: string
+) {
+  return await client.execute(
+    `INSERT INTO verificaciones_correo
+    (nombres, apellidos, email, password_hash, codigo_hash, expira_en, intentos)
+    VALUES (?, ?, ?, ?, ?, ?, 0)
+    ON DUPLICATE KEY UPDATE
+      nombres = VALUES(nombres),
+      apellidos = VALUES(apellidos),
+      password_hash = VALUES(password_hash),
+      codigo_hash = VALUES(codigo_hash),
+      expira_en = VALUES(expira_en),
+      intentos = 0`,
+    [
+      nombres,
+      apellidos,
+      email,
+      passwordHash,
+      codigoHash,
+      expiraEn
+    ]
+  );
+}
+
+
+export async function buscarVerificacionCorreo(email: string) {
+  return await client.query(
+    `SELECT *,
+       (expira_en > UTC_TIMESTAMP()) AS vigente
+     FROM verificaciones_correo
+     WHERE email = ?
+     LIMIT 1`,
+    [email]
+  );
+}
+
+
+export async function eliminarVerificacionCorreo(email: string) {
+  return await client.execute(
+    `DELETE FROM verificaciones_correo WHERE email = ?`,
+    [email]
+  );
+}
+
+export async function sumarIntentoVerificacion(email: string) {
+  return await client.execute(
+    `UPDATE verificaciones_correo
+     SET intentos = intentos + 1
+     WHERE email = ?`,
+    [email]
+  );
+}

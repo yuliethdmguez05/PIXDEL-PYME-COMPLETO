@@ -1,18 +1,78 @@
+
 ---
 import "../../styles/index.css";
-import { productos } from "../../data/productos";
 
-export function getStaticPaths() {
-  return productos.map((p) => ({
-    params: { id: String(p.id_producto) },
-    props: { p },
+interface ImagenProducto {
+  id_imagen: number;
+  ruta_imagen: string;
+  es_principal: number;
+}
+
+interface Atributo {
+  atributo: string;
+  unidad: string | null;
+  valor: string | number;
+}
+
+interface Producto {
+  id_producto: number;
+  nombre: string;
+  descripcion: string;
+  marca: string;
+  caracteristicas: string;
+  imagen: string;
+  cantidad: number;
+  estado: "disponible" | "reservado" | "vendido";
+  nombre_categoria: string;
+  atributos: Atributo[];
+  imagenes: ImagenProducto[];
+}
+
+export async function getStaticPaths() {
+  const respuesta = await fetch("http://localhost:8001/api/productos");
+
+  if (!respuesta.ok) {
+    throw new Error("No se pudieron cargar los productos");
+  }
+
+  const productos = await respuesta.json();
+
+  return productos.map((p: { id_producto: number }) => ({
+    params: { id: String(p.id_producto) }
   }));
 }
 
-const { p } = Astro.props;
+
+
+const { id } = Astro.params;
+
+const respuesta = await fetch(`http://localhost:8001/api/productos/${id}`);
+
+if (!respuesta.ok) {
+  throw new Error("No se pudo cargar el producto");
+}
+
+const p: Producto = await respuesta.json();
+const imagenes = p.imagenes?.length
+  ? p.imagenes
+  : [
+      {
+        id_imagen: 0,
+        ruta_imagen: p.imagen,
+        es_principal: 1
+      }
+    ];
+
+const imagenPrincipal =
+  imagenes.find((img) => Number(img.es_principal) === 1) ??
+  imagenes[0];
+
 const numeroWhatsapp = "573148008013";
-const lista = p.caracteristicas.split(",").map((c) => c.trim()).filter(Boolean);
-const mensaje = encodeURIComponent(`Hola, quiero información sobre: ${p.nombre}`);
+const lista = p.atributos ?? [];
+
+const mensaje = encodeURIComponent(
+  `Hola, quiero información sobre: ${p.nombre}`
+);
 ---
 
 <html lang="es">
@@ -21,19 +81,34 @@ const mensaje = encodeURIComponent(`Hola, quiero información sobre: ${p.nombre}
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{p.nombre} — Triunfo Mer</title>
 </head>
+
 <body>
   <main class="detalle">
     <a href="/#catalogo" class="btn-volver-detalle">← Volver al catálogo</a>
 
     <div class="detalle-grid">
       <div class="galeria">
-        <img id="foto-principal" src={p.imagenes[0]} alt={p.nombre} />
-        <div class="miniaturas">
-          {p.imagenes.map((src, i) => (
-            <img src={src} alt={`${p.nombre} ${i + 1}`} class="mini" />
-          ))}
-        </div>
-      </div>
+  <img
+    id="foto-principal"
+    src={imagenPrincipal.ruta_imagen}
+    alt={p.nombre}
+  />
+
+  {imagenes.length > 1 && (
+    <div class="miniaturas">
+      {imagenes.map((img, i) => (
+        <img
+          src={img.ruta_imagen}
+          alt={`${p.nombre}, foto ${i + 1}`}
+          class="mini"
+          tabindex="0"
+        />
+      ))}
+    </div>
+  )}
+</div>
+
+
 
       <div class="info">
         <h1>{p.nombre}</h1>
@@ -41,27 +116,59 @@ const mensaje = encodeURIComponent(`Hola, quiero información sobre: ${p.nombre}
         <p>{p.descripcion}</p>
 
         <dl>
-          <dt>Marca</dt><dd>{p.marca}</dd>
-          <dt>Categoría</dt><dd>{p.nombre_categoria}</dd>
-          <dt>Unidades</dt><dd>{p.cantidad}</dd>
+          <dt>Marca</dt>
+          <dd>{p.marca}</dd>
+
+          <dt>Categoría</dt>
+          <dd>{p.nombre_categoria}</dd>
+
+          <dt>Unidades</dt>
+          <dd>{p.cantidad}</dd>
         </dl>
 
         <h3>Características</h3>
-        <ul>{lista.map((c) => <li>{c}</li>)}</ul>
+<ul>
+  {lista.map((a) => (
+    <li>
+      <strong>{a.atributo}:</strong> {a.valor}
+      {a.unidad ? ` ${a.unidad}` : ""}
+    </li>
+  ))}
+</ul>
 
-        <a class="btn-comprar" target="_blank" rel="noopener noreferrer"
-           href={`https://wa.me/${numeroWhatsapp}?text=${mensaje}`}>
+
+        <a
+          class="btn-comprar"
+          target="_blank"
+          rel="noopener noreferrer"
+          href={`https://wa.me/${numeroWhatsapp}?text=${mensaje}`}
+        >
           Quiero comprarlo
         </a>
       </div>
     </div>
   </main>
-
-  <script>
-    const principal = document.getElementById("foto-principal") as HTMLImageElement;
-    document.querySelectorAll<HTMLImageElement>(".mini").forEach((m) => {
-      m.addEventListener("click", () => (principal.src = m.src));
-    });
-  </script>
 </body>
 </html>
+
+<script>
+  const principal =
+    document.querySelector<HTMLImageElement>("#foto-principal");
+
+  document.querySelectorAll<HTMLImageElement>(".mini").forEach((mini) => {
+    const cambiarImagen = () => {
+      if (principal) {
+        principal.src = mini.src;
+      }
+    };
+
+    mini.addEventListener("click", cambiarImagen);
+
+    mini.addEventListener("keydown", (evento) => {
+      if (evento.key === "Enter" || evento.key === " ") {
+        evento.preventDefault();
+        cambiarImagen();
+      }
+    });
+  });
+</script>

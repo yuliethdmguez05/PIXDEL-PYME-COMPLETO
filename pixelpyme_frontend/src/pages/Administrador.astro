@@ -11,7 +11,7 @@ import "../styles/Administrador.css";
 
   <body>
     <div class="layout">
-      <!-- SIDEBAR -->
+      <!-- MENÚ LATERAL -->
       <aside class="sidebar">
         <div class="marca">
           <span class="marca-icono">🔧</span>
@@ -23,30 +23,34 @@ import "../styles/Administrador.css";
             <span class="nav-icono">▦</span>
             Panel
           </a>
+
           <a href="/AdministradorUsuarios" class="nav-link">
             <span class="nav-icono">◔</span>
             Clientes
           </a>
-          <a href="/Administrador/productos" class="nav-link">
-            <span class="nav-icono">▤</span>
-            Productos
-          </a>
-          <a href="/Administrador/cuotas" class="nav-link">
+
+          <a href="/cuotas" class="nav-link">
             <span class="nav-icono">◈</span>
             Cuotas
           </a>
-          <a href="/Administrador/categorias" class="nav-link">
+
+          <a href="/SolicitudesRecibidas" class="nav-link">
+            <span class="nav-icono">◈</span>
+            Solicitudes recibidas
+          </a>
+
+          <a href="/catalogo" class="nav-link">
             <span class="nav-icono">▥</span>
-            Categorías
+            Catálogo
           </a>
         </nav>
 
-        <button id="cerrarSesion" class="cerrar-sesion">
+        <button id="cerrarSesion" class="cerrar-sesion" type="button">
           Cerrar sesión
         </button>
       </aside>
 
-      <!-- CONTENIDO -->
+      <!-- CONTENIDO PRINCIPAL -->
       <main class="contenido">
         <header class="encabezado">
           <div>
@@ -59,30 +63,30 @@ import "../styles/Administrador.css";
         <section class="resumen">
           <div class="tarjeta">
             <p class="tarjeta-etiqueta">Clientes activos</p>
-            <p class="tarjeta-valor" id="clientesActivos">0</p>
+            <p class="tarjeta-valor" id="clientesActivos">Cargando...</p>
           </div>
 
           <div class="tarjeta">
             <p class="tarjeta-etiqueta">Productos disponibles</p>
-            <p class="tarjeta-valor">0</p>
+            <p class="tarjeta-valor" id="productosDisponibles"></p>
           </div>
 
           <div class="tarjeta">
             <p class="tarjeta-etiqueta">Cuotas pendientes</p>
-            <p class="tarjeta-valor">0</p>
+            <p class="tarjeta-valor" id="cuotasPendientes"></p>
           </div>
 
           <div class="tarjeta tarjeta-alerta">
             <p class="tarjeta-etiqueta">Comprobantes por verificar</p>
-            <p class="tarjeta-valor">0</p>
+            <p class="tarjeta-valor" id="comprobantesPendientes"></p>
           </div>
         </section>
 
-        <!-- ACTIVIDAD RECIENTE -->
+        <!-- COMPROBANTES POR VERIFICAR -->
         <section class="panel-lista">
           <div class="panel-lista-encabezado">
             <h2>Comprobantes por verificar</h2>
-            <a href="/Administrador/cuotas" class="ver-todo">Ver todo</a>
+            <a href="/cuotas" class="ver-todo">Ver todo</a>
           </div>
 
           <table class="tabla">
@@ -95,10 +99,11 @@ import "../styles/Administrador.css";
                 <th>Estado</th>
               </tr>
             </thead>
+
             <tbody id="cuerpoTablaCuotas">
               <tr>
                 <td colspan="5" class="tabla-vacia">
-                  Aún no hay comprobantes registrados
+                  No se han cargado comprobantes.
                 </td>
               </tr>
             </tbody>
@@ -108,39 +113,131 @@ import "../styles/Administrador.css";
     </div>
 
     <script>
-      const nombreGuardado = localStorage.getItem("usuario_nombre");
-      const nombreAdmin = document.getElementById("nombreAdmin") as HTMLHeadingElement;
+      // ==========================================
+      // MOSTRAR EL NOMBRE DE LA PERSONA QUE INICIÓ SESIÓN
+      // ==========================================
 
-      if (nombreGuardado && nombreAdmin) {
-        nombreAdmin.textContent = nombreGuardado;
+      const parametros = new URLSearchParams(window.location.search);
+      const nombreURL = parametros.get("nombre");
+      const apellidoURL = parametros.get("apellido");
+
+      // Si Google envía el nombre en la URL, guardarlo
+      if (nombreURL) localStorage.setItem("usuario_nombre", nombreURL);
+      if (apellidoURL) localStorage.setItem("usuario_apellido", apellidoURL);
+
+      // Quitar los parámetros de la dirección
+      if (nombreURL || apellidoURL) {
+        window.history.replaceState({}, document.title, window.location.pathname);
       }
 
-      const botonCerrarSesion =
-        document.getElementById("cerrarSesion") as HTMLButtonElement;
+      function obtenerNombreCompleto(): string {
+        // 1) Claves sueltas
+        const nombre = (localStorage.getItem("usuario_nombre") ?? "").trim();
+        const apellido = (localStorage.getItem("usuario_apellido") ?? "").trim();
 
-      botonCerrarSesion.addEventListener("click", () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("usuario_id");
-        localStorage.removeItem("usuario_nombre");
-        window.location.href = "/inicioSeccion";
+        if (nombre) {
+          return apellido && !nombre.toLowerCase().endsWith(apellido.toLowerCase())
+            ? `${nombre} ${apellido}`
+            : nombre;
+        }
+
+        // 2) Objeto "usuario" guardado como JSON
+        try {
+          const crudo = localStorage.getItem("usuario");
+          if (crudo) {
+            const usuario = JSON.parse(crudo);
+            return [usuario.nombre, usuario.apellido]
+              .filter((p) => typeof p === "string" && p.trim() !== "")
+              .join(" ")
+              .trim();
+          }
+        } catch (error) {
+          console.error("No se pudo leer el usuario guardado:", error);
+        }
+
+        return "";
+      }
+
+      const nombreAdmin = document.getElementById("nombreAdmin");
+      const nombreCompleto = obtenerNombreCompleto();
+
+      if (nombreAdmin) {
+        nombreAdmin.textContent = nombreCompleto || "Administrador";
+      }
+
+      // ==========================================
+      // CERRAR SESIÓN
+      // ==========================================
+
+      const botonCerrarSesion = document.getElementById("cerrarSesion");
+
+      botonCerrarSesion?.addEventListener("click", async () => {
+        const confirmar = confirm("¿Deseas cerrar la sesión?");
+        if (!confirmar) return;
+
+        try {
+          const respuesta = await fetch("http://localhost:8001/api/logout", {
+            method: "POST",
+            credentials: "include"
+          });
+
+          if (!respuesta.ok) {
+            console.error("No se pudo cerrar la sesión en el servidor:", respuesta.status);
+          }
+        } catch (error) {
+          console.error("Error al cerrar la sesión:", error);
+        } finally {
+          localStorage.removeItem("token");
+          localStorage.removeItem("usuario");
+          localStorage.removeItem("usuario_id");
+          localStorage.removeItem("usuario_nombre");
+          localStorage.removeItem("usuario_apellido");
+          localStorage.removeItem("usuario_email");
+          localStorage.removeItem("rol");
+
+          window.location.href = "/inicioSeccion";
+        }
       });
 
-    // Pedimos al backend cuántos clientes hay registrados
-async function cargarClientes() {
-  try {
-    const respuesta = await fetch("http://127.0.0.1:8001/clientes/total");
-    // Convertimos la respuesta a objeto JS: { total: 1 }
-    const datos = await respuesta.json();
-    // Reemplazamos el 0 por el valor real
-    const elemento = document.getElementById("clientesActivos");
-    if (elemento) elemento.textContent = String(datos.total);
-  } catch (error) {
-    // Si falla, lo vemos en la consola del navegador (F12)
-    console.error("Error al cargar clientes:", error);
-  }
-}
+      // ==========================================
+      // CARGAR TOTAL DE CLIENTES
+      // ==========================================
 
-cargarClientes();
+      async function cargarClientes() {
+        const elemento = document.getElementById("clientesActivos");
+
+        try {
+          const respuesta = await fetch("http://localhost:8001/clientes/total", {
+            method: "GET",
+            credentials: "include"
+          });
+
+          if (!respuesta.ok) {
+            throw new Error(`Error HTTP: ${respuesta.status}`);
+          }
+
+          const datos = await respuesta.json();
+
+          if (elemento) {
+            elemento.textContent = String(datos.total ?? 0);
+          }
+        } catch (error) {
+          console.error("Error al cargar los clientes:", error);
+
+          if (elemento) {
+            elemento.textContent = "Error";
+          }
+        }
+      }
+
+      // ==========================================
+      // INICIALIZAR EL PANEL
+      // ==========================================
+
+      cargarClientes();
+
+      // Productos, cuotas y comprobantes todavía
+      // deben conectarse a sus rutas del backend.
     </script>
   </body>
 </html>

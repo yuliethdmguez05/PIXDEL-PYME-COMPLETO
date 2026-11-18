@@ -1,511 +1,290 @@
-
-
-
-    * {
-
-      margin: 0;
-      padding: 0;
-
-      box-sizing: border-box;
-
-      font-family:
-        Arial,
-        Helvetica,
-        sans-serif;
-
-    }
-
-
-
-    body {
-
-      background: #f4f7fb;
-
-      color: #172033;
-
-    }
-
-
-
-    .contenedor {
-
-      display: flex;
-
-      min-height: 100vh;
-
-    }
-
-
-
-    /* =========================
-       MENÚ LATERAL
-    ========================= */
-
-    .sidebar {
-
-      width: 260px;
-
-      min-height: 100vh;
-
-      background:
-        linear-gradient(
-          180deg,
-          #021670,
-          #031b91
-        );
-
-      color: white;
-
-      padding: 30px 20px;
-
-      display: flex;
-
-      flex-direction: column;
-
-    }
-
-
-
-    .logo {
-
-      text-align: center;
-
-      margin-bottom: 50px;
-
-    }
-
-
-
-    .logo h1 {
-
-      font-size: 28px;
-
-      letter-spacing: 1px;
-
-    }
-
-
-
-    .logo span {
-
-      color: #ffffff;
-
-    }
-
-
-
-    nav {
-
-      display: flex;
-
-      flex-direction: column;
-
-      gap: 12px;
-
-    }
-
-
-
-    nav a {
-
-      text-decoration: none;
-
-      color: white;
-
-      padding: 14px 16px;
-
-      border-radius: 10px;
-
-      font-size: 15px;
-
-      transition: 0.3s;
-
-    }
-
-
-
-    nav a:hover,
-    nav a.activo {
-
-      background:
-        rgba(
-          255,
-          255,
-          255,
-          0.18
-        );
-
-    }
-
-
-
-    .cerrar-sesion {
-
-      margin-top: auto;
-
-      width: 100%;
-
-      padding: 13px;
-
-      border:
-        1px solid
-        rgba(
-          255,
-          255,
-          255,
-          0.3
-        );
-
-      border-radius: 10px;
-
-      background: transparent;
-
-      color: white;
-
-      cursor: pointer;
-
-      font-size: 15px;
-
-      transition: 0.3s;
-
-    }
-
-
-
-    .cerrar-sesion:hover {
-
-      background: white;
-
-      color: #021670;
-
-    }
-
-
-
-    /* =========================
-       CONTENIDO
-    ========================= */
-
-    .contenido {
-
-      flex: 1;
-
-      padding: 30px 45px;
-
-    }
-
-
-
-    /* =========================
-       TOPBAR
-    ========================= */
-
-    .topbar {
-
-      display: flex;
-
-      justify-content:
-        space-between;
-
-      align-items: center;
-
-      margin-bottom: 35px;
-
-    }
-
-
-
-    .topbar h2 {
-
-      color: #021670;
-
-      font-size: 25px;
-
-    }
-
-
-
-    .topbar p {
-
-      color: #68738a;
-
-      margin-top: 5px;
-
-    }
-
-
-
-    .usuario {
-
-      display: flex;
-
-      align-items: center;
-
-      gap: 12px;
-
-    }
-
-
-
-    .usuario strong {
-
-      display: block;
-
-      color: #021670;
-
-    }
-
-
-
-    .usuario small {
-
-      color: #7c8496;
-
-    }
-
-
-
-    .avatar {
-
-      width: 45px;
-
-      height: 45px;
-
-      border-radius: 50%;
-
-      background: #021670;
-
-      color: white;
-
-      display: flex;
-
-      align-items: center;
-
-      justify-content: center;
-
-      font-size: 20px;
-
-    
-
-    }
-
-
-    
-    /* =========================
-       BIENVENIDA
-    ========================= */
-
-    .bienvenida {
-
-      background:
-        linear-gradient(
-          135deg,
-          #021670,
-          #0632b8
-        );
-
-      color: white;
-
-      border-radius: 20px;
-
-      padding: 40px;
-
-      display: flex;
-
-      justify-content:
-        space-between;
-
-      align-items: center;
-
-      box-shadow:
-        0 10px 30px
-        rgba(
-          2,
-          22,
-          112,
-          0.18
-        );
-
-      margin-bottom: 40px;
-
-    }
-
-
-
-    .pequeno {
-
-      font-size: 12px;
-
-      letter-spacing: 2px;
-
-      opacity: 0.8;
-
-      margin-bottom: 10px;
-
-    }
-
-
-
-    .bienvenida h1 {
-
-      font-size: 36px;
-
-      margin-bottom: 12px;
-
-    }
-
-
-
-    .bienvenida h1 span {
-
-      color: white;
-
-    }
-
-
-
-    .bienvenida p:not(.pequeno) {
-
-      max-width: 600px;
-
-      line-height: 1.6;
-
-      opacity: 0.9;
-
-    }
-
-
-
-    .icono-bienvenida {
-
-      font-size: 100px;
-
-      opacity: 0.9;
-
-    }
-
-
-
-    /* =========================
-       TARJETAS
-    ========================= */
-
-    .seccion h2 {
-
-      color: #021670;
-
-      margin-bottom: 20px;
-
-    }
-
-
-
-    .tarjetas {
-
-      display: grid;
-
-      grid-template-columns:
-        repeat(
-          3,
-          1fr
-        );
-
-      gap: 20px;
-
-    }
-
-
-
-    .tarjeta {
-
-      background: white;
-
-      padding: 25px;
-
-      border-radius: 16px;
-
-      text-decoration: none;
-
-      color: #172033;
-
-      border:
-        1px solid
-        #e5e9f2;
-
-      transition: 0.3s;
-
-    }
-
-
-
-    .tarjeta:hover {
-
-      transform:
-        translateY(-5px);
-
-      box-shadow:
-        0 10px 25px
-        rgba(
-          2,
-          22,
-          112,
-          0.10
-        );
-
-      border-color: #021670;
-
-    }
-
-
-
-    .tarjeta .icono {
-
-      width: 50px;
-
-      height: 50px;
-
-      border-radius: 12px;
-
-      background: #eef2ff;
-
-      display: flex;
-
-      align-items: center;
-
-      justify-content: center;
-
-      font-size: 23px;
-
-      margin-bottom: 18px;
-
-    }
-
-
-
-    .tarjeta h3 {
-
-      color: #021670;
-
-      margin-bottom: 10px;
-
-    }
-
-
-
-    .tarjeta p {
-
-      color: #737d91;
-
-      line-height: 1.5;
-
-      font-size: 14px;
-
-    }
-
-
-
-    
- /* =========================================
+/* =========================================
+   PIXELPYME - PANEL DE USUARIO
+   Negro, dorado y blanco (el crema solo en el banner de bienvenida)
+   (mismos nombres de clases que tu CSS anterior)
+========================================= */
+
+:root {
+  --negro: #1b1d21;
+  --dorado: #c99a3b;
+  --dorado-claro: #e8c063;
+  --dorado-texto: #7a5a12;
+  --crema: #f6e4a8;
+  --gris-suave: #f1f3f6;
+  --fondo: #f6f9fc;
+  --gris: #4a4f58;
+  --gris-claro: #5b616b;
+  --borde: #e6e9ef;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Manrope", Arial, Helvetica, sans-serif;
+}
+
+body {
+  background: var(--fondo);
+  color: var(--negro);
+}
+
+.contenedor {
+  display: flex;
+  min-height: 100vh;
+}
+
+
+/* =========================
+   MENÚ LATERAL
+========================= */
+
+.sidebar {
+  width: 270px;
+  min-height: 100vh;
+  background: #ffffff;
+  border-right: 2px solid var(--dorado);
+  color: var(--negro);
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.logo {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.logo h1 {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--negro);
+}
+
+.logo span {
+  color: var(--dorado);
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+nav a {
+  text-decoration: none;
+  color: #3a3f47;
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  transition: 0.3s;
+}
+
+nav a:hover {
+  background: var(--gris-suave);
+  color: var(--negro);
+}
+
+nav a.activo {
+  background: var(--negro);
+  color: var(--dorado-claro);
+}
+
+.cerrar-sesion {
+  margin-top: auto;
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--negro);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--negro);
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+  transition: 0.3s;
+}
+
+.cerrar-sesion:hover {
+  background: var(--negro);
+  color: var(--dorado-claro);
+}
+
+
+/* =========================
+   CONTENIDO
+========================= */
+
+.contenido {
+  flex: 1;
+  min-width: 0;
+  padding: 36px 52px;
+}
+
+
+/* =========================
+   TOPBAR
+========================= */
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+
+.topbar h2 {
+  color: var(--negro);
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.topbar p {
+  color: var(--gris);
+  margin-top: 5px;
+}
+
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.usuario strong {
+  display: block;
+  color: var(--negro);
+}
+
+.usuario small {
+  color: var(--gris);
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--negro);
+  color: var(--dorado-claro);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+
+/* =========================
+   BIENVENIDA
+========================= */
+
+.bienvenida {
+  background: var(--crema);
+  color: var(--negro);
+  border-radius: 24px;
+  padding: 44px 52px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 40px;
+}
+
+.pequeno {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: var(--dorado-texto);
+  margin-bottom: 10px;
+}
+
+.bienvenida h1 {
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.05;
+  margin-bottom: 12px;
+}
+
+.bienvenida h1 span {
+  color: var(--negro);
+}
+
+.bienvenida p:not(.pequeno) {
+  max-width: 620px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #3b4048;
+}
+
+.icono-bienvenida {
+  font-size: 100px;
+}
+
+
+/* =========================
+   TARJETAS
+========================= */
+
+.seccion h2 {
+  color: var(--negro);
+  font-size: 30px;
+  font-weight: 800;
+  margin-bottom: 20px;
+}
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 20px;
+}
+
+.tarjeta {
+  background: #ffffff;
+  padding: 26px;
+  border-radius: 18px;
+  text-decoration: none;
+  color: var(--negro);
+  border: 1px solid var(--borde);
+  transition: 0.3s;
+}
+
+.tarjeta:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(27, 29, 33, 0.1);
+  border-color: var(--dorado);
+}
+
+.tarjeta .icono {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: var(--gris-suave);
+  border: 1px solid var(--dorado);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+  margin-bottom: 18px;
+}
+
+.tarjeta h3 {
+  color: var(--negro);
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.tarjeta p {
+  color: var(--gris-claro);
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+
+/* =========================================
    HISTORIAL DE SOLICITUDES
 ========================================= */
 
@@ -519,12 +298,12 @@
 
 .encabezado-solicitudes h2 {
   margin: 0 0 8px 0;
-  color: #1c2a5e; /* más oscuro */
+  color: var(--negro);
 }
 
 .encabezado-solicitudes p {
   margin: 0;
-  color: #5c6b8a;
+  color: var(--gris);
 }
 
 
@@ -536,18 +315,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 18px;
-  background: #3155c7;
-  color: #ffffff;
+  padding: 13px 22px;
+  background: var(--negro);
+  color: var(--dorado-claro);
   text-decoration: none;
-  border-radius: 10px;
-  font-weight: 600;
+  border-radius: 12px;
+  font-weight: 800;
   white-space: nowrap;
   transition: 0.3s;
 }
 
 .boton-nueva-solicitud:hover {
-  background: #456be0;
+  background: var(--dorado);
+  color: var(--negro);
   transform: translateY(-2px);
 }
 
@@ -565,23 +345,23 @@
 
 
 /* =========================================
-   TARJETA
+   TARJETA DE SOLICITUD
 ========================================= */
 
 .solicitud-item {
   width: 100%;
-  background: #f8f9fc; /* fondo claro sólido */
-  border: 1px solid #3155a8;
-  border-radius: 16px;
-  padding: 22px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 6px 18px rgba(27, 29, 33, 0.06);
   transition: 0.3s;
 }
 
 .solicitud-item:hover {
   transform: translateY(-3px);
-  border-color: #6280dc;
-  background: #ffffff;
+  border-color: var(--dorado);
+  box-shadow: 0 12px 28px rgba(27, 29, 33, 0.1);
 }
 
 
@@ -595,19 +375,20 @@
   align-items: flex-start;
   gap: 20px;
   padding-bottom: 18px;
-  border-bottom: 1px solid rgba(98, 128, 220, 0.35);
+  border-bottom: 1px solid var(--borde);
 }
 
 .solicitud-cabecera h3 {
   margin: 6px 0 0;
   font-size: 20px;
-  color: #1c2a5e;
+  font-weight: 800;
+  color: var(--negro);
 }
 
 .numero-solicitud {
   font-size: 13px;
-  color: #3155c7;
-  font-weight: 600;
+  color: var(--dorado-texto);
+  font-weight: 800;
 }
 
 
@@ -619,13 +400,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 7px 13px;
+  padding: 7px 14px;
   border-radius: 20px;
-  background: #fff3cd;
-  color: #856404;
-  border: 1px solid #ffe28a;
+  background: var(--negro);
+  color: var(--dorado-claro);
+  border: 1px solid var(--negro);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 800;
   white-space: nowrap;
 }
 
@@ -646,18 +427,18 @@
   flex-direction: column;
   gap: 6px;
   padding: 13px 15px;
-  background: #d7defa;
-  border: 1px solid #3155a8;
-  border-radius: 10px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
 }
 
 .solicitud-datos strong {
   font-size: 13px;
-  color: #3155c7;
+  color: var(--dorado-texto);
 }
 
 .solicitud-datos span {
-  color: #1c2a5e;
+  color: var(--negro);
   font-size: 14px;
 }
 
@@ -668,17 +449,17 @@
 
 .solicitud-descripcion {
   padding-top: 17px;
-  border-top: 1px solid rgba(98, 128, 220, 0.35);
+  border-top: 1px solid var(--borde);
 }
 
 .solicitud-descripcion strong {
-  color: #3155c7;
+  color: var(--dorado-texto);
   font-size: 14px;
 }
 
 .solicitud-descripcion p {
   margin: 10px 0 0;
-  color: #1c2a5e;
+  color: var(--negro);
   line-height: 1.6;
   word-break: break-word;
 }
@@ -691,7 +472,7 @@
 .cargando {
   text-align: center;
   padding: 35px;
-  color: #5c6b8a;
+  color: var(--gris-claro);
 }
 
 
@@ -702,10 +483,10 @@
 .mensaje-vacio {
   text-align: center;
   padding: 45px 25px;
-  background: #f8f9fc;
-  border: 1px solid #3155a8;
-  border-radius: 16px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  box-shadow: 0 6px 18px rgba(27, 29, 33, 0.06);
 }
 
 .icono-vacio {
@@ -714,12 +495,12 @@
 }
 
 .mensaje-vacio h3 {
-  color: #1c2a5e;
+  color: var(--negro);
   margin-bottom: 10px;
 }
 
 .mensaje-vacio p {
-  color: #5c6b8a;
+  color: var(--gris-claro);
   margin-bottom: 20px;
 }
 
@@ -727,6 +508,45 @@
 /* =========================================
    RESPONSIVE
 ========================================= */
+
+@media (max-width: 900px) {
+  .contenedor {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-height: auto;
+    border-right: 0;
+    border-bottom: 2px solid var(--dorado);
+    padding: 20px;
+  }
+
+  .logo {
+    margin-bottom: 20px;
+  }
+
+  nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .cerrar-sesion {
+    margin-top: 20px;
+  }
+
+  .contenido {
+    padding: 24px 20px;
+  }
+
+  .bienvenida {
+    padding: 32px 24px;
+  }
+
+  .bienvenida h1 {
+    font-size: 30px;
+  }
+}
 
 @media (max-width: 700px) {
   .encabezado-solicitudes {
@@ -746,7 +566,3 @@
     width: 100%;
   }
 }
-
-
-
-

@@ -1,0 +1,126 @@
+body {
+    background-color: #f4f6f8;
+    font-family: system-ui, -apple-system, sans-serif;
+    margin: 0;
+    padding: 20px;
+  }
+
+  .contenido-unico {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .encabezado { 
+    margin-bottom: 24px; 
+  }
+  
+  .saludo { 
+    color: #6b7280; 
+    font-size: 14px; 
+    margin-bottom: 4px; 
+  }
+
+  .encabezado h1 {
+    margin: 0;
+    color: #111827;
+    font-size: 24px;
+  }
+
+  .barra-herramientas { 
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+    margin-bottom: 16px; 
+    flex-wrap: wrap; 
+  }
+
+  .buscador { 
+    flex: 1; 
+    min-width: 240px; 
+    padding: 10px 14px; 
+    border: 1px solid #d6d6d6; 
+    border-radius: 8px; 
+    font-size: 14px; 
+    outline: none; 
+    background: #fff;
+  }
+
+  .filtro { 
+    padding: 10px 12px; 
+    border: 1px solid #d6d6d6; 
+    border-radius: 8px; 
+    font-size: 14px; 
+    background: #fff; 
+    outline: none; 
+    cursor: pointer; 
+  }
+
+  .contador { 
+    color: #6b7280; 
+    font-size: 13px; 
+    white-space: nowrap; 
+    margin-left: auto; 
+  }
+
+  .panel-lista { 
+    background: #fff; 
+    padding: 20px; 
+    border-radius: 12px; 
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); 
+  }
+
+  .tabla { 
+    width: 100%; 
+    border-collapse: collapse; 
+    text-align: left; 
+    font-size: 14px; 
+  }
+
+  .tabla th { 
+    padding: 12px 16px; 
+    background: #f9fafb; 
+    color: #374151; 
+    font-weight: 600; 
+    border-bottom: 1px solid #e5e7eb; 
+  }
+
+  .tabla td { 
+    padding: 12px 16px; 
+    border-bottom: 1px solid #f3f4f6; 
+    color: #1f2937; 
+  }
+
+  .tabla tr:hover td { 
+    background: #fdfbf7; 
+  }
+
+  .tabla-vacia { 
+    text-align: center; 
+    color: #9ca3af; 
+    padding: 32px !important; 
+    font-style: italic; 
+  }
+
+  .estado { 
+    padding: 4px 12px; 
+    border-radius: 999px; 
+    font-size: 12px; 
+    font-weight: 600; 
+    white-space: nowrap; 
+    display: inline-block; 
+  }
+  
+  .estado-pagada { 
+    background: #dcfce7; 
+    color: #166534; 
+  }
+  
+  .estado-saldo { 
+    background: #fef3c7; 
+    color: #92400e; 
+  }
+  
+  .estado-sin { 
+    background: #f3f4f6; 
+    color: #6b7280; 
+  }

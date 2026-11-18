@@ -1,59 +1,61 @@
-import { create } from "../Dependencies/dependencias.ts";
-import { verify } from "../Dependencies/dependencias.ts";
 
-export  async function generarToken (id:number,email:string,rol:string)
-{
+import {
+  create,
+  verify,
+  getNumericDate,
+} from "../Dependencies/dependencias.ts";
 
-        // Juntamos  los datos que recibió del controller
+function obtenerClaveSecreta(): string {
+  const clave = Deno.env.get("JWT_SECRET");
 
-    const datos ={id,email,rol};
-    const claveSecreta ="mi_clave";
+  if (!clave) {
+    throw new Error("Falta configurar JWT_SECRET en el archivo .env");
+  }
 
-    
-    const clave = await crypto.subtle.importKey(
-        "raw",
-        new TextEncoder().encode(claveSecreta),
-        {
-            name: "HMAC",
-            hash: "SHA-256"
-        },
-        false,
-        ["sign", "verify"]
-    );
-
-    //firmamos el token 
-
-    const token = await create(
-        { alg: "HS256", typ: "JWT" },
-        datos,
-        clave
-    );
-
-    return token;
+  return clave;
 }
 
-export async function VerificarToken(token:string ){
+async function importarClave() {
+  return await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(obtenerClaveSecreta()),
+    {
+      name: "HMAC",
+      hash: "SHA-256",
+    },
+    false,
+    ["sign", "verify"],
+  );
+}
 
-    const claveSecreta ="mi_clave";
-    const clave = await crypto.subtle.importKey(
-            "raw",
-            new TextEncoder().encode(claveSecreta),
-            {
-                name: "HMAC",
-                hash: "SHA-256"
-            },
-            false,
-            ["sign", "verify"]
-        );
-    
-        //firmamos el token 
-    
-        const datos = await verify (
-            token,
-            clave
-        );
-    
-        return datos;
-    }
-    
+export async function generarToken(
+  id: number,
+  email: string,
+  rol: string,
+) {
+  // AQUÍ va la expiración del token
+  const datos = {
+    id,
+    email,
+    rol,
+    exp: getNumericDate(60 * 60),
+  };
 
+  const clave = await importarClave();
+
+  // create recibe solamente 3 argumentos
+  const token = await create(
+    { alg: "HS256", typ: "JWT" },
+    datos,
+    clave,
+  );
+
+  return token;
+}
+
+export async function VerificarToken(token: string) {
+  const clave = await importarClave();
+  const datos = await verify(token, clave);
+
+  return datos;
+}

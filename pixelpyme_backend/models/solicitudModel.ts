@@ -69,3 +69,50 @@ export async function buscarSolicitudesPorUsuario(
 
   return resultado;
 }
+
+
+// =====================================
+// ADMIN: BUSCAR TODAS LAS SOLICITUDES
+// =====================================
+
+export async function buscarTodasLasSolicitudes() {
+
+  const resultado = await db.query(
+    `
+    SELECT
+      id_solicitud AS id,
+      id_usuario AS usuario,
+      id_producto AS producto,
+      asunto,
+      descripcion,
+      fecha,
+      COALESCE(estado, 'pendiente') AS estado
+    FROM solicitudes
+    ORDER BY fecha DESC
+    `
+  );
+
+  return resultado;
+}
+
+
+// =====================================
+// ADMIN: CAMBIAR ESTADO DE UNA SOLICITUD
+// =====================================
+
+export async function cambiarEstadoSolicitud(
+  id_solicitud: number,
+  estado: string
+) {
+
+  const resultado = await db.execute(
+    `
+    UPDATE solicitudes
+    SET estado = ?
+    WHERE id_solicitud = ?
+    `,
+    [estado, id_solicitud]
+  );
+
+  return resultado;
+}

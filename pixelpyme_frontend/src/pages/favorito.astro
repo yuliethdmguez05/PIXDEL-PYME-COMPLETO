@@ -1,0 +1,440 @@
+---
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis favoritos - PixelPyme</title>
+
+  <style is:global>
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: #f4f7fc;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: #f4f7fc;
+      color: #1a1b1e;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .pagina-favoritos {
+      width: 100%;
+      max-width: 1150px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 32px 24px 60px;
+    }
+
+    .volver {
+      display: inline-block;
+      margin-bottom: 32px;
+      color: #021670;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .volver:hover {
+      text-decoration: underline;
+    }
+
+    .encabezado-favoritos {
+      margin-bottom: 28px;
+    }
+
+    .titulo-favoritos {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .icono-corazon {
+      color: #d93650;
+      font-size: 36px;
+    }
+
+    .encabezado-favoritos h1 {
+      margin: 0;
+      color: #021670;
+      font-size: clamp(28px, 4vw, 36px);
+    }
+
+    .encabezado-favoritos p {
+      margin: 12px 0 0;
+      color: #626878;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .mensaje {
+      margin: 24px 0;
+      color: #555d70;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .grid-favoritos {
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, 250px), 1fr)
+      );
+      align-items: stretch;
+      gap: 24px;
+      margin-top: 24px;
+    }
+
+    .tarjeta-favorito {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid #e5e9f2;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px #02167012;
+      transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+
+    .tarjeta-favorito:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px #02167018;
+    }
+
+    .imagen-favorito {
+      display: block;
+      width: 100%;
+      height: 220px;
+      padding: 16px;
+      background: #ffffff;
+      object-fit: contain;
+    }
+
+    .contenido-favorito {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .tarjeta-favorito h2 {
+      margin: 0 0 12px;
+      color: #021670;
+      font-size: 21px;
+      line-height: 1.4;
+    }
+
+    .tarjeta-favorito p {
+      margin: 5px 0;
+      color: #626878;
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .tarjeta-favorito .descripcion-producto {
+      margin-bottom: 10px;
+    }
+
+    .estado-producto {
+      text-transform: capitalize;
+    }
+
+    .acciones-favorito {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 22px;
+    }
+
+    .ver-producto,
+    .quitar-favorito,
+    .boton-iniciar {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 13px 14px;
+      border: none;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .ver-producto,
+    .boton-iniciar {
+      color: #ffffff;
+      background: #021670;
+    }
+
+    .ver-producto:hover,
+    .boton-iniciar:hover {
+      background: #102b91;
+    }
+
+    .quitar-favorito {
+      color: #d93650;
+      background: #fff0f2;
+    }
+
+    .quitar-favorito:hover {
+      background: #ffe0e5;
+    }
+
+    .quitar-favorito:disabled {
+      cursor: wait;
+      opacity: 0.6;
+    }
+
+    .boton-iniciar {
+      width: fit-content;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .pagina-favoritos {
+        padding: 24px 16px 40px;
+      }
+
+      .grid-favoritos {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .imagen-favorito {
+        height: 230px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="pagina-favoritos">
+    <a href="/usuario" class="volver">
+      ← Volver a mi cuenta
+    </a>
+
+    <header class="encabezado-favoritos">
+      <div class="titulo-favoritos">
+        <span class="icono-corazon">♥</span>
+        <h1>Mis favoritos</h1>
+      </div>
+
+      <p>Aquí encontrarás los productos que guardaste.</p>
+    </header>
+
+    <p id="mensaje" class="mensaje" aria-live="polite">
+      Cargando tus favoritos...
+    </p>
+
+    <section
+      id="lista-favoritos"
+      class="grid-favoritos"
+      aria-label="Lista de productos favoritos"
+    ></section>
+  </main>
+
+  <script>
+    interface Favorito {
+      id_producto: number;
+      nombre: string;
+      descripcion: string | null;
+      marca: string | null;
+      imagen: string | null;
+      estado: string | null;
+    }
+
+    const API = "http://localhost:8001/api/favoritos";
+
+    const lista = document.querySelector<HTMLElement>(
+      "#lista-favoritos"
+    )!;
+
+    const mensaje = document.querySelector<HTMLElement>(
+      "#mensaje"
+    )!;
+
+    function mostrarInicioSesion() {
+      lista.replaceChildren();
+      mensaje.replaceChildren();
+
+      const texto = document.createElement("p");
+      texto.textContent =
+        "Debes iniciar sesión para ver tus favoritos ❤️";
+
+      const enlace = document.createElement("a");
+      enlace.href = "/inicioSeccion";
+      enlace.textContent = "Iniciar sesión";
+      enlace.className = "boton-iniciar";
+
+      mensaje.appendChild(texto);
+      mensaje.appendChild(enlace);
+    }
+
+    async function cargarFavoritos() {
+      lista.replaceChildren();
+      mensaje.textContent = "Cargando tus favoritos...";
+
+      try {
+        const respuesta = await fetch(API, {
+          method: "GET",
+          credentials: "include"
+        });
+
+        if (respuesta.status === 401) {
+          mostrarInicioSesion();
+          return;
+        }
+
+        if (!respuesta.ok) {
+          throw new Error("No se pudieron consultar los favoritos");
+        }
+
+        const favoritos: Favorito[] = await respuesta.json();
+
+        if (favoritos.length === 0) {
+          mensaje.textContent =
+            "Todavía no tienes productos favoritos ❤️";
+          return;
+        }
+
+        mensaje.textContent =
+          `Tienes ${favoritos.length} ${
+            favoritos.length === 1
+              ? "producto favorito"
+              : "productos favoritos"
+          }.`;
+
+        favoritos.forEach((producto) => {
+          const tarjeta = document.createElement("article");
+          tarjeta.className = "tarjeta-favorito";
+
+          if (producto.imagen) {
+            const imagen = document.createElement("img");
+
+            imagen.src = producto.imagen.startsWith("http")
+              ? producto.imagen
+              : producto.imagen.startsWith("/")
+                ? producto.imagen
+                : `/${producto.imagen}`;
+
+            imagen.alt = producto.nombre;
+            imagen.className = "imagen-favorito";
+            imagen.loading = "lazy";
+
+            imagen.onerror = () => {
+              imagen.style.display = "none";
+            };
+
+            tarjeta.appendChild(imagen);
+          }
+
+          const contenido = document.createElement("div");
+          contenido.className = "contenido-favorito";
+
+          const nombre = document.createElement("h2");
+          nombre.textContent = producto.nombre;
+          contenido.appendChild(nombre);
+
+          if (producto.descripcion) {
+            const descripcion = document.createElement("p");
+            descripcion.textContent = producto.descripcion;
+            descripcion.className = "descripcion-producto";
+            contenido.appendChild(descripcion);
+          }
+
+          if (producto.marca) {
+            const marca = document.createElement("p");
+            marca.textContent = `Marca: ${producto.marca}`;
+            contenido.appendChild(marca);
+          }
+
+          if (producto.estado) {
+            const estado = document.createElement("p");
+            estado.textContent = `Estado: ${producto.estado}`;
+            estado.className = "estado-producto";
+            contenido.appendChild(estado);
+          }
+
+          const acciones = document.createElement("div");
+          acciones.className = "acciones-favorito";
+
+          const ver = document.createElement("a");
+          ver.href = `/producto/${producto.id_producto}`;
+          ver.textContent = "Ver producto";
+          ver.className = "ver-producto";
+          acciones.appendChild(ver);
+
+          const quitar = document.createElement("button");
+          quitar.type = "button";
+          quitar.textContent = "♥ Quitar de favoritos";
+          quitar.className = "quitar-favorito";
+
+          quitar.addEventListener("click", async () => {
+            quitar.disabled = true;
+
+            try {
+              const resultado = await fetch(
+                `${API}/${producto.id_producto}`,
+                {
+                  method: "DELETE",
+                  credentials: "include"
+                }
+              );
+
+              if (resultado.status === 401) {
+                mostrarInicioSesion();
+                return;
+              }
+
+              if (!resultado.ok) {
+                throw new Error("No se pudo quitar el favorito");
+              }
+
+              await cargarFavoritos();
+            } catch (error) {
+              console.error("Error al quitar favorito:", error);
+
+              mensaje.textContent =
+                "No se pudo quitar el favorito. Inténtalo nuevamente.";
+
+              quitar.disabled = false;
+            }
+          });
+
+          acciones.appendChild(quitar);
+          contenido.appendChild(acciones);
+          tarjeta.appendChild(contenido);
+          lista.appendChild(tarjeta);
+        });
+      } catch (error) {
+        console.error("Error al cargar favoritos:", error);
+
+        lista.replaceChildren();
+
+        mensaje.textContent =
+          "No se pudieron cargar los favoritos. Verifica que el servidor esté funcionando.";
+      }
+    }
+
+    cargarFavoritos();
+  </script>
+</body>
+</html>

@@ -1,30 +1,54 @@
+
 import type { Context } from "../Dependencies/dependencias.ts";
 
 import {
   buscarUsuarioPorEmail,
-  registrarUsuario
+  registrarUsuario,
+  guardarVerificacionCorreo,
+  buscarVerificacionCorreo,
+  eliminarVerificacionCorreo,
+  sumarIntentoVerificacion
 } from "../models/userModel.ts";
 
 import { hashPassword } from "../utils/hash.ts";
+import { enviarCorreo } from "../utils/correo.ts";
 
+function correoTieneFormatoValido(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+async function hashCodigo(codigo: string): Promise<string> {
+  const datos = new TextEncoder().encode(codigo);
+  const hash = await crypto.subtle.digest("SHA-256", datos);
+
+  return Array.from(new Uint8Array(hash))
+    .map(byte => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function generarCodigo(): string {
+  const numero = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+  return numero.toString().padStart(6, "0");
+}
+
+// PASO 1: RECIBIR REGISTRO Y ENVIAR CÓDIGO
 export async function postRegistro(ctx: Context) {
   const { request, response } = ctx;
 
   try {
-    const datosRegistro = await request.body.json();
+    const datos = await request.body.json();
+    const { nombres, apellidos, email, password } = datos;
 
-    console.log("Datos recibidos:", datosRegistro);
-
-    const { nombres, apellidos, email, password } = datosRegistro;
-
-    console.log("Tipos:", {
-      nombres: typeof nombres,
-      apellidos: typeof apellidos,
-      email: typeof email,
-      password: typeof password
-    });
-
-    if (!nombres || !apellidos || !email || !password) {
+    if (
+      typeof nombres !== "string" ||
+      typeof apellidos !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !nombres.trim() ||
+      !apellidos.trim() ||
+      !email.trim() ||
+      !password
+    ) {
       response.status = 400;
       response.body = {
         Message: "Todos los campos son obligatorios"
@@ -32,7 +56,26 @@ export async function postRegistro(ctx: Context) {
       return;
     }
 
-    const usuarioExistente = await buscarUsuarioPorEmail(email);
+    if (!correoTieneFormatoValido(email.trim())) {
+      response.status = 400;
+      response.body = {
+        Message: "El correo electrónico no tiene un formato válido"
+      };
+      return;
+    }
+
+    if (password.length < 8) {
+      response.status = 400;
+      response.body = {
+        Message: "La contraseña debe tener al menos 8 caracteres"
+      };
+      return;
+    }
+
+    const emailNormalizado = email.trim().toLowerCase();
+
+    const usuarioExistente =
+      await buscarUsuarioPorEmail(emailNormalizado);
 
     if (usuarioExistente.length > 0) {
       response.status = 409;
@@ -42,30 +85,166 @@ export async function postRegistro(ctx: Context) {
       return;
     }
 
-    // Encriptar la contraseña
+    const codigo = generarCodigo();
+    const codigoProtegido = await hashCodigo(codigo);
     const passwordHash = await hashPassword(password);
 
-    const resultado = await registrarUsuario(
-      nombres,
-      apellidos,
-      email,
-      passwordHash
+    // Guardamos la fecha de expiración en UTC.
+    const expiraEn = new Date(Date.now() + 10 * 60 * 1000)
+      .toISOString()
+      .slice(0, 19)
+      .replace("T", " ");
+
+    await guardarVerificacionCorreo(
+      nombres.trim(),
+      apellidos.trim(),
+      emailNormalizado,
+      passwordHash,
+      codigoProtegido,
+      expiraEn
     );
 
-    console.log("Resultado INSERT:", resultado);
+    try {
+      await enviarCorreo(
+        emailNormalizado,
+        "Código de verificación - PixelPyme",
+        `Hola ${nombres.trim()}.
 
-    response.status = 201;
+Tu código de verificación de PixelPyme es: ${codigo}
+
+Este código vence en 10 minutos.
+Si no solicitaste este registro, ignora este mensaje.`
+      );
+    } catch (error) {
+      await eliminarVerificacionCorreo(emailNormalizado);
+      throw error;
+    }
+
+    response.status = 200;
     response.body = {
-      Message: "Usuario registrado correctamente",
-      resultado: resultado
+      Message: "Te enviamos un código de verificación. Revisa tu correo."
     };
-
   } catch (error) {
-    console.error("Error en el registro:", error);
+    console.error("ERROR AL SOLICITAR VERIFICACIÓN:", error);
 
     response.status = 500;
     response.body = {
-      Message: "Error interno del servidor"
+      Message: "No pudimos enviar el código. Inténtalo nuevamente."
+    };
+  }
+}
+
+// PASO 2: COMPROBAR CÓDIGO Y CREAR CUENTA
+export async function postVerificarCorreo(ctx: Context) {
+  const { request, response } = ctx;
+
+  try {
+    const datos = await request.body.json();
+    const email = datos.email;
+    const codigo = datos.codigo;
+
+    if (
+      typeof email !== "string" ||
+      typeof codigo !== "string" ||
+      !correoTieneFormatoValido(email.trim()) ||
+      !/^\d{6}$/.test(codigo)
+    ) {
+      response.status = 400;
+      response.body = {
+        Message: "Escribe un correo válido y el código de seis dígitos"
+      };
+      return;
+    }
+
+    const emailNormalizado = email.trim().toLowerCase();
+
+    const verificaciones =
+      await buscarVerificacionCorreo(emailNormalizado);
+
+    if (verificaciones.length === 0) {
+      response.status = 404;
+      response.body = {
+        Message: "No hay una verificación pendiente para ese correo"
+      };
+      return;
+    }
+
+    const verificacion = verificaciones[0];
+
+    if (Number(verificacion.intentos) >= 5) {
+      await eliminarVerificacionCorreo(emailNormalizado);
+
+      response.status = 429;
+      response.body = {
+        Message: "Superaste los intentos. Solicita un código nuevo."
+      };
+      return;
+    }
+
+    if (Number(verificacion.vigente) !== 1) {
+      await eliminarVerificacionCorreo(emailNormalizado);
+
+      response.status = 400;
+      response.body = {
+        Message: "El código venció. Regístrate nuevamente para recibir otro."
+      };
+      return;
+    }
+
+    const codigoProtegido = await hashCodigo(codigo);
+
+    if (codigoProtegido !== verificacion.codigo_hash) {
+      await sumarIntentoVerificacion(emailNormalizado);
+
+      if (Number(verificacion.intentos) + 1 >= 5) {
+        await eliminarVerificacionCorreo(emailNormalizado);
+
+        response.status = 429;
+        response.body = {
+          Message: "Superaste los intentos. Solicita un código nuevo."
+        };
+        return;
+      }
+
+      response.status = 400;
+      response.body = {
+        Message: "El código es incorrecto"
+      };
+      return;
+    }
+
+    const usuarioExistente =
+      await buscarUsuarioPorEmail(emailNormalizado);
+
+    if (usuarioExistente.length > 0) {
+      await eliminarVerificacionCorreo(emailNormalizado);
+
+      response.status = 409;
+      response.body = {
+        Message: "El correo ya está registrado"
+      };
+      return;
+    }
+
+    await registrarUsuario(
+      verificacion.nombres,
+      verificacion.apellidos,
+      emailNormalizado,
+      verificacion.password_hash
+    );
+
+    await eliminarVerificacionCorreo(emailNormalizado);
+
+    response.status = 201;
+    response.body = {
+      Message: "Correo verificado y usuario registrado correctamente"
+    };
+  } catch (error) {
+    console.error("ERROR AL VERIFICAR CORREO:", error);
+
+    response.status = 500;
+    response.body = {
+      Message: "No pudimos verificar el código. Inténtalo nuevamente."
     };
   }
 }

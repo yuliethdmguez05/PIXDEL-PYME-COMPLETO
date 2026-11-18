@@ -1,18 +1,16 @@
-
 import { Context } from "@oak/oak";
+
 import {
   buscarUsuarioPorEmail,
   registrarUsuarioGoogle
 } from "../models/userModel.ts";
+
 import { generarToken } from "../utils/jwt.ts";
 
 // Iniciar sesión con Google
 export function iniciarGoogle(ctx: Context) {
   const clientId = Deno.env.get("GOOGLE_CLIENT_ID");
   const redirectUri = Deno.env.get("GOOGLE_REDIRECT_URI");
-
-  console.log("CLIENT ID existe:", !!clientId);
-  console.log("REDIRECT URI:", redirectUri);
 
   if (!clientId || !redirectUri) {
     ctx.response.status = 500;
@@ -30,11 +28,9 @@ export function iniciarGoogle(ctx: Context) {
   url.searchParams.set("redirect_uri", redirectUri);
   url.searchParams.set("response_type", "code");
   url.searchParams.set("scope", "openid email profile");
-  url.searchParams.set("access_type", "offline");
 
   ctx.response.redirect(url.toString());
 }
-
 
 // Recibir respuesta de Google
 export async function callbackGoogle(ctx: Context) {
@@ -61,7 +57,7 @@ export async function callbackGoogle(ctx: Context) {
       return;
     }
 
-    // Intercambiar el código de Google por un access token
+    // Intercambiar el código de Google por un token
     const tokenResponse = await fetch(
       "https://oauth2.googleapis.com/token",
       {
@@ -80,11 +76,6 @@ export async function callbackGoogle(ctx: Context) {
     );
 
     const tokenData = await tokenResponse.json();
-
-    console.log(
-      "Token de Google recibido correctamente:",
-      tokenResponse.ok
-    );
 
     if (!tokenResponse.ok) {
       console.error(
@@ -111,11 +102,6 @@ export async function callbackGoogle(ctx: Context) {
 
     const datosGoogle = await userResponse.json();
 
-    console.log(
-      "Información del usuario de Google recibida:",
-      userResponse.ok
-    );
-
     if (!userResponse.ok) {
       console.error(
         "Error obteniendo usuario de Google:",
@@ -129,31 +115,34 @@ export async function callbackGoogle(ctx: Context) {
       return;
     }
 
+    // Datos recibidos de Google
     const email = datosGoogle.email;
     const nombres = datosGoogle.given_name || "";
     const apellidos = datosGoogle.family_name || "";
 
+    if (!email) {
+      ctx.response.status = 400;
+      ctx.response.body = {
+        message: "Google no proporcionó un correo electrónico"
+      };
+      return;
+    }
+
     // Buscar usuario en PixelPyme
-    let usuario = await buscarUsuarioPorEmail(email);
+    let usuarios = await buscarUsuarioPorEmail(email);
 
-    console.log(
-      "Usuario encontrado en la base de datos:",
-      usuario.length > 0
-    );
-
-    // Si el usuario no existe, registrarlo
-    if (usuario.length === 0) {
+    // Registrar usuario si no existe
+    if (usuarios.length === 0) {
       await registrarUsuarioGoogle(
         nombres,
         apellidos,
         email
       );
 
-      // Volver a buscar el usuario después de registrarlo
-      usuario = await buscarUsuarioPorEmail(email);
+      usuarios = await buscarUsuarioPorEmail(email);
     }
 
-    if (usuario.length === 0) {
+    if (usuarios.length === 0) {
       ctx.response.status = 500;
       ctx.response.body = {
         message: "No se pudo crear o encontrar el usuario"
@@ -161,33 +150,40 @@ export async function callbackGoogle(ctx: Context) {
       return;
     }
 
-    const datosUsuario = usuario[0];
-    console.log("===== USUARIO GOOGLE =====");
-console.log("ID:", datosUsuario.id_usuario);
-console.log("EMAIL:", datosUsuario.email);
-console.log("ROL:", datosUsuario.rol);
-console.log("==========================");
+    const usuario = usuarios[0];
 
-    // Crear JWT de PixelPyme
+    // Crear JWT propio de PixelPyme
     const token = await generarToken(
-      datosUsuario.id_usuario,
-      datosUsuario.email,
-      datosUsuario.rol
+      usuario.id_usuario,
+      usuario.email,
+      usuario.rol
     );
 
-    console.log("JWT PIXELPYME CREADO");
-    console.log("REDIRIGIENDO AL FRONTEND...");
+    // Crear cookie de sesión
+    await ctx.cookies.set("pixelpyme_sesion", token, {
+      httpOnly: true,
+      secure: false, // Solo para desarrollo local con HTTP
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 1000
+    });
 
-    if (datosUsuario.rol === "Administrador") {
-  ctx.response.redirect(
-    `http://localhost:4321/Administrador?token=${encodeURIComponent(token)}`
-  );
-} else {
-  ctx.response.redirect(
-    `http://localhost:4321/usuario?token=${encodeURIComponent(token)}`
-  );
-}
+    // Enviar el nombre y apellido en la URL para que Astro los lea
+    const parametros = new URLSearchParams({
+      nombre: usuario.nombres || nombres,
+      apellido: usuario.apellidos || apellidos
+    });
 
+    // Redirigir según el rol
+    if (usuario.rol === "Administrador") {
+      ctx.response.redirect(
+        "http://localhost:4321/Administrador"
+      );
+    } else {
+      ctx.response.redirect(
+        `http://localhost:4321/usuario?${parametros.toString()}`
+      );
+    }
   } catch (error) {
     console.error("Error en Google Login:", error);
 

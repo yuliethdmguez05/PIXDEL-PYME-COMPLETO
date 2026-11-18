@@ -27,15 +27,12 @@ import "../styles/Administrador.css";
             <span class="nav-icono">◔</span>
             Clientes
           </a>
-          <a href="/Administrador/productos" class="nav-link">
-            <span class="nav-icono">▤</span>
-            Productos
-          </a>
-          <a href="/Administrador/cuotas" class="nav-link">
+          
+          <a href="/cuotas" class="nav-link">
             <span class="nav-icono">◈</span>
             Cuotas
           </a>
-          <a href="/Administrador/categorias" class="nav-link">
+          <a href="/catalogo" class="nav-link">
             <span class="nav-icono">▥</span>
             Categorías
           </a>
@@ -117,7 +114,7 @@ import "../styles/Administrador.css";
     </div>
 
     <script>
-      const API = "http://127.0.0.1:8001";
+      const API = "http://localhost:8001";
 
       interface Cliente {
         id_usuario: number;
@@ -146,18 +143,29 @@ import "../styles/Administrador.css";
         t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
       // ---------- CARGAR ----------
-      async function cargarClientes() {
-        try {
-          const respuesta = await fetch(`${API}/clientes`);
-          clientes = await respuesta.json();
-          pintar();
-        } catch (error) {
-          console.error("Error al cargar clientes:", error);
-          cuerpo.innerHTML =
-            '<tr><td colspan="5" class="tabla-vacia">No se pudieron cargar los clientes</td></tr>';
-        }
+  async function cargarClientes() {
+  try {
+    const respuesta = await fetch(`${API}/clientes`, {
+      credentials: "include",
+    });
+
+    if (!respuesta.ok) {
+      if (respuesta.status === 401 || respuesta.status === 403) {
+        window.location.href = "/inicioSeccion";
+        return;
       }
 
+      throw new Error("No se pudieron cargar los clientes");
+    }
+
+    clientes = await respuesta.json();
+    pintar();
+  } catch (error) {
+    console.error("Error al cargar clientes:", error);
+    cuerpo.innerHTML =
+      '<tr><td colspan="5" class="tabla-vacia">No se pudieron cargar los clientes</td></tr>';
+  }
+}
       // ---------- PINTAR TABLA (aplica el filtro) ----------
       function pintar() {
         const texto = normalizar(buscador.value.trim());
@@ -200,10 +208,17 @@ import "../styles/Administrador.css";
           btnEditar.textContent = "Editar";
           btnEditar.addEventListener("click", () => abrirModal(c));
 
-          const btnEliminar = document.createElement("button");
-          btnEliminar.className = "btn btn-chico btn-peligro";
-          btnEliminar.textContent = "Eliminar";
-          btnEliminar.addEventListener("click", () => eliminar(c));
+        const btnEliminar = document.createElement("button");
+btnEliminar.className = "btn btn-chico btn-peligro";
+btnEliminar.textContent = "Eliminar";
+btnEliminar.addEventListener("click", () => eliminar(c));
+
+const btnFacturar = document.createElement("a");
+btnFacturar.className = "btn btn-chico btn-facturar";
+btnFacturar.textContent = "Facturar";
+btnFacturar.href = `/factura?cliente=${c.id_usuario}`;
+
+celdaAcciones.append(btnFacturar, btnEditar, btnEliminar);
 
           celdaAcciones.append(btnEditar, btnEliminar);
           fila.appendChild(celdaAcciones);
@@ -255,6 +270,7 @@ import "../styles/Administrador.css";
         try {
           const respuesta = await fetch(id ? `${API}/clientes/${id}` : `${API}/clientes`, {
             method: id ? "PUT" : "POST",
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(datos),
           });
@@ -281,7 +297,12 @@ import "../styles/Administrador.css";
         if (!ok) return;
 
         try {
-          const respuesta = await fetch(`${API}/clientes/${cliente.id_usuario}`, { method: "DELETE" });
+          
+const respuesta = await fetch(`${API}/clientes/${cliente.id_usuario}`, {
+  method: "DELETE",
+  credentials: "include",
+});
+
           if (!respuesta.ok) {
             alert("No se pudo eliminar el cliente");
             return;
@@ -325,6 +346,7 @@ import "../styles/Administrador.css";
   .btn-primario { background: #0a1a6b; color: #fff; border-color: #0a1a6b; }
   .btn-chico { padding: 5px 10px; font-size: 13px; }
   .btn-peligro { color: #b91c1c; border-color: #fca5a5; }
+  .btn-facturar { color: #B8860B; background: #b8870b57; border-color: #b8870be9;  text-decoration: none; }
   .acciones { display: flex; gap: 8px; }
 
   .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; z-index: 50; }

@@ -1,166 +1,490 @@
 ---
 import "../styles/index.css";
-import { productos } from "../data/productos";
-import type { Producto } from "../data/productos";
 
-const numeroWhatsapp = "573148008013"; 
+interface Producto {
+  id_producto: number;
+  nombre: string;
+  descripcion: string;
+  marca: string;
+  caracteristicas: string;
+  imagen: string | null;
+  imagenes?: string[];
+  cantidad: number;
+  estado: "disponible" | "reservado" | "vendido";
+  nombre_categoria: string;
+}
+
+const respuesta = await fetch("http://localhost:8001/api/productos");
+
+if (!respuesta.ok) {
+  throw new Error("No se pudieron cargar los productos desde la base de datos");
+}
+
+const productos: Producto[] = await respuesta.json();
+
+const numeroWhatsapp = "573148008013";
 
 const etiquetaEstado: Record<Producto["estado"], string> = {
-    disponible: "Disponible",
-    reservado: "Reservado",
-    vendido: "Vendido"
+  disponible: "Disponible",
+  reservado: "Reservado",
+  vendido: "Vendido"
 };
 
-function normalizar(texto: string): string {
-  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function normalizar(texto: string | null | undefined): string {
+  return (texto ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 }
 ---
 
 <html lang="es">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Triunfo Mer — Muebles y Electrodomésticos</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixelPyme</title>
 </head>
+
 <body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M3 11.5 12 4l9 7.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M5.5 9.5V20h13V9.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
 
-    <header class="topbar">
-        <div class="brand">
-            <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M3 11.5 12 4l9 7.5" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M5.5 9.5V20h13V9.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <div class="brand-text">
-                <span class="brand-name">Triunfo Mer</span>
-                <span class="brand-sub">Muebles y Electrodomésticos</span>
-            </div>
-        </div>
-        <nav class="topnav">
-            <a href="/">Inicio</a>
-            <a href="#catalogo">Catálogo</a>
-            <a href="/inicioSeccion">Mi cuenta</a>
-        </nav>
-    </header>
+      <div class="brand-text">
+        <span class="brand-name">PixelPyme</span>
+        <span class="brand-sub">Muebles y Electrodomésticos</span>
+      </div>
+    </div>
 
-    <section class="hero">
-        <div class="hero-copy">
-            <h1>Tu hogar,<br/>nuestro mejor proyecto</h1>
-            <p>Muebles y Electrodomésticos para cada espacio de tu vida.</p>
-            <a class="btn-hero" href="#catalogo">Ver catálogo</a>
-        </div>
-    </section>
+    <nav class="topnav">
+      <a href="/">Inicio</a>
+      <a href="#catalogo">Catálogo</a>
+      <a href="/inicioSeccion">Mi cuenta</a>
+    </nav>
+  </header>
 
-    <main id="catalogo" class="catalogo">
-        <div class="catalogo-header">
-            <h2>Catálogo de Productos</h2>
-            <p>Consulta la foto, la descripción y la disponibilidad de cada producto. No mostramos precios aquí — para eso, escríbenos por WhatsApp.</p>
-        </div>
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Tu hogar,<br/>nuestro mejor proyecto</h1>
+      <p>Muebles y Electrodomésticos para cada espacio de tu vida.</p>
+      <a class="btn-hero" href="#catalogo">Ver catálogo</a>
+    </div>
+  </section>
 
-        <div class="controles">
-            <div class="buscador">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <circle cx="11" cy="11" r="7"/>
-                    <path d="m21 21-4.3-4.3" stroke-linecap="round"/>
-                </svg>
-                <input type="text" id="buscador-input" placeholder="Buscar productos..." aria-label="Buscar productos"/>
-            </div>
+  <main id="catalogo" class="catalogo">
+    <div class="catalogo-header">
+      <h2>Catálogo de Productos</h2>
+      <p>
+        Consulta la foto, la descripción y la disponibilidad de cada producto.
+        No mostramos precios aquí — para eso, escríbenos por WhatsApp.
+      </p>
+    </div>
 
-            <div class="filtros" role="tablist" aria-label="Filtrar por categoría">
-                <button class="filtro activo" data-filtro="todos" role="tab" aria-selected="true">Todos</button>
-                <button class="filtro" data-filtro="muebles" role="tab" aria-selected="false">Muebles</button>
-                <button class="filtro" data-filtro="electrodomesticos" role="tab" aria-selected="false">Electrodomésticos</button>
-                <button class="filtro" data-filtro="utensiliosdecocina" role="tab" aria-selected="false">Utensilios de cocina</button>
-            </div>
-        </div>
-     
-        <div class="grid" id="grid-productos">
-            {productos.map((p) => (
-                <a
-                    class="tarjeta"
-                    href={`/producto/${p.id_producto}`}
-                    data-nombre={p.nombre.toLowerCase()}
-                    data-categoria={normalizar(p.nombre_categoria).replace(/\s+/g, "")}
-                >
-                    <div class="tarjeta-imagen">
-                        <img src={p.imagen} alt={p.nombre} loading="lazy" onerror="this.style.display='none'; this.parentElement.classList.add('sin-imagen')"/>
-                    </div>
-                    <div class="tarjeta-cuerpo">
-                        <h3>{p.nombre}</h3>
-                        <p class="tarjeta-descripcion">{p.descripcion}</p>
-                        <span class={`estado estado-${p.estado}`}>
-                            {etiquetaEstado[p.estado]}
-                        </span>
-                    </div>
-                </a>
-            ))}
-        </div>
-
-        <p id="sin-resultados" class="sin-resultados" hidden>No encontramos productos con ese nombre.</p>
-    </main>
-     
-    <a
-        class="whatsapp-flotante"
-        href={`https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent("Hola, quiero más información sobre un producto de Triunfo Mer")}`}
-        target="_blank"
-        rel="noopener noreferrer"
-    >
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.79.47 3.47 1.29 4.93L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.02c-.25.7-1.25 1.29-2.05 1.46-.55.12-1.26.21-3.68-.79-3.08-1.27-5.06-4.38-5.21-4.58-.15-.2-1.25-1.66-1.25-3.17 0-1.5.78-2.24 1.06-2.55.28-.3.6-.38.8-.38h.58c.18 0 .43-.03.66.5.25.6.86 2.07.93 2.22.08.15.13.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.6.18.3.79 1.3 1.7 2.1 1.16 1.04 2.14 1.36 2.44 1.51.3.15.47.13.65-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.66-.15.28.1 1.76.83 2.06.98.3.15.5.22.57.35.08.13.08.72-.17 1.42z"/>
+    <div class="controles">
+      <div class="buscador">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m21 21-4.3-4.3" stroke-linecap="round"/>
         </svg>
-        <span>Quiero comprarlo</span>
-    </a>
 
-    <a id="botonVolver" href="/" class="btn-volver">
-        ← Volver al inicio
-    </a>
+        <input
+          type="text"
+          id="buscador-input"
+          placeholder="Buscar productos..."
+          aria-label="Buscar productos"
+        />
+      </div>
 
-    <script>
-        const botonVolver = document.getElementById("botonVolver");
-        const token = localStorage.getItem("token");
+      <div class="filtros" role="tablist" aria-label="Filtrar por categoría">
+        <button class="filtro activo" data-filtro="todos" role="tab" aria-selected="true">Todos</button>
+        <button class="filtro" data-filtro="muebles" role="tab" aria-selected="false">Muebles</button>
+        <button class="filtro" data-filtro="electrodomesticos" role="tab" aria-selected="false">Electrodomésticos</button>
+        <button class="filtro" data-filtro="utensiliosdecocina" role="tab" aria-selected="false">Utensilios de cocina</button>
+      </div>
+    </div>
 
-        if (botonVolver && token) {
-            botonVolver.textContent = "← Volver a mi cuenta";
-            botonVolver.setAttribute("href", "/usuario");
+    <div class="grid" id="grid-productos">
+      {productos.map((p) => {
+        const imagenesProducto = (p.imagenes ?? [])
+          .filter(
+            (ruta): ruta is string =>
+              typeof ruta === "string" && ruta.length > 0
+          );
+
+        const imagenPrincipal = p.imagen || imagenesProducto[0] || "";
+
+        const imagenesFinales = imagenPrincipal
+          ? [
+              imagenPrincipal,
+              ...imagenesProducto.filter(
+                (ruta) => ruta !== imagenPrincipal
+              )
+            ]
+          : imagenesProducto;
+
+        return (
+          <a
+            class="tarjeta"
+            href={`/producto/${p.id_producto}`}
+            data-id={p.id_producto}
+            data-imagenes={JSON.stringify(imagenesFinales)}
+            data-nombre={normalizar(p.nombre)}
+            data-categoria={normalizar(p.nombre_categoria).replace(/\s+/g, "")}
+          >
+            <div class="tarjeta-imagen carrusel-imagenes">
+              <img
+                class="imagen-carrusel"
+                src={imagenPrincipal}
+                alt={p.nombre}
+                loading="lazy"
+              />
+
+              <button
+                class="boton-favorito"
+                data-id-producto={p.id_producto}
+                aria-label="Agregar a favoritos"
+                type="button"
+              >
+                ♡
+              </button>
+
+              <button
+                type="button"
+                class="flecha-imagen anterior"
+                aria-label="Imagen anterior"
+                hidden
+              >
+                &#10094;
+              </button>
+
+              <button
+                type="button"
+                class="flecha-imagen siguiente"
+                aria-label="Imagen siguiente"
+                hidden
+              >
+                &#10095;
+              </button>
+
+              <span class="contador-imagenes" hidden>1 / 1</span>
+            </div>
+
+            <div class="tarjeta-cuerpo">
+              <h3>{p.nombre}</h3>
+              <p class="tarjeta-descripcion">{p.descripcion}</p>
+
+              <span class={`estado estado-${p.estado}`}>
+                {etiquetaEstado[p.estado]}
+              </span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+
+    <p id="sin-resultados" class="sin-resultados" hidden>
+      No encontramos productos con ese nombre.
+    </p>
+  </main>
+
+  <a
+    class="whatsapp-flotante"
+    href={`https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent("Hola, quiero más información sobre un producto de Triunfo Mer")}`}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.79.47 3.47 1.29 4.93L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.02c-.25.7-1.25 1.29-2.05 1.46-.55.12-1.26.21-3.68-.79-3.08-1.27-5.06-4.38-5.21-4.58-.15-.2-1.25-1.66-1.25-3.17 0-1.5.78-2.24 1.06-2.55.28-.3.6-.38.8-.38h.58c.18 0 .43-.03.66.5.25.6.86 2.07.93 2.22.08.15.13.32.02.52-.1.2-.15.32-.3.5-.15.15-.3.31-.13.6.18.3.79 1.3 1.7 2.1 1.16 1.04 2.14 1.36 2.44 1.51.3.15.47.13.65-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.66-.15.28.13 1.76.83 2.06.98.3.15.5.22.57.35.08.13.08.72-.17 1.42z"/>
+    </svg>
+
+    <span>Quiero comprarlo</span>
+  </a>
+
+  <a id="botonVolver" href="/" class="btn-volver">
+    ← Volver al inicio
+  </a>
+
+  <script>
+    const botonVolver = document.getElementById("botonVolver");
+    const token = localStorage.getItem("token");
+
+    if (botonVolver && token) {
+      botonVolver.textContent = "← Volver a mi cuenta";
+      botonVolver.setAttribute("href", "/usuario");
+    }
+  </script>
+
+  <script>
+    // Carrusel de imágenes de cada producto
+    document.querySelectorAll<HTMLElement>(".carrusel-imagenes").forEach((carrusel) => {
+      const imagen = carrusel.querySelector<HTMLImageElement>(".imagen-carrusel");
+      const anterior = carrusel.querySelector<HTMLButtonElement>(".flecha-imagen.anterior");
+      const siguiente = carrusel.querySelector<HTMLButtonElement>(".flecha-imagen.siguiente");
+      const contador = carrusel.querySelector<HTMLElement>(".contador-imagenes");
+
+      if (!imagen || !anterior || !siguiente || !contador) {
+        return;
+      }
+
+      const imagenElemento = imagen;
+      const contadorElemento = contador;
+
+      const tarjeta = carrusel.closest<HTMLElement>(".tarjeta");
+      const datosImagenes = tarjeta?.dataset.imagenes;
+
+      let imagenes: string[] = [];
+
+      if (datosImagenes) {
+        try {
+          const rutas: unknown = JSON.parse(datosImagenes);
+
+          if (Array.isArray(rutas)) {
+            imagenes = rutas.filter(
+              (ruta: unknown): ruta is string =>
+                typeof ruta === "string" && ruta.length > 0
+            );
+          }
+        } catch (error) {
+          console.error("No se pudieron leer las imágenes del producto:", error);
         }
-    </script>
+      }
 
-    <script>
-        const inputBuscar = document.getElementById("buscador-input") as HTMLInputElement;
-        const botonesFiltro = document.querySelectorAll<HTMLButtonElement>(".filtro");
-        const tarjetas = document.querySelectorAll<HTMLElement>(".tarjeta");
-        const sinResultados = document.getElementById("sin-resultados") as HTMLElement;
+      if (imagenes.length === 0) {
+        const imagenAlternativa = imagen.getAttribute("src");
 
-        let filtroActivo = "todos";
+        if (imagenAlternativa) {
+          imagenes.push(imagenAlternativa);
+        }
+      }
 
-        function aplicarFiltros() {
-            const texto = inputBuscar.value.trim().toLowerCase();
-            let visible = 0;
+      let indice = 0;
 
-            tarjetas.forEach((tarjeta) => {
-                const coincideCategoria = filtroActivo === "todos" || tarjeta.dataset.categoria === filtroActivo;
-                const coincideTexto = tarjeta.dataset.nombre?.includes(texto);
-                const mostrar = Boolean(coincideCategoria && coincideTexto);
-                tarjeta.hidden = !mostrar;
-                if (mostrar) visible++; 
-            });
-            sinResultados.hidden = visible !== 0;
+      function mostrarImagen() {
+        const imagenActual = imagenes[indice];
+
+        if (!imagenActual) {
+          return;
         }
 
-        inputBuscar.addEventListener("input", aplicarFiltros);
+        imagenElemento.src = imagenActual;
+        contadorElemento.textContent = `${indice + 1} / ${imagenes.length}`;
+      }
 
-        botonesFiltro.forEach((boton) => {
-            boton.addEventListener("click", () => {
-                botonesFiltro.forEach((b) => {
-                    b.classList.remove("activo");
-                    b.setAttribute("aria-selected", "false");
-                });
-                boton.classList.add("activo");
-                boton.setAttribute("aria-selected", "true");
-                filtroActivo = boton.dataset.filtro ?? "todos";
-                aplicarFiltros();
-            });
+      const hayVariasImagenes = imagenes.length > 1;
+
+      anterior.hidden = !hayVariasImagenes;
+      siguiente.hidden = !hayVariasImagenes;
+      contador.hidden = !hayVariasImagenes;
+
+      mostrarImagen();
+
+      anterior.addEventListener("click", (evento) => {
+        evento.preventDefault();
+        evento.stopPropagation();
+
+        indice = (indice - 1 + imagenes.length) % imagenes.length;
+        mostrarImagen();
+      });
+
+      siguiente.addEventListener("click", (evento) => {
+        evento.preventDefault();
+        evento.stopPropagation();
+
+        indice = (indice + 1) % imagenes.length;
+        mostrarImagen();
+      });
+    });
+
+    // Buscador y filtros por categoría
+    const inputBuscar = document.getElementById("buscador-input") as HTMLInputElement;
+    const botonesFiltro = document.querySelectorAll<HTMLButtonElement>(".filtro");
+    const tarjetas = document.querySelectorAll<HTMLElement>(".tarjeta");
+    const sinResultados = document.getElementById("sin-resultados") as HTMLElement;
+
+    let filtroActivo = "todos";
+
+    function aplicarFiltros() {
+      const texto = inputBuscar.value
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+
+      let visibles = 0;
+
+      tarjetas.forEach((tarjeta) => {
+        const coincideCategoria =
+          filtroActivo === "todos" ||
+          tarjeta.dataset.categoria === filtroActivo;
+
+        const nombre = (tarjeta.dataset.nombre ?? "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase();
+
+        const coincideTexto = nombre.includes(texto);
+        const mostrar = coincideCategoria && coincideTexto;
+
+        tarjeta.hidden = !mostrar;
+
+        if (mostrar) {
+          visibles++;
+        }
+      });
+
+      sinResultados.hidden = visibles !== 0;
+    }
+
+    inputBuscar.addEventListener("input", aplicarFiltros);
+
+    botonesFiltro.forEach((boton) => {
+      boton.addEventListener("click", () => {
+        botonesFiltro.forEach((b) => {
+          b.classList.remove("activo");
+          b.setAttribute("aria-selected", "false");
         });
-    </script>
 
+        boton.classList.add("activo");
+        boton.setAttribute("aria-selected", "true");
+
+        filtroActivo = boton.dataset.filtro ?? "todos";
+
+        aplicarFiltros();
+      });
+    });
+  </script>
+
+  <script>
+ 
+    // Favoritos
+    const botonesFavoritos = document.querySelectorAll<HTMLButtonElement>(
+      ".boton-favorito"
+    );
+
+    const API_FAVORITOS = "http://localhost:8001/api/favoritos";
+
+    function actualizarCorazon(
+      boton: HTMLButtonElement,
+      esFavorito: boolean
+    ) {
+      boton.classList.toggle("activo", esFavorito);
+      boton.textContent = esFavorito ? "♥" : "♡";
+
+      boton.setAttribute(
+        "aria-label",
+        esFavorito ? "Quitar de favoritos" : "Agregar a favoritos"
+      );
+    }
+
+    // Obtener el token de la sesión actual
+    function obtenerToken(): string | null {
+      return localStorage.getItem("token");
+    }
+
+    // Cargar los favoritos del usuario
+    async function cargarFavoritos() {
+      const token = obtenerToken();
+
+      // El catálogo es público: no exigir inicio de sesión
+      if (!token) {
+        botonesFavoritos.forEach((boton) =>
+          actualizarCorazon(boton, false)
+        );
+        return;
+      }
+
+      try {
+        const respuesta = await fetch(API_FAVORITOS, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        if (respuesta.status === 401) {
+          console.error(
+            "La sesión no está autorizada para consultar favoritos."
+          );
+          return;
+        }
+
+        if (!respuesta.ok) {
+          throw new Error("No se pudieron cargar los favoritos");
+        }
+
+        const favoritos: { id_producto: number }[] =
+          await respuesta.json();
+
+        botonesFavoritos.forEach((boton) => {
+          const idProducto = Number(boton.dataset.idProducto);
+
+          const esFavorito = favoritos.some(
+            (favorito) =>
+              Number(favorito.id_producto) === idProducto
+          );
+
+          actualizarCorazon(boton, esFavorito);
+        });
+      } catch (error) {
+        console.error("Error al cargar favoritos:", error);
+      }
+    }
+
+    // Agregar o quitar favoritos
+    botonesFavoritos.forEach((boton) => {
+      boton.addEventListener("click", async (evento) => {
+        evento.preventDefault();
+        evento.stopPropagation();
+
+        const token = obtenerToken();
+
+        if (!token) {
+          alert("Debes iniciar sesión para guardar tus favoritos.");
+          window.location.href = "/inicioSeccion";
+          return;
+        }
+
+        const idProducto = boton.dataset.idProducto;
+        const esFavorito = boton.classList.contains("activo");
+
+        try {
+          const respuesta = await fetch(
+            `${API_FAVORITOS}/${idProducto}`,
+            {
+              method: esFavorito ? "DELETE" : "POST",
+              headers: {
+                Authorization: `Bearer ${token}`
+              }
+            }
+          );
+
+          if (respuesta.status === 401) {
+            alert(
+              "Tu sesión no está autorizada. Inicia sesión nuevamente."
+            );
+            window.location.href = "/inicioSeccion";
+            return;
+          }
+
+          if (!respuesta.ok) {
+            throw new Error("No se pudo actualizar el favorito");
+          }
+
+          actualizarCorazon(boton, !esFavorito);
+        } catch (error) {
+          console.error("Error al actualizar favorito:", error);
+          alert(
+            "No se pudo guardar el favorito. Verifica el servidor."
+          );
+        }
+      });
+    });
+
+    cargarFavoritos();
+
+  </script>
 </body>
 </html>

@@ -1,0 +1,99 @@
+---
+import "../styles/mis-compras.css";
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Mis compras</title>
+  </head>
+
+  <body>
+    <main class="compras-pagina">
+      <a href="/usuario" class="volver-inicio">← Volver al inicio</a>
+      <h1>Mis compras</h1>
+      <p id="mensaje">Cargando tus facturas...</p>
+      <div id="lista-compras"></div>
+    </main>
+  </body>
+</html>
+
+<script>
+  const lista = document.getElementById("lista-compras") as HTMLElement;
+  const mensaje = document.getElementById("mensaje") as HTMLElement;
+
+  const tipos: Record<string, string> = {
+    credito: "Crédito",
+    contado: "Contado",
+    separe: "Plan Separe",
+  };
+
+  const aPesos = (n: number) =>
+    Number(n).toLocaleString("es-CO", {
+      style: "currency",
+      currency: "COP",
+      maximumFractionDigits: 0,
+    });
+
+  async function cargarCompras() {
+    const token = localStorage.getItem("token");
+
+    const res = await fetch("http://localhost:8001/mis-facturas", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (res.status === 401) {
+      mensaje.textContent = "Inicia sesión para ver tus compras.";
+      return;
+    }
+
+    const facturas = await res.json();
+
+    if (facturas.length === 0) {
+      mensaje.textContent = "Aún no tienes compras registradas.";
+      return;
+    }
+
+    mensaje.textContent = "";
+
+    facturas.forEach((f: any) => {
+      const tarjeta = document.createElement("div");
+      tarjeta.className = "tarjeta";
+
+      const titulo = document.createElement("h3");
+      titulo.textContent = `Factura No. ${f.numero_factura}`;
+
+      const tipo = document.createElement("p");
+      tipo.textContent = `Tipo: ${tipos[f.tipo] ?? f.tipo}`;
+
+      const fecha = document.createElement("p");
+      fecha.textContent = `Fecha: ${String(f.fecha_factura).slice(0, 10).split("-").reverse().join("/")}`;
+
+      const total = document.createElement("p");
+      total.textContent = `Total: ${aPesos(f.total)}`;
+
+      const ver = document.createElement("a");
+      ver.textContent = "Ver factura completa";
+      ver.href = `/ver-factura?id=${f.id_factura}`;
+
+    tarjeta.append(titulo, tipo, fecha, total);
+
+if (f.tipo === "credito") {
+  const cuotas = document.createElement("p");
+  cuotas.textContent = `Cuotas pagadas: ${f.cuotas_pagadas} de ${f.numero_cuotas}`;
+
+  const saldo = document.createElement("p");
+  saldo.className = "saldo";
+  saldo.textContent = `Saldo pendiente: ${aPesos(f.saldo)}`;
+
+  tarjeta.append(cuotas, saldo);
+}
+
+tarjeta.append(ver);
+lista.appendChild(tarjeta);
+    });
+  }
+
+  cargarCompras();
+</script>

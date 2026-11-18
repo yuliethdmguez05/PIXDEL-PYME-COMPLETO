@@ -19,7 +19,20 @@ export async function obtenerProductos() {
     ORDER BY p.id_producto ASC
   `);
 
-  return resultado;
+  const productosConImagenes = await Promise.all(
+    resultado.map(async (producto: { id_producto: number }) => {
+      const imagenes = await obtenerImagenesProducto(
+        Number(producto.id_producto)
+      );
+
+      return {
+        ...producto,
+        imagenes: imagenes.map((imagen: { ruta_imagen: string }) => imagen.ruta_imagen)
+      };
+    })
+  );
+
+  return productosConImagenes;
 }
 
 export async function obtenerProductoPorId(id_producto: number) {
@@ -40,6 +53,46 @@ export async function obtenerProductoPorId(id_producto: number) {
     INNER JOIN categorias c
       ON p.id_categoria = c.id_categoria
     WHERE p.id_producto = ?
+    `,
+    [id_producto]
+  );
+
+  return resultado;
+}
+
+
+export async function obtenerAtributosProducto(id_producto: number) {
+  const resultado = await db.query(
+    `
+    SELECT
+      a.nombre AS atributo,
+      a.unidad,
+      pa.valor
+    FROM producto_atributos pa
+    INNER JOIN atributos a
+      ON pa.id_atributo = a.id_atributo
+    WHERE pa.id_producto = ?
+    ORDER BY a.id_atributo ASC
+    `,
+    [id_producto]
+  );
+
+  return resultado;
+}
+
+
+
+export async function obtenerImagenesProducto(id_producto: number) {
+  const resultado = await db.query(
+    `
+    SELECT
+      id_imagen,
+      id_producto,
+      ruta_imagen,
+      es_principal
+    FROM imagenes_producto
+    WHERE id_producto = ?
+    ORDER BY es_principal DESC, id_imagen ASC
     `,
     [id_producto]
   );

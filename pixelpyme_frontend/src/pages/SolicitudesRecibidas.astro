@@ -1,0 +1,159 @@
+---
+import "../styles/SolicitudesRecibidas.css";
+
+---
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solicitudes recibidas | PixelPyme</title>
+</head>
+<body>
+  <main class="panel">
+    <header class="cabecera">
+      <div>
+        <h1>Solicitudes recibidas</h1>
+        <p id="resumen" class="resumen">Cargando…</p>
+      </div>
+      <a href="/Administrador" class="volver">Volver al inicio</a>
+    </header>
+
+    <div class="filtros" role="tablist" aria-label="Filtrar por estado">
+      <button class="filtro activo" data-estado="todas">Todas</button>
+      <button class="filtro" data-estado="pendiente">Pendientes</button>
+      <button class="filtro" data-estado="atendida">Atendidas</button>
+    </div>
+
+    <p id="mensajeEstado" class="mensaje-estado" role="status"></p>
+
+    <div class="tabla-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Usuario</th>
+            <th>Producto</th>
+            <th>Asunto</th>
+            <th>Mensaje</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpo"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    const API = "http://localhost:8001/api/solicitudes";
+
+    type Solicitud = {
+      id: number;
+      usuario?: string | null;
+      producto?: string | null;
+      asunto: string;
+      descripcion: string;
+      estado?: string | null;
+      fecha: string;
+    };
+
+    let solicitudes: Solicitud[] = [];
+    let filtroActual = "todas";
+
+    const cuerpo = document.getElementById("cuerpo") as HTMLTableSectionElement;
+    const resumen = document.getElementById("resumen") as HTMLParagraphElement;
+    const mensajeEstado = document.getElementById("mensajeEstado") as HTMLParagraphElement;
+
+    // Evita que un mensaje del usuario inyecte HTML en la página
+    function limpiar(texto: unknown): string {
+      const div = document.createElement("div");
+      div.textContent = String(texto ?? "");
+      return div.innerHTML;
+    }
+
+    function pintar() {
+      const lista = solicitudes.filter(
+        (s) => filtroActual === "todas" || (s.estado ?? "pendiente") === filtroActual
+      );
+
+      const pendientes = solicitudes.filter((s) => (s.estado ?? "pendiente") === "pendiente").length;
+      resumen.textContent = `${solicitudes.length} en total · ${pendientes} pendientes`;
+
+      if (lista.length === 0) {
+        cuerpo.innerHTML = `<tr><td colspan="6" class="vacio">No hay solicitudes en esta lista.</td></tr>`;
+        return;
+      }
+
+      cuerpo.innerHTML = lista
+        .map((s) => {
+          const estado = s.estado ?? "pendiente";
+          const boton =
+            estado === "pendiente"
+              ? `<button class="btn-atender" data-id="${s.id}">Marcar como atendida</button>`
+              : "";
+          return `
+            <tr>
+              <td data-label="Fecha">${limpiar(new Date(s.fecha).toLocaleString("es-CO"))}</td>
+              <td data-label="Usuario">${limpiar(s.usuario ?? "—")}</td>
+              <td data-label="Producto">${limpiar(s.producto ?? "—")}</td>
+              <td data-label="Asunto">${limpiar(s.asunto)}</td>
+              <td data-label="Mensaje" class="mensaje">${limpiar(s.descripcion)}</td>
+              <td data-label="Estado">
+                <span class="etiqueta ${estado}">${limpiar(estado)}</span>
+                ${boton}
+              </td>
+            </tr>`;
+        })
+        .join("");
+    }
+
+    async function cargar() {
+      try {
+        const res = await fetch(API);
+        if (!res.ok) throw new Error("Respuesta inválida del servidor");
+        solicitudes = await res.json();
+        mensajeEstado.textContent = "";
+        pintar();
+      } catch (error) {
+        console.error(error);
+        mensajeEstado.textContent =
+          "No se pudieron cargar las solicitudes. Verifica que el backend esté corriendo en el puerto 8001.";
+      }
+    }
+
+    // Filtros
+    document.querySelectorAll<HTMLButtonElement>(".filtro").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filtroActual = btn.dataset.estado ?? "todas";
+        document.querySelectorAll(".filtro").forEach((b) => b.classList.remove("activo"));
+        btn.classList.add("activo");
+        pintar();
+      });
+    });
+
+    // Marcar como atendida
+    cuerpo.addEventListener("click", async (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(".btn-atender");
+      if (!btn) return;
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${API}/${btn.dataset.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ estado: "atendida" }),
+        });
+        if (!res.ok) throw new Error("No se pudo actualizar");
+        await cargar();
+      } catch (error) {
+        console.error(error);
+        mensajeEstado.textContent = "No se pudo marcar la solicitud como atendida.";
+        btn.disabled = false;
+      }
+    });
+
+    cargar();
+    setInterval(cargar, 15000); // se actualiza cada 15 segundos
+  </script>
+
+</body>
+</html>

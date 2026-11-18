@@ -1,0 +1,149 @@
+---
+import FacturaHoja from "../components/FacturaHoja.astro";
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Mi factura</title>
+  </head>
+
+  <body>
+    <a href="/mis-compras" class="btn-volver" id="volver">← Volver a mis compras</a>
+
+    <p id="mensaje">Cargando tu factura...</p>
+
+    <div id="contenedor" hidden>
+      <FacturaHoja />
+    </div>
+
+    <script>
+      const mensaje = document.getElementById("mensaje") as HTMLElement;
+      const contenedor = document.getElementById("contenedor") as HTMLElement;
+      const volver = document.getElementById("volver") as HTMLAnchorElement;
+
+      const claveDe = (i: HTMLInputElement) =>
+        i.id || i.getAttribute("aria-label") || `${i.name}:${i.value}`;
+
+      function rolDelToken(token: string | null): string {
+        try {
+          const base64 = token!.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+          const carga = JSON.parse(atob(base64));
+          return String(carga.rol ?? "").toLowerCase();
+        } catch {
+          return "";
+        }
+      }
+
+      const inputDeCuota = (n: number) =>
+        document.querySelector<HTMLInputElement>(`.factura input[aria-label="Cuota ${n}"]`);
+
+      // El enlace de volver depende de quién eres
+      const esAdmin = ["admin", "administrador"].includes(
+        rolDelToken(localStorage.getItem("token")),
+      );
+      if (esAdmin) {
+        volver.href = "/cuotas";
+        volver.textContent = "← Volver a cuotas";
+      }
+
+      async function guardarPago(idFactura: number, numeroCuota: number, texto: string) {
+        const valor = Number(texto.replace(/\D/g, ""));
+        if (!valor || valor > 99999999) {
+          alert("Escribe solo el valor de la cuota, por ejemplo 225000. La fecha se anota sola.");
+          return;
+        }
+
+        const res = await fetch("http://localhost:8001/pagos", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+          body: JSON.stringify({ id_factura: idFactura, numero_cuota: numeroCuota, valor }),
+        });
+
+        if (res.ok) {
+          location.reload();
+        } else {
+          const error = await res.json();
+          alert(error.mensaje ?? "No se pudo registrar el pago");
+        }
+      }
+
+      async function cargarFactura() {
+        const id = new URLSearchParams(window.location.search).get("id");
+        const token = localStorage.getItem("token");
+
+        const res = await fetch(`http://localhost:8001/mis-facturas/${id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (res.status === 401) {
+          mensaje.textContent = "Inicia sesión para ver tu factura.";
+          return;
+        }
+        if (res.status === 404) {
+          mensaje.textContent = "No encontramos esa factura.";
+          return;
+        }
+
+        const factura = await res.json();
+
+        if (!factura.contenido) {
+          mensaje.textContent = "Esta factura se guardó sin el detalle completo.";
+          return;
+        }
+
+        const datos = JSON.parse(factura.contenido);
+
+        document.querySelectorAll<HTMLInputElement>(".factura input").forEach((i) => {
+          const v = datos[claveDe(i)];
+
+          if (i.type === "radio") {
+            i.checked = v === true;
+            i.disabled = true;
+          } else {
+            i.value = typeof v === "string" ? v : "";
+            i.readOnly = true;
+          }
+        });
+
+        // Cuotas pagadas: fecha + valor
+        const pagadas = new Map<number, { fecha: string; valor: number }>(
+          (factura.pagos ?? []).map((p: any) => [
+            Number(p.numero_cuota),
+            { fecha: p.fecha, valor: Number(p.valor) },
+          ]),
+        );
+
+        for (let n = 1; n <= 12; n++) {
+          const input = inputDeCuota(n);
+          if (!input) continue;
+
+          const pago = pagadas.get(n);
+          if (pago) {
+            input.value = `${pago.fecha} = ${pago.valor.toLocaleString("es-CO")}`;
+            input.readOnly = true;
+          } else if (esAdmin) {
+            input.readOnly = false;
+            input.placeholder = "Valor + Enter";
+            input.addEventListener("keydown", (e) => {
+              if (e.key === "Enter") guardarPago(factura.id_factura, n, input.value);
+            });
+          }
+        }
+
+        document.querySelector(".factura")?.classList.add("solo-lectura");
+
+        mensaje.textContent = "";
+        contenedor.hidden = false;
+
+        window.dispatchEvent(new Event("resize"));
+      }
+
+      cargarFactura();
+    </script>
+  </body>
+</html>

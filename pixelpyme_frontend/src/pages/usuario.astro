@@ -33,20 +33,17 @@ import "../styles/usuario.css";
           🏠 Inicio
         </a>
 
-        <a href="/">
+        <a href="/mis-compras">
+          🧾 Mis Compras
+        </a>
+
+        <a href="/catalogo">
           🛋️ Catálogo
         </a>
 
-        <a href="/buscar">
-          🔍 Buscar productos
-        </a>
 
           <a href="/solicitud">
           � Crear solicitud
-        </a>
-
-        <a href="/perfil">
-          👤 Mi perfil
         </a>
 
       </nav>
@@ -77,7 +74,7 @@ import "../styles/usuario.css";
         <div>
 
           <h2>
-            Panel de usuario
+            Panel de Cliente
           </h2>
 
           <p>
@@ -132,9 +129,8 @@ import "../styles/usuario.css";
           </h1>
 
           <p>
-            Explora nuestro catálogo y encuentra
-            los muebles y electrodomésticos
-            que necesitas.
+           Gestiona tus compras, cuotas, solicitudes y favoritos
+            de forma fácil y segura desde tu panel.
           </p>
 
         </div>
@@ -171,7 +167,7 @@ import "../styles/usuario.css";
           <!-- CATÁLOGO -->
 
           <a
-            href="/catalogo"
+            href="/favorito"
             class="tarjeta"
           >
 
@@ -194,29 +190,7 @@ import "../styles/usuario.css";
 
           <!-- BUSCAR -->
 
-          <a
-            href="/buscar"
-            class="tarjeta"
-          >
-
-            <div class="icono">
-              🔍
-            </div>
-
-            <h3>
-              Historial de productos
-            </h3>
-
-            <p>
-              Encuentra rápidamente
-              el historial de los productos que has buscado.
-            </p>
-
-          </a>
-
-
-
-
+          
           <a
             href="/historialSolicitudes "
             class="tarjeta"
@@ -239,32 +213,6 @@ import "../styles/usuario.css";
 
           </a>
 
-
-
-
-          <!-- PERFIL -->
-
-          <a
-            href="/perfil"
-            class="tarjeta"
-          >
-
-            <div class="icono">
-              👤
-            </div>
-
-            <h3>
-            Imformacion  de mi cuenta 
-            </h3>
-
-            <p>
-              Consulta tus datos personales y la información
-               asociada a tu cuenta en PixelPyme.
-            </p>
-
-          </a>
-
-
         </div>
 
       </section>
@@ -272,111 +220,73 @@ import "../styles/usuario.css";
       </main> 
     </div>
 
+<script>
+  // LEER LOS DATOS QUE LLEGAN DESDE GOOGLE
+  const parametros = new URLSearchParams(window.location.search);
 
+  const nombreURL = parametros.get("nombre");
+  const apellidoURL = parametros.get("apellido");
 
+  // GUARDAR LOS DATOS RECIBIDOS
+  if (nombreURL) {
+    localStorage.setItem("usuario_nombre", nombreURL);
+  }
 
+  if (apellidoURL) {
+    localStorage.setItem("usuario_apellido", apellidoURL);
+  }
 
+  // MOSTRAR EL NOMBRE DEL USUARIO
+  const nombreGuardado = localStorage.getItem("usuario_nombre");
 
+  const nombreUsuario = document.getElementById("nombreUsuario");
+  const nombreBienvenida = document.getElementById("nombreBienvenida");
 
-  <script>
-
-    // =====================================
-    // MOSTRAR NOMBRE DEL USUARIO
-    // =====================================
-
-    const nombreGuardado =
-      localStorage.getItem("usuario_nombre");
-
-
-    if (nombreGuardado) {
-
-      const nombreUsuario =
-        document.getElementById("nombreUsuario");
-
-      const nombreBienvenida =
-        document.getElementById("nombreBienvenida");
-
-
-      if (nombreUsuario) {
-
-        nombreUsuario.textContent =
-          nombreGuardado;
-
-      }
-
-
-      if (nombreBienvenida) {
-
-        nombreBienvenida.textContent =
-          nombreGuardado;
-
-      }
-
+  if (nombreGuardado) {
+    if (nombreUsuario) {
+      nombreUsuario.textContent = nombreGuardado;
     }
 
+    if (nombreBienvenida) {
+      nombreBienvenida.textContent = nombreGuardado;
+    }
+  }
 
+  // QUITAR LOS DATOS DE LA URL DESPUÉS DE GUARDARLOS
+  if (nombreURL || apellidoURL) {
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
 
-    // =====================================
-    // CERRAR SESIÓN
-    // =====================================
+  // CERRAR SESIÓN
+  const cerrarSesion = document.getElementById("cerrarSesion");
 
-    const cerrarSesion =
-      document.getElementById("cerrarSesion");
-
-
-    cerrarSesion?.addEventListener(
-      "click",
-      () => {
-
-        const confirmar =
-          confirm(
-            "¿Estás segura de que quieres cerrar sesión?"
-          );
-
-
-        if (!confirmar) {
-
-          return;
-
-        }
-
-
-        localStorage.removeItem(
-          "usuario_nombre"
-        );
-
-        localStorage.removeItem(
-          "usuario_apellido"
-        );
-
-        localStorage.removeItem(
-          "usuario_email"
-        );
-
-        localStorage.removeItem(
-          "token"
-        );
-
-        localStorage.removeItem(
-          "rol"
-        );
-
-
-        window.location.href = "/";
-
-      }
+  cerrarSesion?.addEventListener("click", async () => {
+    const confirmar = confirm(
+      "¿Estás segura de que quieres cerrar sesión?"
     );
 
+    if (!confirmar) {
+      return;
+    }
 
+    try {
+      await fetch("http://localhost:8001/api/logout", {
+        method: "POST",
+        credentials: "include"
+      });
+    } catch (error) {
+      console.error("Error al cerrar sesión:", error);
+    }
 
+    localStorage.removeItem("usuario_nombre");
+    localStorage.removeItem("usuario_apellido");
+    localStorage.removeItem("usuario_email");
+    localStorage.removeItem("token");
+    localStorage.removeItem("rol");
 
-  </script>
-
-
-
-  
-
+    window.location.href = "/";
+  });
+</script>
 
 </body>
-
 </html>

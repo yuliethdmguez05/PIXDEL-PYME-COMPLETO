@@ -1,0 +1,116 @@
+/* ---------- Página ---------- */
+.compras-pagina {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 20px;
+  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  color: #1c1d21;
+}
+
+.compras-pagina h1 {
+  margin: 0 0 6px;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+/* Mensaje de "Cargando..." (se oculta solo cuando está vacío) */
+#mensaje {
+  margin: 0;
+  color: #6b7280;
+}
+
+#mensaje:empty {
+  display: none;
+}
+
+/* ---------- Lista de tarjetas ---------- */
+#lista-compras {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+
+/* ---------- Tarjeta de cada factura ---------- */
+.compras-pagina .tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-top: 4px solid #c9a03d;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.compras-pagina .tarjeta:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.compras-pagina .tarjeta h3 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.compras-pagina .tarjeta p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #4b5563;
+}
+
+/* El tercer párrafo es el total: se destaca */
+.compras-pagina .tarjeta p:nth-of-type(3) {
+  margin-top: 6px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #1c1d21;
+}
+
+/* ---------- Botón "Ver factura completa" ---------- */
+.compras-pagina .tarjeta a {
+  align-self: flex-start;
+  margin-top: 14px;
+  padding: 9px 16px;
+  background: #1c1d21;
+  color: #f3c969;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.compras-pagina .tarjeta a:hover {
+  background: #c9a03d;
+  color: #1c1d21;
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 600px) {
+  .compras-pagina {
+    padding: 20px 14px;
+  }
+
+  .compras-pagina h1 {
+    font-size: 1.6rem;
+  }
+}
+.saldo {
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+.volver-inicio {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: #374151;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.volver-inicio:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,240 @@
+---
+import "../styles/factura.css";
+
+const filasProductos = 6;
+const columnasCuotas = [
+  [1, 2, 3, 4],
+  [5, 6, 7, 8],
+  [9, 10, 11, 12],
+];
+---
+
+<article class="factura">
+  <!-- ENCABEZADO -->
+  <header class="encabezado">
+    <div class="marca">
+      <div class="marca-sub">ELECTRODOMESTICOS Y MUEBLES</div>
+      <div class="marca-nombre">EL TRIUNFO MER</div>
+    </div>
+
+    <div class="fotos"></div>
+
+    <div class="productos">
+      <span>Salas</span>
+      <span>Comedores</span>
+      <span>Camas</span>
+      <span>Closets</span>
+      <span>Edredones</span>
+      <span>Mesas de Centro</span>
+    </div>
+
+    <div class="marcas">
+      <span>Fábrica</span>
+      <span>LG</span>
+      <span>Challenger</span>
+      <span>Samsung</span>
+      <span>Panasonic</span>
+    </div>
+
+    <div class="datos-negocio">
+      <p>RIGOBERTO RODRIGUEZ - Nit. 74365851 - Régimen Simplificado</p>
+      <p>Cel. 312 591 53 03 - 312 536 40 18 - Calle 7 No. 4-64 Belén Boyacá - rigin05@hotmail.es</p>
+    </div>
+  </header>
+
+  <!-- TIPO, FECHA Y NÚMERO -->
+  <section class="franja">
+    <div class="tipo">
+      <label>Crédito <input type="radio" name="tipo" value="credito" /></label>
+      <label>Contado <input type="radio" name="tipo" value="contado" /></label>
+      <label>Plan Separe <input type="radio" name="tipo" value="separe" /></label>
+    </div>
+
+    <div class="fecha">
+      <small>FECHA FACTURA</small>
+      <div class="dmy">
+        <b>DIA</b><b>MES</b><b>AÑO</b>
+        <input type="text" id="fecha-dia" inputmode="numeric" maxlength="2" aria-label="Día de la factura" />
+        <input type="text" id="fecha-mes" inputmode="numeric" maxlength="2" aria-label="Mes de la factura" />
+        <input type="text" id="fecha-anio" inputmode="numeric" maxlength="4" aria-label="Año de la factura" />
+      </div>
+    </div>
+
+    <div class="numero">
+      <div class="numero-titulo">FACTURA DE VENTA</div>
+      <label for="numero-factura">No.</label>
+      <input type="text" id="numero-factura" inputmode="numeric" />
+    </div>
+  </section>
+
+  <!-- CLIENTE, CODEUDOR Y DIRECCIÓN -->
+  <section class="personas">
+    <div class="fila">
+      <div class="campo campo-grande">
+        <label for="cliente">Cliente</label>
+        <input type="text" id="cliente" />
+      </div>
+      <div class="campo">
+        <label for="cliente-cel">Cel.</label>
+        <input type="text" id="cliente-cel" inputmode="tel" />
+      </div>
+      <div class="campo">
+        <label for="cliente-doc">C.C. o Nit.</label>
+        <input type="text" id="cliente-doc" inputmode="numeric" />
+      </div>
+    </div>
+
+    <div class="fila">
+      <div class="campo campo-grande">
+        <label for="codeudor">Codeudor</label>
+        <input type="text" id="codeudor" />
+      </div>
+      <div class="campo">
+        <label for="codeudor-cel">Cel.</label>
+        <input type="text" id="codeudor-cel" inputmode="tel" />
+      </div>
+      <div class="campo">
+        <label for="codeudor-doc">C.C. o Nit.</label>
+        <input type="text" id="codeudor-doc" inputmode="numeric" />
+      </div>
+    </div>
+
+    <div class="fila">
+      <div class="campo campo-grande">
+        <label for="direccion">Dirección</label>
+        <input type="text" id="direccion" />
+      </div>
+      <div class="campo">
+        <label for="telefono">Tel.</label>
+        <input type="text" id="telefono" inputmode="tel" />
+      </div>
+    </div>
+  </section>
+
+  <!-- DETALLE Y TOTALES -->
+  <section class="detalle">
+    <table>
+      <thead>
+        <tr>
+          <th>CANT.</th>
+          <th>DETALLE</th>
+          <th>VR. TOTAL</th>
+        </tr>
+      </thead>
+      <tbody>
+  {Array.from({ length: filasProductos }).map((_, i) => (
+    <tr>
+      <td><input type="text" inputmode="numeric" aria-label={`Cantidad fila ${i + 1}`} /></td>
+      <td><input type="text" aria-label={`Detalle fila ${i + 1}`} /></td>
+      <td><input type="text" inputmode="numeric" aria-label={`Valor total fila ${i + 1}`} /></td>
+    </tr>
+  ))}
+
+<tr class="fila-credito">
+  <td></td>
+  <td>
+    <span>ABONO INICIAL $</span>
+    <input type="text" id="abono-inicial" inputmode="numeric" />
+  </td>
+  <td></td>
+</tr>
+<tr class="fila-credito">
+  <td></td>
+  <td>
+    <span>NÚMERO DE CUOTAS</span>
+    <input type="text" id="numero-cuotas" inputmode="numeric" />
+  </td>
+  <td></td>
+</tr>
+<tr class="fila-credito">
+  <td></td>
+  <td>
+    <span>VALOR DE CADA CUOTA $</span>
+    <input type="text" id="valor-cuota" inputmode="numeric" />
+  </td>
+  <td></td>
+</tr>
+
+</tbody>
+    </table>
+
+    <div class="pie-detalle">
+      <p class="nota">
+        Esta factura de compra venta es un título valor según Artículo 3 de la ley 1231 de 2008
+      </p>
+      
+      <div class="totales">
+  <div class="total-fila">
+    <label for="subtotal">Subtotal $</label>
+    <input type="text" id="subtotal" inputmode="numeric" />
+  </div>
+  <div class="total-fila">
+    <label for="total">Total $</label>
+    <input type="text" id="total" inputmode="numeric" />
+  </div>
+</div>
+
+    </div>
+  </section>
+
+  <!-- CUOTAS -->
+  <section class="cuotas">
+    <h2>CUOTAS</h2>
+    <div class="grupos-cuotas">
+      {columnasCuotas.map((columna) => (
+        <div class="columna-cuotas">
+          {columna.map((numero) => (
+            <div class="cuota">
+              <span>{numero}</span>
+              <input type="text" aria-label={`Cuota ${numero}`} />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- FIRMAS -->
+  <section class="firmas">
+    <div class="firma">
+      <span class="rol">Vendedor</span>
+      <div class="espacio-firma"></div>
+      <div class="linea"></div>
+      <label>C.C. <input type="text" inputmode="numeric" aria-label="C.C. del vendedor" /></label>
+    </div>
+
+    <div class="firma">
+      <span class="rol">Cliente</span>
+      <div class="espacio-firma"></div>
+      <div class="huella"></div>
+      <div class="linea"></div>
+      <label>C.C. <input type="text" inputmode="numeric" aria-label="C.C. del cliente" /></label>
+    </div>
+
+    <div class="firma">
+      <span class="rol">Codeudor</span>
+      <div class="espacio-firma"></div>
+      <div class="huella"></div>
+      <div class="linea"></div>
+      <label>C.C. <input type="text" inputmode="numeric" aria-label="C.C. del codeudor" /></label>
+    </div>
+  </section>
+</article>
+
+<script>
+  // Ajusta la factura al tamaño de la pantalla
+  function ajustar() {
+    const hoja = document.querySelector<HTMLElement>(".factura");
+    if (!hoja || hoja.offsetHeight === 0) return;
+
+    hoja.style.zoom = "1";
+
+    const escalaAlto = (window.innerHeight - 80) / hoja.offsetHeight;
+    const escalaAncho = window.innerWidth / hoja.offsetWidth;
+
+    hoja.style.zoom = String(Math.min(1, escalaAlto, escalaAncho));
+  }
+
+  ajustar();
+  window.addEventListener("resize", ajustar);
+</script>

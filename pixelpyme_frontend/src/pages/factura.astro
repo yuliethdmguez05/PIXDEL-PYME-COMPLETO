@@ -1,0 +1,168 @@
+---
+import FacturaHoja from "../components/FacturaHoja.astro";
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Factura</title>
+  </head>
+
+  <body>
+    <a href="/Administrador" class="btn-volver">← Volver al panel</a>
+
+    <FacturaHoja />
+
+    <button type="button" id="btnGuardar" class="btn-guardar">Guardar factura</button>
+
+    <div id="modalConfirmar" class="modal" hidden>
+      <div class="modal-caja">
+        <p>¿Deseas guardar esta factura?</p>
+        <div class="modal-botones">
+          <button type="button" id="btnCancelar">Cancelar</button>
+          <button type="button" id="btnOk">Sí, guardar</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const idCliente = Number(new URLSearchParams(window.location.search).get("cliente"));
+
+      const modal = document.getElementById("modalConfirmar") as HTMLElement;
+      const btnGuardar = document.getElementById("btnGuardar") as HTMLButtonElement;
+      const btnCancelar = document.getElementById("btnCancelar") as HTMLButtonElement;
+      const btnOk = document.getElementById("btnOk") as HTMLButtonElement;
+
+      const valor = (id: string) =>
+        (document.getElementById(id) as HTMLInputElement).value.trim();
+
+      const aNumero = (texto: string) => Number(texto.replace(/\D/g, "")) || 0;
+
+      // Cada casilla se identifica por su id, su aria-label o (si es radio) su name:value
+      const claveDe = (i: HTMLInputElement) =>
+        i.id || i.getAttribute("aria-label") || `${i.name}:${i.value}`;
+
+      // Lee TODAS las casillas de la factura: { "cliente": "Ana", "Cuota 1": "50000", ... }
+      function leerTodo() {
+        const datos: Record<string, string | boolean> = {};
+        document.querySelectorAll<HTMLInputElement>(".factura input").forEach((i) => {
+          datos[claveDe(i)] = i.type === "radio" ? i.checked : i.value;
+        });
+        return datos;
+      }
+
+      function leerDetalle() {
+const filas = document.querySelectorAll<HTMLTableRowElement>(".detalle tbody tr:not(.fila-credito)");
+        return Array.from(filas)
+          .map((tr) => {
+            const [cant, detalle, total] = Array.from(tr.querySelectorAll<HTMLInputElement>("input"));
+            return {
+              cantidad: aNumero(cant.value) || 1,
+              detalle: detalle.value.trim(),
+              valor_total: aNumero(total.value),
+            };
+          })
+          .filter((fila) => fila.detalle !== "");
+      }
+
+      function leerCuotas() {
+  const valores: number[] = [];
+  for (let n = 1; n <= 12; n++) {
+    const casilla = document.querySelector<HTMLInputElement>(
+      `.factura input[aria-label="Cuota ${n}"]`,
+    );
+    const v = casilla ? aNumero(casilla.value) : 0;
+    if (v > 0) valores.push(v);
+  }
+  return valores;
+}
+
+     btnGuardar.addEventListener("click", () => {
+  const tipo = document.querySelector<HTMLInputElement>('input[name="tipo"]:checked');
+
+  if (!idCliente) {
+    alert("Entra a la factura desde el botón del cliente.");
+    return;
+  }
+  if (!tipo) {
+    alert("Elige el tipo: Crédito, Contado o Plan Separe.");
+    return;
+  }
+  if (!valor("fecha-dia") || !valor("fecha-mes") || !valor("fecha-anio")) {
+    alert("Escribe la fecha de la factura.");
+    return;
+  }
+  if (leerDetalle().length === 0) {
+    alert("Agrega al menos un producto al detalle.");
+    return;
+  }
+
+  if (tipo.value === "credito") {
+    if (aNumero(valor("abono-inicial")) <= 0) {
+      alert("Escribe el abono inicial.");
+      return;
+    }
+    if (aNumero(valor("numero-cuotas")) <= 0) {
+      alert("Escribe el número de cuotas.");
+      return;
+    }
+    if (aNumero(valor("valor-cuota")) <= 0) {
+      alert("Escribe el valor de cada cuota.");
+      return;
+    }
+  }
+
+  modal.hidden = false;
+});
+
+
+      btnCancelar.addEventListener("click", () => {
+        modal.hidden = true;
+      });
+
+      btnOk.addEventListener("click", async () => {
+        const tipo = document.querySelector<HTMLInputElement>('input[name="tipo"]:checked');
+
+           const cuotas = leerCuotas();
+
+        const factura = {
+          id_usuario: idCliente,
+          tipo: tipo?.value,
+          numero_factura: valor("numero-factura"),
+          fecha_factura: `${valor("fecha-anio")}-${valor("fecha-mes").padStart(2, "0")}-${valor("fecha-dia").padStart(2, "0")}`,
+          fecha_vencimiento: null,
+          codeudor: valor("codeudor"),
+          direccion: valor("direccion"),
+          detalle: leerDetalle(),
+          // La factura completa, tal cual se llenó, para mostrarla igual al cliente
+          contenido: JSON.stringify(leerTodo()),
+          abono_inicial: aNumero(valor("abono-inicial")),
+         valor_cuota: aNumero(valor("valor-cuota")),
+          numero_cuotas: aNumero(valor("numero-cuotas")),
+        };
+
+        btnOk.disabled = true;
+
+        try {
+          const res = await fetch("http://localhost:8001/facturas", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+            },
+            body: JSON.stringify(factura),
+          });
+
+          if (!res.ok) throw new Error("Error del servidor");
+
+          window.location.href = "/Administrador";
+        } catch {
+          alert("No se pudo guardar la factura.");
+          btnOk.disabled = false;
+          modal.hidden = true;
+        }
+      });
+    </script>
+  </body>
+</html>
