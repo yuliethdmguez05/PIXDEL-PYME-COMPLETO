@@ -1,7 +1,7 @@
 
 import { Context } from "@oak/oak";
 
-import { buscarUsuarioPorEmail } from "../models/userModel.ts";
+import { buscarUsuarioPorEmail, buscarUsuarioPorId } from "../models/userModel.ts";
 import { compararPassword } from "../utils/hash.ts";
 import { generarToken } from "../utils/jwt.ts";
 
@@ -70,11 +70,39 @@ export async function postLogin(ctx: Context) {
     };
 
   } catch (error) {
-    console.error("Error en el login:", error);
+    const mensajeError = error instanceof Error ? error.message : String(error);
+    console.error("Error en el login:", mensajeError);
+    console.error("Stack:", error instanceof Error ? error.stack : "sin stack");
 
     response.status = 500;
     response.body = {
-      Message: "Error interno del servidor"
+      Message: "Error interno del servidor",
+      detalle: mensajeError
     };
+  }
+}
+
+export async function getMiPerfil(ctx: Context) {
+  try {
+    const idUsuario = Number(ctx.state.usuario?.id);
+    if (!Number.isInteger(idUsuario) || idUsuario <= 0) {
+      ctx.response.status = 401;
+      ctx.response.body = { mensaje: "Sesión no válida" };
+      return;
+    }
+
+    const filas = await buscarUsuarioPorId(idUsuario);
+    if (!filas || filas.length === 0) {
+      ctx.response.status = 404;
+      ctx.response.body = { mensaje: "Usuario no encontrado" };
+      return;
+    }
+
+    ctx.response.status = 200;
+    ctx.response.body = filas[0];
+  } catch (error) {
+    console.error("Error al consultar perfil:", error);
+    ctx.response.status = 500;
+    ctx.response.body = { mensaje: "Error al consultar el perfil del usuario" };
   }
 }

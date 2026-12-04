@@ -1,63 +1,148 @@
+---
+import "../styles/Administrador.css";
+---
+
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-          <a href="/Administrador" class="volver-inicio">← Volver al inicio</a>
-
-    <title>Cuotas — PixelPyme</title>
+    <title>Cuotas & Facturas — PixelPyme</title>
   </head>
 
   <body>
-    <!-- CONTENIDO EXCLUSIVO DE CUOTAS -->
-    <main class="contenido-unico">
-      <header class="encabezado">
-        <div>
-          <p class="saludo">Administración</p>
-          <h1>Cuotas</h1>
+    <!-- BARRA DE COMANDO SUPERIOR UNIFICADA (SIN SIDEBAR) -->
+    <header class="admin-header">
+      <div class="admin-header-main">
+        <div class="admin-brand">
+          <a href="/" class="brand-link" title="Ir a la tienda">
+            <span class="brand-badge">🏠</span>
+            <div class="brand-texts">
+              <span class="brand-title">PixelPyme</span>
+              <span class="brand-subtitle">Muebles & Hogar</span>
+            </div>
+          </a>
+          <span class="role-pill">🛡️ Panel de Administración</span>
         </div>
-      </header>
 
-      <section class="panel-lista">
-        <div class="barra-herramientas">
+        <div class="admin-user-nav">
+          <div class="admin-profile-chip">
+            <span class="admin-avatar">👤</span>
+            <div class="admin-name-box">
+              <span class="admin-greeting">Conectado como</span>
+              <span id="nombreAdminHeader" class="admin-name">Administrador</span>
+            </div>
+          </div>
+
+          <a href="/" class="btn-ir-tienda" target="_blank" rel="noopener noreferrer">
+            <span>🛋️ Ver Tienda</span>
+          </a>
+
+          <button id="cerrarSesion" class="btn-cerrar-sesion" type="button">
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-BARRA DE PESTAÑAS HORIZONTALES UNIFICADA -->
+      <nav class="admin-tabs-nav" aria-label="Navegación del Administrador">
+        <a href="/Administrador" class="tab-item">
+          <span class="tab-icon">📊</span>
+          <span class="tab-text">Panel Resumen</span>
+        </a>
+
+        <a href="/VentasInventario" class="tab-item">
+          <span class="tab-icon">📈</span>
+          <span class="tab-text">Ventas & Inventario</span>
+        </a>
+
+        <a href="/AdministradorUsuarios" class="tab-item">
+          <span class="tab-icon">👥</span>
+          <span class="tab-text">Clientes</span>
+        </a>
+
+        <a href="/cuotas" class="tab-item activo">
+          <span class="tab-icon">💳</span>
+          <span class="tab-text">Cuotas & Facturas</span>
+        </a>
+
+        <a href="/SolicitudesRecibidas" class="tab-item">
+          <span class="tab-icon">📩</span>
+          <span class="tab-text">Solicitudes Recibidas</span>
+        </a>
+
+        <a href="/catalogo" class="tab-item">
+          <span class="tab-icon">🛋️</span>
+          <span class="tab-text">Catálogo de Productos</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="admin-container">
+      <div class="admin-page-header">
+        <div>
+          <p class="saludo">Facturación & Créditos</p>
+          <h1>Control de Cuotas y Facturas</h1>
+        </div>
+
+        <a href="/AdministradorUsuarios" class="btn-admin btn-admin-primario">
+          <span>+ Crear Factura a Cliente</span>
+        </a>
+      </div>
+
+      <section class="admin-card-panel">
+        <div class="admin-toolbar">
           <input
             type="search"
             id="buscadorFacturas"
-            class="buscador"
-            placeholder="Buscar por cliente o número de factura..."
+            class="admin-search-input"
+            placeholder="🔍 Buscar por cliente o número de factura..."
           />
-          <select id="filtroEstado" class="filtro">
+          <select id="filtroEstado" class="admin-filter-select">
             <option value="todos">Todos los estados</option>
             <option value="Con saldo">Con saldo</option>
             <option value="Pagada">Pagada</option>
             <option value="Sin cuotas registradas">Sin cuotas registradas</option>
           </select>
-          <span id="contadorFacturas" class="contador"></span>
+          <span id="contadorFacturas" class="admin-counter-pill">Cargando...</span>
         </div>
 
-        <table class="tabla">
-          <thead>
-            <tr>
-              <th>No. factura</th>
-              <th>Cliente</th>
-              <th>Detalle</th>
-              <th>Tipo</th>
-              <th>Fecha</th>
-              <th>Total</th>
-              <th>Cuotas</th>
-              <th>Saldo</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody id="cuerpoTablaFacturas">
-            <tr><td colspan="10" class="tabla-vacia">Cargando facturas...</td></tr>
-          </tbody>
-        </table>
+        <div class="tabla-wrapper">
+          <table class="tabla-admin">
+            <thead>
+              <tr>
+                <th>No. Factura</th>
+                <th>Cliente</th>
+                <th>Detalle</th>
+                <th>Tipo</th>
+                <th>Fecha</th>
+                <th>Total</th>
+                <th>Cuotas</th>
+                <th>Saldo</th>
+                <th>Estado</th>
+                <th style="text-align: right;">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpoTablaFacturas">
+              <tr><td colspan="10" class="tabla-vacia">Cargando facturas...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
     </main>
 
     <script>
-const API = "http://localhost:8001";
+      import {
+        API_BASE,
+        cerrarSesionManual,
+        obtenerHeadersAuth,
+        protegerPanelAdmin,
+        redirigirPorSesionCaducada,
+      } from "../utils/sesion";
+
+      const API = API_BASE;
+      const sesionValida = protegerPanelAdmin();
+
       interface Factura {
         id_factura: number;
         numero_factura: string;
@@ -69,6 +154,7 @@ const API = "http://localhost:8001";
         saldo: string;
         cliente: string;
         detalle?: string;
+        tiene_sello?: number | boolean;
       }
 
       let facturas: Factura[] = [];
@@ -77,6 +163,20 @@ const API = "http://localhost:8001";
       const buscador = document.getElementById("buscadorFacturas") as HTMLInputElement;
       const filtroEstado = document.getElementById("filtroEstado") as HTMLSelectElement;
       const contador = document.getElementById("contadorFacturas") as HTMLSpanElement;
+
+      // Nombre en header
+      const nombreGuardado = localStorage.getItem("usuario_nombre");
+      const headerNombre = document.getElementById("nombreAdminHeader");
+      if (headerNombre && nombreGuardado) {
+        headerNombre.textContent = nombreGuardado;
+      }
+
+      // Cerrar sesión
+      document.getElementById("cerrarSesion")?.addEventListener("click", async () => {
+        if (confirm("¿Deseas cerrar la sesión?")) {
+          await cerrarSesionManual("/inicioSeccion");
+        }
+      });
 
       const tipos: Record<string, string> = {
         credito: "Crédito",
@@ -107,33 +207,35 @@ const API = "http://localhost:8001";
         return f.tipo === "contado" ? "Pagada" : "Sin cuotas registradas";
       }
 
-     async function cargarFacturas() {
-  try {
-    const token = localStorage.getItem("token");
+      async function cargarFacturas() {
+        try {
+          const respuesta = await fetch(`${API}/todas-las-facturas`, {
+            credentials: "include",
+            headers: obtenerHeadersAuth(),
+          });
 
-    const respuesta = await fetch(`${API}/todas-las-facturas`, {
-      credentials: "include",
-      headers: { Authorization: `Bearer ${token}` },
-    });
+          if (respuesta.status === 401) {
+            redirigirPorSesionCaducada();
+            return;
+          }
+          if (respuesta.status === 403) {
+            window.location.replace("/usuario");
+            return;
+          }
 
-    if (respuesta.status === 401) {
-      window.location.href = "/login";
-      return;
-    }
+          if (!respuesta.ok) throw new Error(`Error ${respuesta.status}`);
 
-    if (!respuesta.ok) throw new Error(`Error ${respuesta.status}`);
+          const datos = await respuesta.json();
+          if (!Array.isArray(datos)) throw new Error("La respuesta no es una lista");
 
-    const datos = await respuesta.json();
-    if (!Array.isArray(datos)) throw new Error("La respuesta no es una lista");
-
-    facturas = datos;
-    pintar();
-  } catch (error) {
-    console.error("Error al cargar facturas:", error);
-    cuerpo.innerHTML =
-      '<tr><td colspan="10" class="tabla-vacia">No se pudieron cargar las facturas</td></tr>';
-  }
-}
+          facturas = datos;
+          pintar();
+        } catch (error) {
+          console.error("Error al cargar facturas:", error);
+          cuerpo.innerHTML =
+            '<tr><td colspan="10" class="tabla-vacia">No se pudieron cargar las facturas</td></tr>';
+        }
+      }
 
       function pintar() {
         const texto = normalizar(buscador.value.trim());
@@ -145,7 +247,7 @@ const API = "http://localhost:8001";
           return coincideTexto && coincideEstado;
         });
 
-        contador.textContent = `${filtradas.length} de ${facturas.length}`;
+        contador.textContent = `${filtradas.length} de ${facturas.length} facturas`;
         cuerpo.innerHTML = "";
 
         if (filtradas.length === 0) {
@@ -168,11 +270,10 @@ const API = "http://localhost:8001";
 
           const fecha = String(f.fecha_factura).slice(0, 10).split("-").reverse().join("/");
 
-      // 1. Aquí metemos los datos en orden, incluyendo el detalle de la compra
           const datos = [
             f.numero_factura,
             f.cliente,
-            f.detalle || "Compra general", // <-- NUEVO DETALLE
+            f.detalle || "Muebles & Hogar",
             tipos[f.tipo] ?? f.tipo,
             fecha,
             aPesos(f.total),
@@ -180,34 +281,86 @@ const API = "http://localhost:8001";
             conCuotas ? aPesos(f.saldo) : "—",
           ];
 
-          // 2. Recorre la lista y crea las celdas en la tabla
           datos.forEach((valor) => {
             const celda = document.createElement("td");
             celda.textContent = String(valor);
             fila.appendChild(celda);
           });
 
-          // 3. Celda de Estado
+          // Celda Estado con Pill
           const celdaEstado = document.createElement("td");
           const etiqueta = document.createElement("span");
-          etiqueta.className = `estado ${clasesEstado[estado]}`;
+          etiqueta.className = `estado-pill ${clasesEstado[estado]}`;
           etiqueta.textContent = estado;
           celdaEstado.appendChild(etiqueta);
+
+          const yaSellada = Boolean(Number(f.tiene_sello));
+          if (yaSellada) {
+            const selloTag = document.createElement("span");
+            selloTag.textContent = "🛑 Sellada";
+            selloTag.style.display = "inline-block";
+            selloTag.style.marginLeft = "6px";
+            selloTag.style.padding = "2px 8px";
+            selloTag.style.borderRadius = "999px";
+            selloTag.style.fontSize = "0.72rem";
+            selloTag.style.fontWeight = "800";
+            selloTag.style.background = "#fee2e2";
+            selloTag.style.color = "#b91c1c";
+            selloTag.style.border = "1px solid #fecaca";
+            selloTag.title = "Sello TRIUNFO MER — CANCELADO - ENTREGADO aplicado";
+            celdaEstado.appendChild(selloTag);
+          }
+
           fila.appendChild(celdaEstado);
 
-          // 4. ¡FALTA ESTO! La celda con el botón de "Ver factura"
-         const celdaAcciones = document.createElement("td");
+          // Celda Acción
+          const celdaAcciones = document.createElement("td");
+          celdaAcciones.style.textAlign = "right";
+          celdaAcciones.style.whiteSpace = "nowrap";
+
+          if (!yaSellada && (f.tipo === "contado" || (conCuotas && Number(f.saldo) <= 0))) {
+            const btnSello = document.createElement("button");
+            btnSello.type = "button";
+            btnSello.className = "btn-admin btn-admin-outline btn-admin-sm";
+            btnSello.style.marginRight = "6px";
+            btnSello.style.borderColor = "#fecaca";
+            btnSello.style.color = "#b91c1c";
+            btnSello.textContent = "🛑 Sellar";
+            btnSello.title = "Poner sello TRIUNFO MER - CANCELADO - ENTREGADO";
+            btnSello.addEventListener("click", async () => {
+              const ok = confirm(
+                `¿Estás seguro de poner el sello oficial:\n\nTRIUNFO MER\nCANCELADO - ENTREGADO\n\na la factura No. ${f.numero_factura} de ${f.cliente}?`,
+              );
+              if (!ok) return;
+
+              btnSello.disabled = true;
+              try {
+                const resp = await fetch(`${API}/facturas/${f.id_factura}/sello`, {
+                  method: "PATCH",
+                  credentials: "include",
+                  headers: obtenerHeadersAuth(),
+                });
+                if (resp.status === 401) {
+                  redirigirPorSesionCaducada();
+                  return;
+                }
+                if (!resp.ok) throw new Error("Error");
+                await cargarFacturas();
+              } catch {
+                alert("No se pudo poner el sello a la factura.");
+                btnSello.disabled = false;
+              }
+            });
+            celdaAcciones.appendChild(btnSello);
+          }
+
           const btnVer = document.createElement("a");
-          
-          // Asegúrate de que use ?id= con el id_factura
           btnVer.href = `/ver-factura?id=${f.id_factura}`;
-          
-          btnVer.className = "btn-ver";
+          btnVer.className = "btn-admin btn-admin-primario btn-admin-sm";
           btnVer.textContent = "Ver factura";
           celdaAcciones.appendChild(btnVer);
           fila.appendChild(celdaAcciones);
 
-          // 5. Se añade la fila completa al cuerpo de la tabla
           cuerpo.appendChild(fila);
         });
       }
@@ -215,136 +368,9 @@ const API = "http://localhost:8001";
       buscador.addEventListener("input", pintar);
       filtroEstado.addEventListener("change", pintar);
 
-      cargarFacturas();
+      if (sesionValida) {
+        cargarFacturas();
+      }
     </script>
   </body>
 </html>
-
-<style is:global>
-  body {
-    background-color: #f4f6f8;
-    font-family: system-ui, -apple-system, sans-serif;
-    margin: 0;
-    padding: 20px;
-  }
-
-  .contenido-unico {
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  .encabezado { 
-    margin-bottom: 24px; 
-  }
-  
-  .saludo { 
-    color: #6b7280; 
-    font-size: 14px; 
-    margin-bottom: 4px; 
-  }
-
-  .encabezado h1 {
-    margin: 0;
-    color: #111827;
-    font-size: 24px;
-  }
-
-  .barra-herramientas { 
-    display: flex; 
-    align-items: center; 
-    gap: 12px; 
-    margin-bottom: 16px; 
-    flex-wrap: wrap; 
-  }
-
-  .buscador { 
-    flex: 1; 
-    min-width: 240px; 
-    padding: 10px 14px; 
-    border: 1px solid #d6d6d6; 
-    border-radius: 8px; 
-    font-size: 14px; 
-    outline: none; 
-    background: #fff;
-  }
-
-  .filtro { 
-    padding: 10px 12px; 
-    border: 1px solid #d6d6d6; 
-    border-radius: 8px; 
-    font-size: 14px; 
-    background: #fff; 
-    outline: none; 
-    cursor: pointer; 
-  }
-
-  .contador { 
-    color: #6b7280; 
-    font-size: 13px; 
-    white-space: nowrap; 
-    margin-left: auto; 
-  }
-
-  .panel-lista { 
-    background: #fff; 
-    padding: 20px; 
-    border-radius: 12px; 
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); 
-  }
-
-  .tabla { 
-    width: 100%; 
-    border-collapse: collapse; 
-    text-align: left; 
-    font-size: 14px; 
-  }
-
-  .tabla th { 
-    padding: 12px 16px; 
-    background: #f9fafb; 
-    color: #374151; 
-    font-weight: 600; 
-    border-bottom: 1px solid #e5e7eb; 
-  }
-
-  .tabla td { 
-    padding: 12px 16px; 
-    border-bottom: 1px solid #f3f4f6; 
-    color: #1f2937; 
-  }
-
-  .tabla tr:hover td { 
-    background: #fdfbf7; 
-  }
-
-  .tabla-vacia { 
-    text-align: center; 
-    color: #9ca3af; 
-    padding: 32px !important; 
-    font-style: italic; 
-  }
-
-  .estado { 
-    padding: 4px 12px; 
-    border-radius: 999px; 
-    font-size: 12px; 
-    font-weight: 600; 
-    white-space: nowrap; 
-    display: inline-block; 
-  }
-  
-  .estado-pagada { 
-    background: #dcfce7; 
-    color: #166534; 
-  }
-  
-  .estado-saldo { 
-    background: #fef3c7; 
-    color: #92400e; 
-  }
-  
-  .estado-sin { 
-    background: #f3f4f6; 
-    color: #6b7280; 
-  }
-</style>

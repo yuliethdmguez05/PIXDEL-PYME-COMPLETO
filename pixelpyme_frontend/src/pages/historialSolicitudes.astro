@@ -1,533 +1,228 @@
 ---
- import "../styles/usuario.css";
- ---
+import "../styles/usuario.css";
+---
 
 <!DOCTYPE html>
-
 <html lang="es">
-
 <head>
   <meta charset="UTF-8" />
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  />
-  <title>Mis solicitudes | PixelPyme</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis Solicitudes — PixelPyme</title>
 </head>
 
 <body>
-
-  <div class="contenedor">
-
-
-<!-- BARRA LATERAL -->
-<aside class="sidebar">
-
-  <div class="logo">
-    <h1>Pixel<span>Pyme</span></h1>
-  </div>
-
-  <nav>
-
-    <a href="/usuario">
-      🏠 Volver al Inicio
-    </a>
-
-    <a href="/">
-      🛋️ Catálogo
-    </a>
-    
-    <a href="/solicitud">
-      📩 Crear solicitud
-    </a>
-
-    <a href="/perfil">
-      👤 Mi perfil
-    </a>
-
-  </nav>
-
-  <button
-    id="cerrarSesion"
-    class="cerrar-sesion"
-  >
-    🚪 Cerrar sesión
-  </button>
-
-</aside>
-
-
-<!-- CONTENIDO -->
-<main class="contenido">
-
-  <header class="topbar">
-
-    <div>
-      <h2>Mis solicitudes</h2>
-
-      <p>
-        Consulta las solicitudes que has realizado
-      </p>
-    </div>
-
-
-    <div class="usuario">
-
-      <div class="avatar">
-        👤
+  <!-- BARRA DE COMANDO SUPERIOR UNIFICADA (SIN SIDEBAR) -->
+  <header class="user-header">
+    <div class="user-header-main">
+      <div class="user-brand">
+        <a href="/" class="brand-link" title="Ir a la tienda">
+          <span class="brand-badge">🏠</span>
+          <div class="brand-texts">
+            <span class="brand-title">PixelPyme</span>
+            <span class="brand-subtitle">Muebles & Hogar</span>
+          </div>
+        </a>
+        <span class="role-pill">👤 Panel de Cliente</span>
       </div>
 
-      <div>
+      <div class="user-actions-nav">
+        <div class="user-profile-chip">
+          <span class="user-avatar">👤</span>
+          <div class="user-name-box">
+            <span class="user-greeting">Bienvenido</span>
+            <span id="nombreUsuario" class="user-name">Usuario</span>
+          </div>
+        </div>
 
-        <strong id="nombreUsuario">
-          Usuario
-        </strong>
+        <a href="/catalogo" class="btn-ir-tienda">
+          <span>🛋️ Explorar Tienda</span>
+        </a>
 
-        <small>
-          Cliente
-        </small>
-
+        <button id="cerrarSesion" class="btn-cerrar-sesion" type="button">
+          <span>Cerrar sesión</span>
+        </button>
       </div>
-
     </div>
 
-  </header>
-
-
-  <!-- ENCABEZADO -->
-  <section class="bienvenida">
-
-    <div>
-
-      <p class="pequeno">
-        MIS SOLICITUDES
-      </p>
-
-      <h1>
-        Solicitudes realizadas 📋
-      </h1>
-
-      <p>
-        Aquí puedes consultar las solicitudes que
-        has enviado y conocer su estado.
-      </p>
-
-    </div>
-
-
-    <div class="icono-bienvenida">
-      📋
-    </div>
-
-  </section>
-
-
-  <!-- LISTA DE SOLICITUDES -->
-  <section class="seccion">
-
-    <div class="encabezado-solicitudes">
-
-      <div>
-
-        <h2>
-          Historial de solicitudes
-        </h2>
-
-        <p>
-          Estas son las solicitudes que has realizado
-          desde PixelPyme.
-        </p>
-
-      </div>
-
-
-      <a
-        href="/solicitud"
-        class="boton-nueva-solicitud"
-      >
-        📩 Nueva solicitud
+    <!-- SUB-BARRA DE PESTAÑAS HORIZONTALES UNIFICADA -->
+    <nav class="user-tabs-nav" aria-label="Navegación del Cliente">
+      <a href="/usuario" class="tab-item">
+        <span class="tab-icon">🏠</span>
+        <span class="tab-text">Mi Resumen</span>
       </a>
 
+      <a href="/mis-compras" class="tab-item">
+        <span class="tab-icon">🧾</span>
+        <span class="tab-text">Mis Compras</span>
+      </a>
+
+      <a href="/favorito" class="tab-item">
+        <span class="tab-icon">❤️</span>
+        <span class="tab-text">Mis Favoritos</span>
+      </a>
+
+      <a href="/historialSolicitudes" class="tab-item activo">
+        <span class="tab-icon">📩</span>
+        <span class="tab-text">Mis Solicitudes</span>
+      </a>
+
+      <a href="/solicitud" class="tab-item">
+        <span class="tab-icon">➕</span>
+        <span class="tab-text">Nueva Solicitud</span>
+      </a>
+
+      <a href="/catalogo" class="tab-item">
+        <span class="tab-icon">🛋️</span>
+        <span class="tab-text">Ver Catálogo</span>
+      </a>
+    </nav>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="user-container">
+    <div class="user-page-card">
+      <div class="user-page-header">
+        <div>
+          <h1>Historial de Solicitudes y Créditos</h1>
+          <p>Consulta el estado de tus solicitudes de financiación, plan separe o consultas comerciales.</p>
+        </div>
+
+        <a href="/solicitud" class="btn-user-primario">
+          <span>+ Nueva Solicitud</span>
+        </a>
+      </div>
+
+      <!-- LISTA DE SOLICITUDES -->
+      <div id="listaSolicitudes" class="compras-grid">
+        <p style="color: var(--carbon-muted); font-weight: 600;">Cargando tus solicitudes...</p>
+      </div>
     </div>
-
-
-    <!-- AQUÍ APARECERÁN LAS SOLICITUDES -->
-    <div
-      id="listaSolicitudes"
-      class="lista-solicitudes"
-    >
-
-      <p class="cargando">
-        Cargando solicitudes...
-      </p>
-
-    </div>
-
-  </section>
-
-</main>
-```
-
-  </div>
+  </main>
 
   <script>
+    import {
+      API_BASE,
+      cerrarSesionManual,
+      obtenerHeadersAuth,
+      protegerPanelCliente,
+      redirigirPorSesionCaducada,
+    } from "../utils/sesion";
 
-    // =====================================
-    // MOSTRAR NOMBRE DEL USUARIO
-    // =====================================
+    const sesionValida = protegerPanelCliente();
 
-    const nombreGuardado =
-      localStorage.getItem("usuario_nombre");
-
-    const nombreUsuario =
-      document.getElementById("nombreUsuario");
-
-    if (nombreGuardado && nombreUsuario) {
-
-      nombreUsuario.textContent =
-        nombreGuardado;
-
+    const nombreGuardado = localStorage.getItem("usuario_nombre");
+    const headerNombre = document.getElementById("nombreUsuario");
+    if (headerNombre && nombreGuardado) {
+      headerNombre.textContent = nombreGuardado;
     }
 
+    // Cerrar sesión
+    document.getElementById("cerrarSesion")?.addEventListener("click", async () => {
+      if (confirm("¿Deseas cerrar tu sesión?")) {
+        await cerrarSesionManual("/");
+      }
+    });
 
-    // =====================================
-    // OBTENER ID DEL USUARIO
-    // =====================================
-
-    const usuarioId =
-      localStorage.getItem("usuario_id");
-
-
-    const listaSolicitudes =
-      document.getElementById(
-        "listaSolicitudes"
-      );
-
-
-    // =====================================
-    // CONSULTAR SOLICITUDES
-    // =====================================
+    const usuarioId = localStorage.getItem("usuario_id");
+    const listaSolicitudes = document.getElementById("listaSolicitudes");
 
     async function cargarSolicitudes() {
-
+      if (!sesionValida) return;
       if (!usuarioId) {
-
-        if (listaSolicitudes) {
-
-          listaSolicitudes.innerHTML = `
-
-            <div class="mensaje-vacio">
-
-              <h3>
-                ⚠️ Sesión no encontrada
-              </h3>
-
-              <p>
-                Debes iniciar sesión nuevamente
-                para consultar tus solicitudes.
-              </p>
-
-              <a
-                href="/"
-                class="boton-nueva-solicitud"
-              >
-                Iniciar sesión
-              </a>
-
-            </div>
-
-          `;
-
-        }
-
+        redirigirPorSesionCaducada();
         return;
-
       }
-
 
       try {
+        const respuesta = await fetch(`${API_BASE}/api/solicitudes/usuario/${usuarioId}`, {
+          credentials: "include",
+          headers: obtenerHeadersAuth()
+        });
 
-        const respuesta = await fetch(
-          `http://localhost:8001/api/solicitudes/usuario/${usuarioId}`
-        );
+        if (respuesta.status === 401) {
+          redirigirPorSesionCaducada();
+          return;
+        }
 
-
-        const solicitudes =
-          await respuesta.json();
-
+        const solicitudes = await respuesta.json();
 
         if (!respuesta.ok) {
-
-          throw new Error(
-            solicitudes.mensaje ||
-            "No se pudieron obtener las solicitudes."
-          );
-
+          throw new Error(solicitudes.mensaje || "Error al obtener solicitudes");
         }
 
-
-        // =====================================
-        // NO HAY SOLICITUDES
-        // =====================================
-
-        if (
-          !Array.isArray(solicitudes) ||
-          solicitudes.length === 0
-        ) {
-
+        if (!Array.isArray(solicitudes) || solicitudes.length === 0) {
           if (listaSolicitudes) {
-
             listaSolicitudes.innerHTML = `
-
-              <div class="mensaje-vacio">
-
-                <div class="icono-vacio">
-                  📭
-                </div>
-
-                <h3>
-                  No tienes solicitudes todavía
-                </h3>
-
-                <p>
-                  Cuando realices una solicitud,
-                  aparecerá aquí.
-                </p>
-
-                <a
-                  href="/solicitud"
-                  class="boton-nueva-solicitud"
-                >
-                  📩 Crear solicitud
-                </a>
-
+              <div style="background: #ffffff; border: 1.5px dashed #ebdcd5; border-radius: 16px; padding: 3rem; text-align: center; grid-column: 1 / -1;">
+                <div style="font-size: 3rem; margin-bottom: 0.8rem;">📭</div>
+                <h3 style="font-size: 1.25rem; font-weight: 800; color: #1c1917; margin-bottom: 0.5rem;">Aún no tienes solicitudes</h3>
+                <p style="color: #78716c; margin-bottom: 1.5rem;">Cuando solicites un crédito o asesoría sobre un mueble, aparecerá aquí.</p>
+                <a href="/solicitud" class="btn-user-primario">Crear una solicitud ahora</a>
               </div>
-
             `;
-
           }
-
           return;
-
         }
 
-
-        // =====================================
-        // MOSTRAR SOLICITUDES
-        // =====================================
+        const escaparHtml = (v: unknown) => {
+          const div = document.createElement("div");
+          div.textContent = String(v ?? "");
+          return div.innerHTML;
+        };
 
         if (listaSolicitudes) {
+          listaSolicitudes.innerHTML = solicitudes
+            .map((solicitud: any) => {
+              const fecha = solicitud.fecha
+                ? new Date(solicitud.fecha).toLocaleDateString("es-CO", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric"
+                  })
+                : "Reciente";
 
-          listaSolicitudes.innerHTML =
-            solicitudes
-              .map((solicitud: any) => {
+              const estado = (solicitud.estado || "Pendiente").toLowerCase();
+              const esAtendida = estado === "atendida";
+              const clasePill = esAtendida ? "background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;" : "background: #fffbeb; color: #92400e; border: 1px solid #fde68a;";
+              const iconoEstado = esAtendida ? "✅ Atendida" : "⏳ En trámite";
+              const productoEtiqueta = solicitud.nombre_producto
+                ? escaparHtml(solicitud.nombre_producto)
+                : solicitud.id_producto
+                  ? `Producto #${escaparHtml(solicitud.id_producto)}`
+                  : "General";
 
-                const fecha =
-                  solicitud.fecha
-                    ? new Date(
-                        solicitud.fecha
-                      ).toLocaleDateString(
-                        "es-CO",
-                        {
-                          day: "2-digit",
-                          month: "2-digit",
-                          year: "numeric"
-                        }
-                      )
-                    : "Sin fecha";
+              return `
+                <div class="compra-card" style="border-top-color: ${esAtendida ? '#10b981' : '#f59e0b'};">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                    <span style="font-size: 0.78rem; font-weight: 700; color: #78716c;">${fecha}</span>
+                    <span style="font-size: 0.78rem; font-weight: 800; padding: 0.25rem 0.75rem; border-radius: 999px; ${clasePill}">${iconoEstado}</span>
+                  </div>
 
+                  <h3 style="font-size: 1.15rem; font-weight: 800; color: #1c1917; margin-bottom: 0.4rem;">${escaparHtml(solicitud.asunto || "Consulta de Muebles")}</h3>
 
-                const estado =
-                  solicitud.estado ||
-                  "Pendiente";
+                  <p style="font-size: 0.9rem; color: #57534e; line-height: 1.5; margin-bottom: 0.8rem;">${escaparHtml(solicitud.descripcion || "Sin descripción adicional.")}</p>
 
-
-                const producto =
-                  solicitud.id_producto
-                    ? `Producto #${solicitud.id_producto}`
-                    : "No especificado";
-
-
-                return `
-
-                  <article class="solicitud-item">
-
-                    <div class="solicitud-cabecera">
-
-                      <div>
-
-                        <span class="numero-solicitud">
-                          Solicitud #${solicitud.id_solicitud}
-                        </span>
-
-                        <h3>
-                          ${solicitud.asunto}
-                        </h3>
-
-                      </div>
-
-
-                      <span class="estado-solicitud">
-                        ${estado}
-                      </span>
-
-                    </div>
-
-
-                    <div class="solicitud-datos">
-
-                      <div>
-
-                        <strong>
-                          📅 Fecha
-                        </strong>
-
-                        <span>
-                          ${fecha}
-                        </span>
-
-                      </div>
-
-
-                      <div>
-
-                        <strong>
-                          🛋️ Producto
-                        </strong>
-
-                        <span>
-                          ${producto}
-                        </span>
-
-                      </div>
-
-                    </div>
-
-
-                    <div class="solicitud-descripcion">
-
-                      <strong>
-                        💬 Descripción
-                      </strong>
-
-                      <p>
-                        ${solicitud.descripcion}
-                      </p>
-
-                    </div>
-
-                  </article>
-
-                `;
-
-              })
-              .join("");
-
+                  <div style="margin-top: auto; padding-top: 0.8rem; border-top: 1px solid #f2efe9; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 0.82rem; color: #78716c;">Interés: <strong>${productoEtiqueta}</strong></span>
+                    <a href="https://wa.me/573148008013?text=Hola,%20quisiera%20hacer%20seguimiento%20a%20mi%20solicitud%20sobre%20${encodeURIComponent(solicitud.asunto || 'muebles')}" target="_blank" rel="noopener noreferrer" style="color: #c26135; font-size: 0.84rem; font-weight: 700; text-decoration: none;">Seguimiento →</a>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
         }
-
-
       } catch (error) {
-
-        console.error(
-          "Error al cargar solicitudes:",
-          error
-        );
-
-
         if (listaSolicitudes) {
-
           listaSolicitudes.innerHTML = `
-
-            <div class="mensaje-vacio">
-
-              <div class="icono-vacio">
-                ❌
-              </div>
-
-              <h3>
-                No se pudieron cargar las solicitudes
-              </h3>
-
-              <p>
-                Ocurrió un error al consultar
-                tus solicitudes.
-              </p>
-
+            <div style="background: #ffffff; border: 1.5px dashed #ebdcd5; border-radius: 16px; padding: 2rem; text-align: center; grid-column: 1 / -1;">
+              <p style="color: #dc2626; font-weight: 700;">No se pudieron cargar las solicitudes en este momento.</p>
             </div>
-
           `;
-
         }
-
       }
-
     }
 
-
-    // =====================================
-    // CARGAR SOLICITUDES
-    // =====================================
-
     cargarSolicitudes();
-
-
-    // =====================================
-    // CERRAR SESIÓN
-    // =====================================
-
-    const cerrarSesion =
-      document.getElementById(
-        "cerrarSesion"
-      );
-
-
-    cerrarSesion?.addEventListener(
-      "click",
-      () => {
-
-        const confirmar =
-          confirm(
-            "¿Estás segura de que quieres cerrar sesión?"
-          );
-
-
-        if (!confirmar) {
-          return;
-        }
-
-
-        localStorage.removeItem(
-          "usuario_nombre"
-        );
-
-        localStorage.removeItem(
-          "usuario_apellido"
-        );
-
-        localStorage.removeItem(
-          "usuario_email"
-        );
-
-        localStorage.removeItem(
-          "usuario_id"
-        );
-
-        localStorage.removeItem(
-          "token"
-        );
-
-        localStorage.removeItem(
-          "rol"
-        );
-
-
-        window.location.href = "/";
-
-      }
-    );
-
   </script>
-
 </body>
-
 </html>

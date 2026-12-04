@@ -14,13 +14,145 @@ interface Producto {
   nombre_categoria: string;
 }
 
-const respuesta = await fetch("http://localhost:8001/api/productos");
-
-if (!respuesta.ok) {
-  throw new Error("No se pudieron cargar los productos desde la base de datos");
+function resolverRuta(ruta: string | null | undefined): string {
+  if (!ruta || typeof ruta !== "string" || ruta.trim() === "") {
+    return "/img/sala.png";
+  }
+  const r = ruta.trim();
+  if (r.startsWith("http://") || r.startsWith("https://") || r.startsWith("data:")) {
+    return r;
+  }
+  return r.startsWith("/") ? r : `/${r}`;
 }
 
-const productos: Producto[] = await respuesta.json();
+const fallbackProductos: Producto[] = [
+  {
+    id_producto: 1,
+    nombre: "Sala Modular Confort Plus",
+    descripcion: "Sofá contemporáneo tapizado en lino antifluido de alta resistencia con estructura de madera inmunizada.",
+    marca: "PixelHome",
+    caracteristicas: "3 módulos, tela lavable, espuma de densidad 30, patas metálicas",
+    imagen: "/img/sala.png",
+    imagenes: ["/img/sala.png", "/img/comedor.png"],
+    cantidad: 5,
+    estado: "disponible",
+    nombre_categoria: "Muebles"
+  },
+  {
+    id_producto: 2,
+    nombre: "Nevera Haceb No Frost 300L Titanio",
+    descripcion: "Refrigerador eficiente con dispensador de agua exterior y enfriamiento envolvente uniforme.",
+    marca: "Haceb",
+    caracteristicas: "Capacidad 300 Litros, clasificación energética A, luz LED interior",
+    imagen: "/img/Nevera-Haceb.png",
+    imagenes: ["/img/Nevera-Haceb.png"],
+    cantidad: 4,
+    estado: "disponible",
+    nombre_categoria: "Electrodomésticos"
+  },
+  {
+    id_producto: 3,
+    nombre: "Comedor 6 Puestos Roble Nórdico",
+    descripcion: "Mesa espaciosa en madera maciza de roble con 6 sillas tapizadas ergonómicas.",
+    marca: "PixelHome",
+    caracteristicas: "Mesa 160x90cm, acabado mate protector, 6 sillas acolchadas",
+    imagen: "/img/comedor.png",
+    imagenes: ["/img/comedor.png", "/img/sala.png"],
+    cantidad: 3,
+    estado: "disponible",
+    nombre_categoria: "Muebles"
+  },
+  {
+    id_producto: 4,
+    nombre: "Lavadora Digital 18 Kg Carga Superior",
+    descripcion: "Sistema de lavado inteligente por pulsaciones con filtro atrapa pelusas extra grande.",
+    marca: "Haceb",
+    caracteristicas: "Capacidad 18 Kg, tina en acero inoxidable, panel digital impermeable",
+    imagen: "/img/lavadora.png",
+    imagenes: ["/img/lavadora.png"],
+    cantidad: 2,
+    estado: "disponible",
+    nombre_categoria: "Electrodomésticos"
+  },
+  {
+    id_producto: 5,
+    nombre: "Estufa de Piso 4 Puestos a Gas con Horno",
+    descripcion: "Cubierta en acero inoxidable con encendido electrónico y visor panorámico en horno.",
+    marca: "Haceb",
+    caracteristicas: "4 quemadores, horno con gratinador, parrillas en hierro fundido",
+    imagen: "/img/estufa.png",
+    imagenes: ["/img/estufa.png"],
+    cantidad: 3,
+    estado: "disponible",
+    nombre_categoria: "Electrodomésticos"
+  },
+  {
+    id_producto: 6,
+    nombre: "Clóset Armario 4 Puertas con Espejo",
+    descripcion: "Diseño moderno con amplio almacenamiento, cajones con correderas telescópicas y perchero.",
+    marca: "MaderKit",
+    caracteristicas: "Alto 190cm, ancho 140cm, 3 cajones, espejo de cuerpo entero",
+    imagen: "/img/closert.jpeg",
+    imagenes: ["/img/closert.jpeg", "/img/closert1.jpeg", "/img/closert2.jpeg"],
+    cantidad: 2,
+    estado: "reservado",
+    nombre_categoria: "Muebles"
+  },
+  {
+    id_producto: 7,
+    nombre: "Licuadora Profesional Vaso de Vidrio",
+    descripcion: "Cuchillas de titanio de 6 hojas trituradoras de hielo con motor reversible de 800W.",
+    marca: "Oster",
+    caracteristicas: "Vaso vidrio refractario Boroclass 1.5L, 3 velocidades + pulso",
+    imagen: "/img/licuadora.png",
+    imagenes: ["/img/licuadora.png"],
+    cantidad: 8,
+    estado: "disponible",
+    nombre_categoria: "Utensilios de cocina"
+  },
+  {
+    id_producto: 8,
+    nombre: "Olla a Presión 6 Litros Cierre Seguro",
+    descripcion: "Aluminio anodizado extra grueso con 3 válvulas de seguridad independientes.",
+    marca: "Universal",
+    caracteristicas: "Capacidad 6 Litros, sistema de cierre seguro, asas ergonómicas frías al tacto",
+    imagen: "/img/olla-expres.png",
+    imagenes: ["/img/olla-expres.png"],
+    cantidad: 6,
+    estado: "disponible",
+    nombre_categoria: "Utensilios de cocina"
+  },
+  {
+    id_producto: 9,
+    nombre: "Sanduchera Grill Antiadherente",
+    descripcion: "Placas con revestimiento antiadherente libre de PFOA con cierre de seguridad y luces LED.",
+    marca: "Black+Decker",
+    caracteristicas: "Capacidad 2 sándwiches o carnes grill, sellado perfecto",
+    imagen: "/img/sanduchera.png",
+    imagenes: ["/img/sanduchera.png"],
+    cantidad: 10,
+    estado: "disponible",
+    nombre_categoria: "Utensilios de cocina"
+  }
+];
+
+let productos: Producto[] = [];
+
+try {
+  const respuesta = await fetch("http://localhost:8001/api/productos");
+  if (respuesta.ok) {
+    const data = await respuesta.json();
+    if (Array.isArray(data) && data.length > 0) {
+      productos = data;
+    } else {
+      productos = fallbackProductos;
+    }
+  } else {
+    productos = fallbackProductos;
+  }
+} catch {
+  productos = fallbackProductos;
+}
 
 const numeroWhatsapp = "573148008013";
 
@@ -36,76 +168,350 @@ function normalizar(texto: string | null | undefined): string {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 }
+
+const iconoPorCategoria = (clave: string) => {
+  if (clave.includes("mueble")) return "🛋️";
+  if (clave.includes("electro")) return "⚡";
+  if (clave.includes("utensilio") || clave.includes("cocina")) return "🍳";
+  return "🏷️";
+};
+
+const categoriasUnicas: { clave: string; etiqueta: string; icono: string }[] = [];
+const clavesVistas = new Set<string>();
+
+for (const p of productos) {
+  const clave = normalizar(p.nombre_categoria).replace(/\s+/g, "");
+  if (clave && !clavesVistas.has(clave)) {
+    clavesVistas.add(clave);
+    categoriasUnicas.push({
+      clave,
+      etiqueta: p.nombre_categoria,
+      icono: iconoPorCategoria(clave),
+    });
+  }
+}
 ---
 
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PixelPyme</title>
+  <title>PixelPyme — Muebles & Electrodomésticos</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="description" content="Muebles contemporáneos, salas, comedores y electrodomésticos con los mejores acabados y garantía." />
 </head>
 
 <body>
+  <!-- BARRA INFORMATIVA SUPERIOR -->
+  <div class="announcement-bar">
+    <div class="announcement-items">
+      <div class="announcement-item">
+        <span>🚚</span> Envíos seguros a nivel nacional
+      </div>
+      <div class="announcement-item">
+        <span>🛡️</span> Garantía directa en todos los productos
+      </div>
+      <div class="announcement-item">
+        <span>💳</span> Planes de cuotas y facilidades de pago
+      </div>
+    </div>
+    <a href={`https://wa.me/${numeroWhatsapp}`} class="announcement-link" target="_blank" rel="noopener noreferrer">
+      Asesoría en línea por WhatsApp →
+    </a>
+  </div>
+
+  <!-- NAVEGACIÓN PRINCIPAL -->
   <header class="topbar">
-    <div class="brand">
-      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+    <a href="/" class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M3 11.5 12 4l9 7.5" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M5.5 9.5V20h13V9.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-
       <div class="brand-text">
         <span class="brand-name">PixelPyme</span>
-        <span class="brand-sub">Muebles y Electrodomésticos</span>
+        <span class="brand-sub">Muebles & Hogar</span>
       </div>
-    </div>
+    </a>
 
     <nav class="topnav">
       <a href="/">Inicio</a>
       <a href="#catalogo">Catálogo</a>
+      <a href="/favorito">Mis Favoritos</a>
       <a href="/inicioSeccion">Mi cuenta</a>
     </nav>
   </header>
 
-  <section class="hero">
-    <div class="hero-copy">
-      <h1>Tu hogar,<br/>nuestro mejor proyecto</h1>
-      <p>Muebles y Electrodomésticos para cada espacio de tu vida.</p>
-      <a class="btn-hero" href="#catalogo">Ver catálogo</a>
+  <!-- HERO EDITORIAL LIMPIO (SIN MOSAICOS AMONTONADOS) -->
+  <section class="hero-nuevo">
+    <div class="hero-layout">
+      <div class="hero-editorial-copy">
+        <div class="hero-pill-badge">
+          <span>🛋️</span>
+          <span>Colección Hogar 2026 • Diseño & Confort</span>
+        </div>
+
+        <h1>
+          Muebles y confort pensados para <em>inspirar tu hogar</em>
+        </h1>
+
+        <p>
+          Salas contemporáneas, comedores en madera selecta y electrodomésticos de última generación.
+          Todo en un solo catálogo unificado con envíos a nivel nacional.
+        </p>
+
+        <div class="hero-botones-grupo">
+          <a class="btn-hero-terracota" href="#catalogo">
+            <span>Ver Catálogo Completo</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 5v14M19 12l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+
+          <a class="btn-hero-outline" href={`https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent("Hola PixelPyme, me gustaría recibir asesoría para comprar muebles.")}`} target="_blank" rel="noopener noreferrer">
+            <span>💬 Cotizar por WhatsApp</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- AVATAR GENÉRICO DE GÉNERO NEUTRO SALUDANDO ("MOVIBLE") -->
+      <div class="hero-mascot-stage">
+        <!-- Burbuja de bienvenida amable que flota -->
+        <div class="mascot-speech-bubble">
+          <div class="mascot-speech-text">
+            <strong>¡Hola! Te damos la bienvenida a PixelPyme 👋</strong>
+            <span>¿Tienes preguntas sobre algún mueble o electrodoméstico? Te asesoramos con gusto.</span>
+          </div>
+        </div>
+
+        <!-- Pedestal con el avatar neutro animado saludando -->
+        <div class="mascot-illustration-box">
+          <!-- Chips flotantes decorativos -->
+          <div class="mascot-badge-chip mascot-badge-top">
+            <span>✨</span> Asesoría personalizada
+          </div>
+
+          <div class="mascot-badge-chip mascot-badge-bottom">
+            <span>🛋️</span> Salas & Hogar
+          </div>
+
+          <!-- SVG del Avatar Genérico de Género Neutro con Brazo Animado Saludando -->
+          <div class="mascota-svg-wrap">
+            <svg viewBox="0 0 240 260" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <!-- Halo circular de fondo cálido -->
+                <radialGradient id="avatarHalo" cx="50%" cy="45%" r="55%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+                  <stop offset="55%" stop-color="#fdf4ee" stop-opacity="0.8"/>
+                  <stop offset="100%" stop-color="#faeee5" stop-opacity="0"/>
+                </radialGradient>
+
+                <!-- Gradiente de la ropa neutra (buzo terracota contemporáneo) -->
+                <linearGradient id="hoodieGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#d97706"/>
+                  <stop offset="25%" stop-color="#c26135"/>
+                  <stop offset="100%" stop-color="#9a3412"/>
+                </linearGradient>
+
+                <!-- Gradiente dorado para destellos de fondo -->
+                <linearGradient id="sparkleGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="60%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#d97706"/>
+                </linearGradient>
+
+                <!-- Sombra suave para el avatar -->
+                <filter id="avatarDropShadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="rgba(194, 97, 53, 0.22)"/>
+                </filter>
+              </defs>
+
+              <!-- Sombra de contacto en el suelo -->
+              <ellipse cx="120" cy="245" rx="56" ry="10" fill="rgba(194, 97, 53, 0.16)"/>
+
+              <!-- Halo luminoso suave de fondo -->
+              <circle cx="120" cy="120" r="76" fill="url(#avatarHalo)"/>
+              <circle class="ring-pulse-bg" cx="120" cy="120" r="88" stroke="#ebdcd5" stroke-width="1.5" stroke-dasharray="5 5" fill="none" opacity="0.45"/>
+
+              <!-- Destellos decorativos animados -->
+              <g class="sparkle-anim-1">
+                <path d="M42 58 C42 50 47 45 55 45 C47 45 42 40 42 32 C42 40 37 45 29 45 C37 45 42 50 42 58 Z" fill="url(#sparkleGold)"/>
+                <circle cx="42" cy="45" r="2" fill="#ffffff"/>
+              </g>
+
+              <g class="sparkle-anim-2">
+                <path d="M196 52 C196 45 200 41 207 41 C200 41 196 37 196 30 C196 37 192 41 185 41 C192 41 196 45 196 52 Z" fill="url(#sparkleGold)"/>
+                <circle cx="196" cy="41" r="2" fill="#ffffff"/>
+              </g>
+
+              <!-- TORSO / BUZO CON ROSTRO (AVATAR NEUTRO) -->
+              <g filter="url(#avatarDropShadow)">
+                <!-- Torso con sudadera moderna terracota -->
+                <path d="M76 172 C70 205, 68 234, 68 245 L172 245 C172 234, 170 205, 164 172 C155 158, 138 152, 120 152 C102 152, 85 158, 76 172 Z" fill="url(#hoodieGrad)"/>
+
+                <!-- Cuello redondo en tono beige marfil -->
+                <path d="M98 155 C104 167, 136 167, 142 155 C134 163, 106 163, 98 155 Z" fill="#fbfaf8" stroke="#ebdcd5" stroke-width="2"/>
+
+                <!-- Cordones del buzo -->
+                <line x1="112" y1="164" x2="112" y2="186" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="112" cy="188" r="2.5" fill="#f59e0b"/>
+                <line x1="128" y1="164" x2="128" y2="182" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="128" cy="184" r="2.5" fill="#f59e0b"/>
+
+                <!-- Broche / Insignia minimalista de PixelPyme en el pecho -->
+                <circle cx="92" cy="186" r="6.5" fill="#ffffff"/>
+                <path d="M92 182 l-3.5 3 v3.5 h7 v-3.5 z" fill="#c26135"/>
+              </g>
+
+              <!-- BRAZO IZQUIERDO (Relajado en reposo al costado) -->
+              <path d="M76 172 C65 184, 59 206, 56 228 C62 232, 72 232, 74 225 C77 210, 81 195, 86 180 Z" fill="#9a3412"/>
+              <!-- Mano izquierda -->
+              <circle cx="62" cy="230" r="7" fill="#fcd3b8"/>
+
+              <!-- BRAZO DERECHO CON LA MANO SALUDANDO (ANIMACIÓN CONTINUA WAVE 👋) -->
+              <g class="brazo-saludo-animado" style="transform-origin: 162px 170px;">
+                <!-- Hombro derecho -->
+                <circle cx="162" cy="170" r="7.5" fill="#c26135"/>
+
+                <!-- Brazo levantado en ángulo saludando -->
+                <path d="M162 170 C176 160, 186 140, 192 118 C184 114, 175 118, 168 134 C162 147, 156 162, 162 170 Z" fill="#c26135"/>
+                <!-- Antebrazo que sube -->
+                <path d="M192 118 C197 100, 198 82, 198 70 C190 68, 184 72, 184 86 C184 98, 184 110, 192 118 Z" fill="#ab4f28"/>
+
+                <!-- Puño de la manga en blanco -->
+                <rect x="183" y="67" width="16" height="5" rx="2.5" fill="#ffffff" transform="rotate(-5 183 67)"/>
+
+                <!-- MANO ABIERTA SALUDANDO AMABLEMENTE 👋 -->
+                <g transform="translate(181, 36)">
+                  <!-- Palma de la mano -->
+                  <circle cx="10" cy="20" r="8.5" fill="#fcd3b8"/>
+                  <!-- Pulgar lateral -->
+                  <ellipse cx="2" cy="21" rx="3.2" ry="5.5" transform="rotate(-30 2 21)" fill="#fcd3b8"/>
+
+                  <!-- Dedos abiertos saludando -->
+                  <rect x="4" y="4" width="3.4" height="12" rx="1.7" fill="#fcd3b8"/>
+                  <rect x="8.5" y="1" width="3.4" height="15" rx="1.7" fill="#fcd3b8"/>
+                  <rect x="13" y="3" width="3.4" height="13.5" rx="1.7" fill="#fcd3b8"/>
+                  <rect x="17.2" y="7" width="3.2" height="10" rx="1.6" fill="#fcd3b8"/>
+
+                  <!-- Onditas de movimiento / saludo 👋 -->
+                  <path d="M-4 12 C-7 7, -7 2, -4 -2" stroke="#c26135" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                  <path d="M24 10 C27 5, 27 0, 24 -4" stroke="#c26135" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                </g>
+              </g>
+
+              <!-- CUELLO -->
+              <path d="M110 138 L110 156 C115 158, 125 158, 130 156 L130 138 Z" fill="#f1ba97"/>
+
+              <!-- CABELLO TRASERO (BASE) -->
+              <path d="M84 104 C82 85, 92 64, 120 64 C148 64, 158 85, 156 104 C152 108, 148 100, 148 95 C146 76, 136 68, 120 68 C104 68, 94 76, 92 95 C92 100, 88 108, 84 104 Z" fill="#292524"/>
+
+              <!-- CABEZA / ROSTRO DE FORMA ARMONIOSA Y NEUTRA -->
+              <path d="M88 106 C88 136, 102 148, 120 148 C138 148, 152 136, 152 106 C152 78, 138 68, 120 68 C102 68, 88 78, 88 106 Z" fill="#fcd3b8"/>
+
+              <!-- OREJAS -->
+              <ellipse cx="88" cy="110" rx="5" ry="9" fill="#fcd3b8"/>
+              <ellipse cx="152" cy="110" rx="5" ry="9" fill="#fcd3b8"/>
+
+              <!-- AURICULAR MODERNO DISCRETO EN LA OREJA (SOPORTE) -->
+              <rect x="150" y="105" width="5.5" height="10" rx="2.5" fill="#ffffff" stroke="#c26135" stroke-width="1.2"/>
+              <circle cx="153" cy="109" r="1.5" fill="#10b981"/>
+
+              <!-- CORTE DE CABELLO MODERNO Y NEUTRO (ONDULADO CORTO DESENFADADO) -->
+              <path d="M84 94 C84 72, 98 55, 120 55 C144 55, 158 72, 156 94 C152 86, 144 80, 135 84 C126 88, 122 83, 114 78 C106 72, 96 77, 92 86 C88 90, 85 92, 84 94 Z" fill="#292524"/>
+              <!-- Reflejo suave en el cabello -->
+              <path d="M104 62 C114 59, 128 59, 138 63" stroke="#44403c" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+              <!-- CEJAS AMABLES -->
+              <path d="M98 94 C102 91, 108 91, 112 94" stroke="#292524" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <path d="M128 94 C132 91, 138 91, 142 94" stroke="#292524" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+              <!-- OJOS FELICES Y EXPRESIVOS (ESTILO CURVA SONRIENTE ^_^) -->
+              <path d="M99 104 C102 98, 109 98, 112 104" stroke="#1c1917" stroke-width="3" stroke-linecap="round" fill="none"/>
+              <path d="M128 104 C131 98, 138 98, 141 104" stroke="#1c1917" stroke-width="3" stroke-linecap="round" fill="none"/>
+
+              <!-- NARIZ SUTIL -->
+              <path d="M118 112 C120 114, 122 114, 124 112" stroke="#e09d78" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+
+              <!-- SONRISA CÁLIDA Y SIMPÁTICA -->
+              <path d="M108 122 C113 132, 127 132, 132 122" stroke="#b91c1c" stroke-width="2.5" stroke-linecap="round" fill="#b91c1c"/>
+              <path d="M110 122 C114 126, 126 126, 130 122 Z" fill="#ffffff"/>
+
+              <!-- MEJILLAS SONROSADAS AMABLES -->
+              <circle cx="96" cy="115" r="5.5" fill="#f87171" opacity="0.4"/>
+              <circle cx="144" cy="115" r="5.5" fill="#f87171" opacity="0.4"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Tarjeta de acción: SOLO EL BOTÓN DIRECTO DE WHATSAPP -->
+        <div class="mascot-action-card">
+          <a
+            href={`https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent("Hola, vi el catálogo en su página web y me gustaría hacer una consulta sobre muebles.")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-hablar-asesor"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.79.47 3.47 1.29 4.93L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.02c-.25.7-1.25 1.29-2.05 1.46-.55.12-1.26.21-3.68-.79-3.08-1.27-5.06-4.38-5.21-4.58-.15-.2-1.25-1.66-1.25-3.17 0-1.5.78-2.24 1.06-2.55.28-.3.6-.38.8-.38h.58c.18 0 .43-.03.66.5.25.6.86 2.07.93 2.22.08.15.13.32.02.52-.1.2-.15.32-.3.5-.15.15-.3.31-.13.6.18.3.79 1.3 1.7 2.1 1.16 1.04 2.14 1.36 2.44 1.51.3.15.47.13.65-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.66-.15.28.13 1.76.83 2.06.98.3.15.5.22.57.35.08.13.08.72-.17 1.42z"/>
+            </svg>
+            <span>Pregúntale a tu asesor por WhatsApp</span>
+          </a>
+        </div>
+      </div>
     </div>
   </section>
 
-  <main id="catalogo" class="catalogo">
-    <div class="catalogo-header">
+  <!-- EL CATÁLOGO UNIFICADO ("TODO EN UN SOLO LUGAR") -->
+  <main id="catalogo" class="catalogo-unificado">
+    <div class="catalogo-cabecera-principal">
       <h2>Catálogo de Productos</h2>
-      <p>
-        Consulta la foto, la descripción y la disponibilidad de cada producto.
-        No mostramos precios aquí — para eso, escríbenos por WhatsApp.
-      </p>
+      <p>Selecciona una categoría o busca tu producto favorito. Disponibilidad y fotos actualizadas en tiempo real.</p>
     </div>
 
-    <div class="controles">
-      <div class="buscador">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"/>
-          <path d="m21 21-4.3-4.3" stroke-linecap="round"/>
-        </svg>
+    <!-- BARRA UNIFICADA DE FILTROS Y BÚSQUEDA -->
+    <div class="catalogo-toolbar">
+      <!-- FILTROS POR CATEGORÍA -->
+      <div class="toolbar-filtros-row" role="tablist">
+        <button class="filtro-chip-btn activo" data-filtro="todos" role="tab" aria-selected="true">
+          <span>✨</span> Todos los Productos
+        </button>
 
-        <input
-          type="text"
-          id="buscador-input"
-          placeholder="Buscar productos..."
-          aria-label="Buscar productos"
-        />
+        {categoriasUnicas.map((cat) => (
+          <button
+            class="filtro-chip-btn"
+            data-filtro={cat.clave}
+            role="tab"
+            aria-selected="false"
+          >
+            <span>{cat.icono}</span> {cat.etiqueta}
+          </button>
+        ))}
       </div>
 
-      <div class="filtros" role="tablist" aria-label="Filtrar por categoría">
-        <button class="filtro activo" data-filtro="todos" role="tab" aria-selected="true">Todos</button>
-        <button class="filtro" data-filtro="muebles" role="tab" aria-selected="false">Muebles</button>
-        <button class="filtro" data-filtro="electrodomesticos" role="tab" aria-selected="false">Electrodomésticos</button>
-        <button class="filtro" data-filtro="utensiliosdecocina" role="tab" aria-selected="false">Utensilios de cocina</button>
+      <!-- BUSCADOR Y CONTADOR INTEGRADOS -->
+      <div class="toolbar-search-row">
+        <div class="buscador-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m21 21-4.3-4.3" stroke-linecap="round"/>
+          </svg>
+
+          <input
+            type="text"
+            id="buscador-input"
+            placeholder="Buscar por nombre, categoría o marca (ej: sala, nevera, olla)..."
+            aria-label="Buscar productos"
+          />
+        </div>
+
+        <div class="toolbar-counter" id="contador-productos">
+          Cargando productos...
+        </div>
       </div>
     </div>
 
+    <!-- GRID DE PRODUCTOS DEL CATÁLOGO -->
     <div class="grid" id="grid-productos">
       {productos.map((p) => {
         const imagenesProducto = (p.imagenes ?? [])
@@ -114,46 +520,50 @@ function normalizar(texto: string | null | undefined): string {
               typeof ruta === "string" && ruta.length > 0
           );
 
-        const imagenPrincipal = p.imagen || imagenesProducto[0] || "";
+        const imagenPrincipal = p.imagen || imagenesProducto[0] || "/img/sala.png";
 
         const imagenesFinales = imagenPrincipal
           ? [
               imagenPrincipal,
-              ...imagenesProducto.filter(
-                (ruta) => ruta !== imagenPrincipal
-              )
+              ...imagenesProducto.filter((ruta) => ruta !== imagenPrincipal)
             ]
           : imagenesProducto;
 
         return (
-          <a
-            class="tarjeta"
-            href={`/producto/${p.id_producto}`}
+          <div
+            class="tarjeta-mueble"
             data-id={p.id_producto}
             data-imagenes={JSON.stringify(imagenesFinales)}
             data-nombre={normalizar(p.nombre)}
-            data-categoria={normalizar(p.nombre_categoria).replace(/\s+/g, "")}
+            data-categoria={normalizar(p.nombre_categoria)}
+            data-descripcion={normalizar(p.descripcion)}
           >
-            <div class="tarjeta-imagen carrusel-imagenes">
+            <div class="tarjeta-imagen-box carrusel-imagenes">
+              <span class="tarjeta-cat-chip">
+                {p.nombre_categoria || "Hogar"}
+              </span>
+
               <img
-                class="imagen-carrusel"
-                src={imagenPrincipal}
+                class="tarjeta-img imagen-carrusel"
+                src={resolverRuta(imagenPrincipal)}
                 alt={p.nombre}
                 loading="lazy"
+                onerror="this.onerror=null; this.src='/img/sala.png';"
               />
 
               <button
-                class="boton-favorito"
+                class="tarjeta-btn-favorito boton-favorito"
                 data-id-producto={p.id_producto}
-                aria-label="Agregar a favoritos"
+                aria-label="Guardar en favoritos"
                 type="button"
+                title="Favorito"
               >
                 ♡
               </button>
 
               <button
                 type="button"
-                class="flecha-imagen anterior"
+                class="carrusel-flecha flecha-imagen anterior"
                 aria-label="Imagen anterior"
                 hidden
               >
@@ -162,77 +572,240 @@ function normalizar(texto: string | null | undefined): string {
 
               <button
                 type="button"
-                class="flecha-imagen siguiente"
+                class="carrusel-flecha flecha-imagen siguiente"
                 aria-label="Imagen siguiente"
                 hidden
               >
                 &#10095;
               </button>
 
-              <span class="contador-imagenes" hidden>1 / 1</span>
+              <span class="carrusel-contador contador-imagenes" hidden>1 / 1</span>
             </div>
 
-            <div class="tarjeta-cuerpo">
+            <div class="tarjeta-cuerpo-mueble">
+              <div class="tarjeta-marca-row">
+                <span class="tarjeta-marca">
+                  {p.marca || "PixelPyme"}
+                </span>
+                <span class={`estado-pill estado-${p.estado}`}>
+                  {etiquetaEstado[p.estado] ?? p.estado}
+                </span>
+              </div>
+
               <h3>{p.nombre}</h3>
-              <p class="tarjeta-descripcion">{p.descripcion}</p>
+              <p class="tarjeta-descripcion-mueble">{p.descripcion}</p>
 
-              <span class={`estado estado-${p.estado}`}>
-                {etiquetaEstado[p.estado]}
-              </span>
+              <div class="tarjeta-footer-action">
+                <a href={`/producto/${p.id_producto}`} class="btn-tarjeta-detalle">
+                  <span>Ver detalle</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </a>
+
+                <a
+                  href={`https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent(`Hola, quiero cotizar: ${p.nombre}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style="color:#25d366; display:flex; align-items:center;"
+                  title="Preguntar en WhatsApp"
+                >
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.79.47 3.47 1.29 4.93L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.02c-.25.7-1.25 1.29-2.05 1.46-.55.12-1.26.21-3.68-.79-3.08-1.27-5.06-4.38-5.21-4.58-.15-.2-1.25-1.66-1.25-3.17 0-1.5.78-2.24 1.06-2.55.28-.3.6-.38.8-.38h.58c.18 0 .43-.03.66.5.25.6.86 2.07.93 2.22.08.15.13.32.02.52-.1.2-.15.32-.3.5-.15.15-.3.31-.13.6.18.3.79 1.3 1.7 2.1 1.16 1.04 2.14 1.36 2.44 1.51.3.15.47.13.65-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.66-.15.28.13 1.76.83 2.06.98.3.15.5.22.57.35.08.13.08.72-.17 1.42z"/>
+                  </svg>
+                </a>
+              </div>
             </div>
-          </a>
+          </div>
         );
       })}
     </div>
 
-    <p id="sin-resultados" class="sin-resultados" hidden>
-      No encontramos productos con ese nombre.
+    <p id="sin-resultados" class="sin-resultados" hidden style="background:#ffffff; border-radius:18px; padding:3rem; text-align:center; border:1px dashed #e7e5e0; margin-top:2.5rem;">
+      🔍 No encontramos productos en esta categoría o con ese nombre.
     </p>
   </main>
 
-  <a
-    class="whatsapp-flotante"
-    href={`https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent("Hola, quiero más información sobre un producto de Triunfo Mer")}`}
-    target="_blank"
-    rel="noopener noreferrer"
+  <!-- BOTÓN FLOTANTE WHATSAPP -->
+  <div class="whatsapp-flotante-wrapper">
+    <div class="whatsapp-bubble">
+      ¿Preguntas sobre algún mueble? ¡Escríbenos! 🛋️
+    </div>
+    <a
+      class="whatsapp-flotante"
+      href={`https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent("Hola PixelPyme, estoy viendo su catálogo web y me gustaría información de precios y envíos.")}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chatear por WhatsApp"
+    >
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.79.47 3.47 1.29 4.93L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.02c-.25.7-1.25 1.29-2.05 1.46-.55.12-1.26.21-3.68-.79-3.08-1.27-5.06-4.38-5.21-4.58-.15-.2-1.25-1.66-1.25-3.17 0-1.5.78-2.24 1.06-2.55.28-.3.6-.38.8-.38h.58c.18 0 .43-.03.66.5.25.6.86 2.07.93 2.22.08.15.13.32.02.52-.1.2-.15.32-.3.5-.15.15-.3.31-.13.6.18.3.79 1.3 1.7 2.1 1.16 1.04 2.14 1.36 2.44 1.51.3.15.47.13.65-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.66-.15.28.13 1.76.83 2.06.98.3.15.5.22.57.35.08.13.08.72-.17 1.42z"/>
+      </svg>
+      <span>Cotizar por WhatsApp</span>
+    </a>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="main-footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <h3>PixelPyme</h3>
+        <p>Muebles de diseño contemporáneo, acabados en maderas seleccionadas y electrodomésticos eficientes para tu hogar.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Explorar</h4>
+        <ul class="footer-links">
+          <li><a href="/">Inicio</a></li>
+          <li><a href="#catalogo">Catálogo Completo</a></li>
+          <li><a href="/favorito">Mis Favoritos</a></li>
+          <li><a href="/inicioSeccion">Mi Cuenta</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Categorías</h4>
+        <ul class="footer-links">
+          <li><a href="#catalogo">Salas y Módulos</a></li>
+          <li><a href="#catalogo">Comedores y Clósets</a></li>
+          <li><a href="#catalogo">Refrigeración y Estufas</a></li>
+          <li><a href="#catalogo">Utensilios de Cocina</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Atención</h4>
+        <ul class="footer-links">
+          <li><a href={`https://wa.me/${numeroWhatsapp}`} target="_blank" rel="noopener noreferrer">Línea WhatsApp</a></li>
+          <li><a href="/solicitud">Solicitud de Crédito</a></li>
+          <li><a href="/cuotas">Planes a Cuotas</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>&copy; {new Date().getFullYear()} PixelPyme. Muebles y Electrodomésticos.</div>
+      <div>Atención cercana y envíos seguros a todo el país.</div>
+    </div>
+  </footer>
+
+  <div
+    id="modalSesionExpirada"
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloSesionExpirada"
+    style="position: fixed; inset: 0; background: rgba(28, 25, 23, 0.55); display: none; align-items: center; justify-content: center; padding: 1.25rem; z-index: 9999; backdrop-filter: blur(4px);"
   >
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.79.47 3.47 1.29 4.93L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.02c-.25.7-1.25 1.29-2.05 1.46-.55.12-1.26.21-3.68-.79-3.08-1.27-5.06-4.38-5.21-4.58-.15-.2-1.25-1.66-1.25-3.17 0-1.5.78-2.24 1.06-2.55.28-.3.6-.38.8-.38h.58c.18 0 .43-.03.66.5.25.6.86 2.07.93 2.22.08.15.13.32.02.52-.1.2-.15.32-.3.5-.15.15-.3.31-.13.6.18.3.79 1.3 1.7 2.1 1.16 1.04 2.14 1.36 2.44 1.51.3.15.47.13.65-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.66-.15.28.13 1.76.83 2.06.98.3.15.5.22.57.35.08.13.08.72-.17 1.42z"/>
-    </svg>
-
-    <span>Quiero comprarlo</span>
-  </a>
-
-  <a id="botonVolver" href="/" class="btn-volver">
-    ← Volver al inicio
-  </a>
+    <div style="background: #fbfaf8; border: 1.5px solid #ebdcd5; border-radius: 20px; max-width: 440px; width: 100%; padding: 2rem; box-shadow: 0 24px 48px rgba(28, 25, 23, 0.22); text-align: center;">
+      <div style="width: 56px; height: 56px; margin: 0 auto 1rem; border-radius: 50%; background: #fef3eb; color: #c26135; display: flex; align-items: center; justify-content: center; font-size: 1.6rem;">
+        ⏳
+      </div>
+      <h2 id="tituloSesionExpirada" style="margin: 0 0 0.6rem; color: #1c1917; font-size: 1.4rem; font-weight: 800;">
+        Tu sesión ha caducado
+      </h2>
+      <p style="margin: 0 0 1.5rem; color: #57534e; font-size: 0.96rem; line-height: 1.55;">
+        Por tu seguridad, cerramos la sesión después de un tiempo sin actividad. Vuelve a iniciar sesión para continuar.
+      </p>
+      <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+        <a
+          href="/inicioSeccion"
+          style="background: #c26135; color: #ffffff; text-decoration: none; font-weight: 700; padding: 0.75rem 1.4rem; border-radius: 12px; font-size: 0.95rem;"
+        >
+          Volver a iniciar sesión
+        </a>
+        <button
+          id="btnCerrarModalSesion"
+          type="button"
+          style="background: #ffffff; color: #57534e; border: 1.5px solid #ebdcd5; font-weight: 700; padding: 0.75rem 1.2rem; border-radius: 12px; font-size: 0.95rem; cursor: pointer;"
+        >
+          Seguir explorando
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const botonVolver = document.getElementById("botonVolver");
-    const token = localStorage.getItem("token");
+    import {
+      esRolAdmin,
+      iniciarVigilanciaSesion,
+      limpiarSesionLocal,
+      obtenerRolActivo,
+      obtenerTokenValido,
+    } from "../utils/sesion";
 
-    if (botonVolver && token) {
-      botonVolver.textContent = "← Volver a mi cuenta";
-      botonVolver.setAttribute("href", "/usuario");
+    const navCuenta = document.querySelector<HTMLAnchorElement>(".topnav a[href='/inicioSeccion']");
+    const footerCuenta = document.querySelector<HTMLAnchorElement>("footer a[href='/inicioSeccion']");
+    const modalSesion = document.getElementById("modalSesionExpirada") as HTMLElement | null;
+    const btnCerrarModalSesion = document.getElementById("btnCerrarModalSesion");
+
+    function mostrarModalSesionExpirada() {
+      limpiarSesionLocal();
+      actualizarEnlacesCuenta();
+      if (modalSesion) {
+        modalSesion.hidden = false;
+        modalSesion.style.display = "flex";
+      }
+    }
+
+    function actualizarEnlacesCuenta() {
+      const tokenValido = obtenerTokenValido();
+      const rol = obtenerRolActivo();
+      const destino = tokenValido
+        ? esRolAdmin(rol)
+          ? "/Administrador"
+          : "/usuario"
+        : "/inicioSeccion";
+      const textoNav = tokenValido
+        ? esRolAdmin(rol)
+          ? "Panel Admin"
+          : "Mi panel"
+        : "Mi cuenta";
+
+      if (navCuenta) {
+        navCuenta.textContent = textoNav;
+        navCuenta.setAttribute("href", destino);
+      }
+      if (footerCuenta) {
+        footerCuenta.textContent = tokenValido ? textoNav : "Mi Cuenta";
+        footerCuenta.setAttribute("href", destino);
+      }
+    }
+
+    btnCerrarModalSesion?.addEventListener("click", () => {
+      if (modalSesion) {
+        modalSesion.hidden = true;
+        modalSesion.style.display = "none";
+      }
+    });
+
+    const paramsInicio = new URLSearchParams(window.location.search);
+    if (paramsInicio.get("sesion") === "expirada") {
+      window.history.replaceState({}, document.title, window.location.pathname);
+      mostrarModalSesionExpirada();
+    } else {
+      actualizarEnlacesCuenta();
+      if (obtenerTokenValido()) {
+        iniciarVigilanciaSesion(mostrarModalSesionExpirada);
+      }
     }
   </script>
 
   <script>
-    // Carrusel de imágenes de cada producto
+    import { obtenerHeadersAuth, obtenerTokenValido } from "../utils/sesion";
+
+    // Carrusel de imágenes
     document.querySelectorAll<HTMLElement>(".carrusel-imagenes").forEach((carrusel) => {
       const imagen = carrusel.querySelector<HTMLImageElement>(".imagen-carrusel");
       const anterior = carrusel.querySelector<HTMLButtonElement>(".flecha-imagen.anterior");
       const siguiente = carrusel.querySelector<HTMLButtonElement>(".flecha-imagen.siguiente");
       const contador = carrusel.querySelector<HTMLElement>(".contador-imagenes");
 
-      if (!imagen || !anterior || !siguiente || !contador) {
-        return;
-      }
+      if (!imagen || !anterior || !siguiente || !contador) return;
 
       const imagenElemento = imagen;
       const contadorElemento = contador;
-
-      const tarjeta = carrusel.closest<HTMLElement>(".tarjeta");
+      const tarjeta = carrusel.closest<HTMLElement>(".tarjeta-mueble");
       const datosImagenes = tarjeta?.dataset.imagenes;
 
       let imagenes: string[] = [];
@@ -240,74 +813,114 @@ function normalizar(texto: string | null | undefined): string {
       if (datosImagenes) {
         try {
           const rutas: unknown = JSON.parse(datosImagenes);
-
           if (Array.isArray(rutas)) {
-            imagenes = rutas.filter(
-              (ruta: unknown): ruta is string =>
-                typeof ruta === "string" && ruta.length > 0
-            );
+            imagenes = rutas.filter((ruta: unknown): ruta is string => typeof ruta === "string" && ruta.length > 0);
           }
         } catch (error) {
-          console.error("No se pudieron leer las imágenes del producto:", error);
+          console.error("Error carrusel:", error);
         }
       }
 
       if (imagenes.length === 0) {
-        const imagenAlternativa = imagen.getAttribute("src");
-
-        if (imagenAlternativa) {
-          imagenes.push(imagenAlternativa);
-        }
+        const fallbackSrc = imagen.getAttribute("src");
+        if (fallbackSrc) imagenes.push(fallbackSrc);
       }
 
       let indice = 0;
 
       function mostrarImagen() {
         const imagenActual = imagenes[indice];
-
-        if (!imagenActual) {
-          return;
-        }
-
-        imagenElemento.src = imagenActual;
+        if (!imagenActual) return;
+        const r = imagenActual.startsWith("http") || imagenActual.startsWith("/") ? imagenActual : `/${imagenActual}`;
+        imagenElemento.src = r;
         contadorElemento.textContent = `${indice + 1} / ${imagenes.length}`;
       }
 
       const hayVariasImagenes = imagenes.length > 1;
-
       anterior.hidden = !hayVariasImagenes;
       siguiente.hidden = !hayVariasImagenes;
       contador.hidden = !hayVariasImagenes;
 
-      mostrarImagen();
-
-      anterior.addEventListener("click", (evento) => {
-        evento.preventDefault();
-        evento.stopPropagation();
-
-        indice = (indice - 1 + imagenes.length) % imagenes.length;
+      if (hayVariasImagenes) {
         mostrarImagen();
-      });
 
-      siguiente.addEventListener("click", (evento) => {
-        evento.preventDefault();
-        evento.stopPropagation();
+        anterior.addEventListener("click", (evento) => {
+          evento.preventDefault();
+          evento.stopPropagation();
+          indice = (indice - 1 + imagenes.length) % imagenes.length;
+          mostrarImagen();
+        });
 
-        indice = (indice + 1) % imagenes.length;
-        mostrarImagen();
-      });
+        siguiente.addEventListener("click", (evento) => {
+          evento.preventDefault();
+          evento.stopPropagation();
+          indice = (indice + 1) % imagenes.length;
+          mostrarImagen();
+        });
+      }
     });
 
-    // Buscador y filtros por categoría
+    // Filtros de categoría y buscador sincronizados
     const inputBuscar = document.getElementById("buscador-input") as HTMLInputElement;
-    const botonesFiltro = document.querySelectorAll<HTMLButtonElement>(".filtro");
-    const tarjetas = document.querySelectorAll<HTMLElement>(".tarjeta");
+    const botonesFiltro = document.querySelectorAll<HTMLButtonElement>(".filtro-chip-btn");
+    const tarjetas = document.querySelectorAll<HTMLElement>(".tarjeta-mueble");
     const sinResultados = document.getElementById("sin-resultados") as HTMLElement;
+    const contadorProductos = document.getElementById("contador-productos");
 
     let filtroActivo = "todos";
 
+    function coincideCategoria(categoriaRaw: string, nombreRaw: string, descRaw: string, filtro: string): boolean {
+      if (filtro === "todos") return true;
+
+      const cat = categoriaRaw.toLowerCase();
+      const nom = nombreRaw.toLowerCase();
+      const desc = descRaw.toLowerCase();
+      const texto = `${cat} ${nom} ${desc}`;
+
+      if (filtro === "muebles") {
+        return (
+          cat.includes("mueble") ||
+          texto.includes("sala") ||
+          texto.includes("sofa") ||
+          texto.includes("comedor") ||
+          texto.includes("closet") ||
+          texto.includes("closert") ||
+          texto.includes("cama") ||
+          texto.includes("mesa") ||
+          texto.includes("silla")
+        );
+      }
+
+      if (filtro === "electrodomesticos") {
+        return (
+          cat.includes("electro") ||
+          texto.includes("nevera") ||
+          texto.includes("lavadora") ||
+          texto.includes("estufa") ||
+          texto.includes("refrigerador") ||
+          texto.includes("horno")
+        );
+      }
+
+      if (filtro === "utensilios" || filtro === "cocina" || filtro === "utensiliosdecocina") {
+        return (
+          cat.includes("utensilio") ||
+          cat.includes("cocina") ||
+          cat.includes("menaje") ||
+          texto.includes("licuadora") ||
+          texto.includes("olla") ||
+          texto.includes("sanduchera") ||
+          texto.includes("sarten") ||
+          texto.includes("cocina") ||
+          texto.includes("grill")
+        );
+      }
+
+      return cat.replace(/\s+/g, "").includes(filtro) || cat.includes(filtro) || texto.includes(filtro);
+    }
+
     function aplicarFiltros() {
-      const texto = inputBuscar.value
+      const texto = (inputBuscar?.value || "")
         .trim()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
@@ -316,29 +929,31 @@ function normalizar(texto: string | null | undefined): string {
       let visibles = 0;
 
       tarjetas.forEach((tarjeta) => {
-        const coincideCategoria =
-          filtroActivo === "todos" ||
-          tarjeta.dataset.categoria === filtroActivo;
+        const cat = tarjeta.dataset.categoria || "";
+        const nom = tarjeta.dataset.nombre || "";
+        const desc = tarjeta.dataset.descripcion || "";
 
-        const nombre = (tarjeta.dataset.nombre ?? "")
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .toLowerCase();
+        const coincideCat = coincideCategoria(cat, nom, desc, filtroActivo);
+        const coincideTexto = nom.includes(texto) || cat.includes(texto) || desc.includes(texto);
+        const mostrar = coincideCat && coincideTexto;
 
-        const coincideTexto = nombre.includes(texto);
-        const mostrar = coincideCategoria && coincideTexto;
-
-        tarjeta.hidden = !mostrar;
+        tarjeta.style.display = mostrar ? "flex" : "none";
 
         if (mostrar) {
           visibles++;
         }
       });
 
-      sinResultados.hidden = visibles !== 0;
+      if (sinResultados) {
+        sinResultados.hidden = visibles !== 0;
+      }
+
+      if (contadorProductos) {
+        contadorProductos.textContent = `Mostrando ${visibles} de ${tarjetas.length} productos`;
+      }
     }
 
-    inputBuscar.addEventListener("input", aplicarFiltros);
+    inputBuscar?.addEventListener("input", aplicarFiltros);
 
     botonesFiltro.forEach((boton) => {
       boton.addEventListener("click", () => {
@@ -351,140 +966,76 @@ function normalizar(texto: string | null | undefined): string {
         boton.setAttribute("aria-selected", "true");
 
         filtroActivo = boton.dataset.filtro ?? "todos";
-
         aplicarFiltros();
       });
     });
-  </script>
 
-  <script>
- 
+    aplicarFiltros();
+
     // Favoritos
-    const botonesFavoritos = document.querySelectorAll<HTMLButtonElement>(
-      ".boton-favorito"
-    );
-
+    const botonesFavoritos = document.querySelectorAll<HTMLButtonElement>(".boton-favorito");
     const API_FAVORITOS = "http://localhost:8001/api/favoritos";
 
-    function actualizarCorazon(
-      boton: HTMLButtonElement,
-      esFavorito: boolean
-    ) {
+    function actualizarCorazon(boton: HTMLButtonElement, esFavorito: boolean) {
       boton.classList.toggle("activo", esFavorito);
       boton.textContent = esFavorito ? "♥" : "♡";
-
-      boton.setAttribute(
-        "aria-label",
-        esFavorito ? "Quitar de favoritos" : "Agregar a favoritos"
-      );
+      boton.setAttribute("aria-label", esFavorito ? "Quitar de favoritos" : "Agregar a favoritos");
     }
 
-    // Obtener el token de la sesión actual
-    function obtenerToken(): string | null {
-      return localStorage.getItem("token");
-    }
-
-    // Cargar los favoritos del usuario
     async function cargarFavoritos() {
-      const token = obtenerToken();
-
-      // El catálogo es público: no exigir inicio de sesión
-      if (!token) {
-        botonesFavoritos.forEach((boton) =>
-          actualizarCorazon(boton, false)
-        );
-        return;
-      }
+      if (!obtenerTokenValido()) return;
 
       try {
         const respuesta = await fetch(API_FAVORITOS, {
           method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
+          headers: obtenerHeadersAuth(),
+          credentials: "include"
         });
 
-        if (respuesta.status === 401) {
-          console.error(
-            "La sesión no está autorizada para consultar favoritos."
-          );
-          return;
+        if (respuesta.ok) {
+          const favoritos: { id_producto: number }[] = await respuesta.json();
+          botonesFavoritos.forEach((boton) => {
+            const idProducto = Number(boton.dataset.idProducto);
+            const esFavorito = favoritos.some((f) => Number(f.id_producto) === idProducto);
+            actualizarCorazon(boton, esFavorito);
+          });
         }
-
-        if (!respuesta.ok) {
-          throw new Error("No se pudieron cargar los favoritos");
-        }
-
-        const favoritos: { id_producto: number }[] =
-          await respuesta.json();
-
-        botonesFavoritos.forEach((boton) => {
-          const idProducto = Number(boton.dataset.idProducto);
-
-          const esFavorito = favoritos.some(
-            (favorito) =>
-              Number(favorito.id_producto) === idProducto
-          );
-
-          actualizarCorazon(boton, esFavorito);
-        });
-      } catch (error) {
-        console.error("Error al cargar favoritos:", error);
+      } catch (e) {
+        console.warn("Favoritos:", e);
       }
     }
 
-    // Agregar o quitar favoritos
     botonesFavoritos.forEach((boton) => {
       boton.addEventListener("click", async (evento) => {
         evento.preventDefault();
         evento.stopPropagation();
 
-        const token = obtenerToken();
-
-        if (!token) {
-          alert("Debes iniciar sesión para guardar tus favoritos.");
-          window.location.href = "/inicioSeccion";
-          return;
-        }
-
         const idProducto = boton.dataset.idProducto;
         const esFavorito = boton.classList.contains("activo");
 
         try {
-          const respuesta = await fetch(
-            `${API_FAVORITOS}/${idProducto}`,
-            {
-              method: esFavorito ? "DELETE" : "POST",
-              headers: {
-                Authorization: `Bearer ${token}`
-              }
-            }
-          );
+          const respuesta = await fetch(`${API_FAVORITOS}/${idProducto}`, {
+            method: esFavorito ? "DELETE" : "POST",
+            headers: obtenerHeadersAuth(),
+            credentials: "include"
+          });
 
           if (respuesta.status === 401) {
-            alert(
-              "Tu sesión no está autorizada. Inicia sesión nuevamente."
-            );
+            alert("Debes iniciar sesión para guardar tus productos favoritos ❤️");
             window.location.href = "/inicioSeccion";
             return;
           }
 
-          if (!respuesta.ok) {
-            throw new Error("No se pudo actualizar el favorito");
+          if (respuesta.ok) {
+            actualizarCorazon(boton, !esFavorito);
           }
-
-          actualizarCorazon(boton, !esFavorito);
         } catch (error) {
-          console.error("Error al actualizar favorito:", error);
-          alert(
-            "No se pudo guardar el favorito. Verifica el servidor."
-          );
+          console.error("Error de conexión al guardar favorito:", error);
         }
       });
     });
 
     cargarFavoritos();
-
   </script>
 </body>
 </html>

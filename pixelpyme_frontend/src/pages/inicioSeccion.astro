@@ -157,10 +157,7 @@ import "../styles/login.css";
           const datos = await respuesta.json();
 
           console.log("ESTADO DEL LOGIN:", respuesta.status);
-          console.log("RESPUESTA DEL LOGIN:", {
-            rol: datos.rol,
-            usuario: datos.usuario
-          });
+          console.log("RESPUESTA DEL LOGIN:", datos);
 
           if (!respuesta.ok) {
             mensaje.textContent =
@@ -220,7 +217,7 @@ import "../styles/login.css";
           // Redirigir según el rol.
           const rol = String(datos.rol || "").trim().toLowerCase();
 
-          if (rol === "administrador") {
+          if (rol === "administrador" || rol === "admin") {
             setTimeout(() => {
               window.location.href = "/Administrador";
             }, 1000);

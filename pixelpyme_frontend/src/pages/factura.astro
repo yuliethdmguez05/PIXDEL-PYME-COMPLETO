@@ -10,121 +10,793 @@ import FacturaHoja from "../components/FacturaHoja.astro";
   </head>
 
   <body>
-    <a href="/Administrador" class="btn-volver">← Volver al panel</a>
+    <div class="factura-top-bar">
+      <a href="/Administrador" class="btn-volver">
+        ← Volver al panel
+      </a>
+      <span class="factura-top-hint">
+        📄 Emisión de Factura Oficial — PixelPyme
+      </span>
+    </div>
 
     <FacturaHoja />
 
-    <button type="button" id="btnGuardar" class="btn-guardar">Guardar factura</button>
+    <div class="factura-acciones-bar">
+      <button type="button" id="btnPonerSello" class="btn-poner-sello">
+        <span>🛑 Poner Sello (CANCELADO - ENTREGADO)</span>
+      </button>
+      <button type="button" id="btnGuardar" class="btn-guardar">
+        <span>💾 Guardar Factura</span>
+      </button>
+    </div>
 
+    <!-- MODAL CONFIRMACIÓN GUARDAR FACTURA -->
     <div id="modalConfirmar" class="modal" hidden>
       <div class="modal-caja">
-        <p>¿Deseas guardar esta factura?</p>
+        <div class="modal-guardar-icono">💾</div>
+        <h3 class="modal-guardar-titulo">¿Deseas guardar esta factura?</h3>
+        <p class="modal-guardar-texto">
+          Quedará registrada oficialmente a nombre del cliente y disponible en
+          Control de Cuotas y Compras.
+        </p>
+        <div id="resumenGuardarModal" class="modal-guardar-resumen"></div>
         <div class="modal-botones">
-          <button type="button" id="btnCancelar">Cancelar</button>
-          <button type="button" id="btnOk">Sí, guardar</button>
+          <button type="button" id="btnCancelar" class="btn-modal-cancelar">
+            Cancelar
+          </button>
+          <button type="button" id="btnOk" class="btn-modal-ok">
+            ✓ Sí, guardar factura
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL CONFIRMACIÓN SELLO TRIUNFO MER -->
+    <div id="modalConfirmarSello" class="modal-sello-fondo" hidden>
+      <div class="modal-sello-caja">
+        <h3 style="margin: 0 0 8px; font-size: 1.15rem;">
+          ¿Estás seguro de poner este sello?
+        </h3>
+        <p
+          id="textoConfirmacionSello"
+          style="margin: 0; font-size: 0.9rem; color: #57534e; line-height: 1.4;"
+        >
+          Se estampará el sello oficial en la factura confirmando que el
+          producto fue pagado y entregado.
+        </p>
+
+        <div class="modal-sello-preview">
+          <strong style="font-size: 1.1rem; letter-spacing: 1.5px;">
+            TRIUNFO MER
+          </strong>
+          <span style="width: 100%; height: 1px; background: #b91c1c; margin: 4px 0;"></span>
+          <strong style="font-size: 0.85rem; letter-spacing: 0.8px;">
+            CANCELADO - ENTREGADO
+          </strong>
+        </div>
+
+        <div class="modal-sello-botones">
+          <button
+            type="button"
+            id="btnCancelarSello"
+            class="btn-camara-cancelar"
+            style="background: #f5f5f4; color: #44403c;"
+          >
+            Cancelar
+          </button>
+          <button type="button" id="btnConfirmarSello" class="btn-poner-sello">
+            ✓ Sí, poner sello
+          </button>
         </div>
       </div>
     </div>
 
     <script>
-      const idCliente = Number(new URLSearchParams(window.location.search).get("cliente"));
+      import {
+        obtenerHeadersAuth,
+        protegerPanelAdmin,
+        redirigirPorSesionCaducada,
+      } from "../utils/sesion";
+
+      const sesionValida = protegerPanelAdmin();
+
+      const params = new URLSearchParams(window.location.search);
+      const idCliente = Number(params.get("cliente"));
+      const nombreClienteURL = params.get("nombre");
+
+      // Auto-completar nombre del cliente si viene en la URL
+      const inputCliente = document.getElementById("cliente") as
+        HTMLInputElement | HTMLTextAreaElement | null;
+      if (inputCliente && nombreClienteURL) {
+        inputCliente.value = decodeURIComponent(nombreClienteURL);
+        inputCliente.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+
+      // Auto-completar nombre del vendedor conectado
+      const inputVendedorNombre = document.getElementById("vendedor-nombre") as
+        HTMLInputElement | HTMLTextAreaElement | null;
+      const nombreVendedorGuardado = localStorage.getItem("usuario_nombre");
+      if (
+        inputVendedorNombre &&
+        nombreVendedorGuardado &&
+        !inputVendedorNombre.value
+      ) {
+        inputVendedorNombre.value = nombreVendedorGuardado;
+        inputVendedorNombre.dispatchEvent(
+          new Event("input", { bubbles: true }),
+        );
+      }
+
+      // Auto-completar fecha de hoy
+      const hoy = new Date();
+      const inputDia = document.getElementById(
+        "fecha-dia",
+      ) as HTMLInputElement | null;
+      const inputMes = document.getElementById(
+        "fecha-mes",
+      ) as HTMLInputElement | null;
+      const inputAnio = document.getElementById(
+        "fecha-anio",
+      ) as HTMLInputElement | null;
+      if (inputDia && !inputDia.value)
+        inputDia.value = String(hoy.getDate()).padStart(2, "0");
+      if (inputMes && !inputMes.value)
+        inputMes.value = String(hoy.getMonth() + 1).padStart(2, "0");
+      if (inputAnio && !inputAnio.value)
+        inputAnio.value = String(hoy.getFullYear());
+
+      // Auto-completar número de factura consecutivo automático
+      const inputNumeroFactura = document.getElementById(
+        "numero-factura",
+      ) as HTMLInputElement | null;
+      if (inputNumeroFactura && sesionValida) {
+        inputNumeroFactura.placeholder = "Cargando...";
+        fetch("http://localhost:8001/siguiente-numero-factura", {
+          credentials: "include",
+          headers: obtenerHeadersAuth(),
+        })
+          .then((res) => {
+            if (res.status === 401) {
+              redirigirPorSesionCaducada();
+              return null;
+            }
+            return res.ok ? res.json() : null;
+          })
+          .then((data) => {
+            if (data && data.siguienteNumero && !inputNumeroFactura.value) {
+              inputNumeroFactura.value = data.siguienteNumero;
+              inputNumeroFactura.title =
+                "Número de factura generado automáticamente";
+            }
+          })
+          .catch((err) =>
+            console.warn("No se pudo cargar número consecutivo:", err),
+          );
+      }
 
       const modal = document.getElementById("modalConfirmar") as HTMLElement;
-      const btnGuardar = document.getElementById("btnGuardar") as HTMLButtonElement;
-      const btnCancelar = document.getElementById("btnCancelar") as HTMLButtonElement;
+      const btnGuardar = document.getElementById(
+        "btnGuardar",
+      ) as HTMLButtonElement;
+      const btnCancelar = document.getElementById(
+        "btnCancelar",
+      ) as HTMLButtonElement;
       const btnOk = document.getElementById("btnOk") as HTMLButtonElement;
 
       const valor = (id: string) =>
-        (document.getElementById(id) as HTMLInputElement).value.trim();
+        (
+          (
+            document.getElementById(id) as
+              HTMLInputElement | HTMLTextAreaElement | null
+          )?.value ?? ""
+        ).trim();
 
       const aNumero = (texto: string) => Number(texto.replace(/\D/g, "")) || 0;
 
       // Cada casilla se identifica por su id, su aria-label o (si es radio) su name:value
-      const claveDe = (i: HTMLInputElement) =>
-        i.id || i.getAttribute("aria-label") || `${i.name}:${i.value}`;
+      const claveDe = (i: HTMLInputElement | HTMLTextAreaElement) =>
+        i.id ||
+        i.getAttribute("aria-label") ||
+        `${(i as HTMLInputElement).name}:${i.value}`;
 
       // Lee TODAS las casillas de la factura: { "cliente": "Ana", "Cuota 1": "50000", ... }
       function leerTodo() {
         const datos: Record<string, string | boolean> = {};
-        document.querySelectorAll<HTMLInputElement>(".factura input").forEach((i) => {
-          datos[claveDe(i)] = i.type === "radio" ? i.checked : i.value;
-        });
+        document
+          .querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+            ".factura input, .factura textarea",
+          )
+          .forEach((i) => {
+            datos[claveDe(i)] =
+              i instanceof HTMLInputElement && i.type === "radio"
+                ? i.checked
+                : i.value;
+          });
+
+        const fotoCliente = (
+          document.getElementById("foto_cliente") as HTMLInputElement
+        )?.value;
+        const fotoCodeudor = (
+          document.getElementById("foto_codeudor") as HTMLInputElement
+        )?.value;
+        const selloCancelado =
+          (document.getElementById("sello_cancelado") as HTMLInputElement)
+            ?.value === "true";
+        const fechaSello = (
+          document.getElementById("fecha_sello") as HTMLInputElement
+        )?.value;
+        if (fotoCliente) datos["foto_cliente"] = fotoCliente;
+        if (fotoCodeudor) datos["foto_codeudor"] = fotoCodeudor;
+        if (selloCancelado) {
+          datos["sello_cancelado"] = true;
+          if (fechaSello) datos["fecha_sello"] = fechaSello;
+        }
         return datos;
       }
 
+      // CÁLCULO AUTOMÁTICO: SUBTOTAL (muebles) Y TOTAL (según el tipo de pago)
+      const inputSubtotal = document.getElementById(
+        "subtotal",
+      ) as HTMLInputElement | null;
+      const inputTotalFactura = document.getElementById(
+        "total",
+      ) as HTMLInputElement | null;
+      const filasProductosDetalle =
+        document.querySelectorAll<HTMLTableRowElement>(
+          ".detalle tbody tr:not(.fila-credito)",
+        );
+
+      const formatear = (n: number) => (n > 0 ? n.toLocaleString("es-CO") : "");
+
+      function recalcularTotalFactura() {
+        // 1. Subtotal: suma del valor de cada mueble
+        let subtotal = 0;
+        filasProductosDetalle.forEach((tr) => {
+          const inputsFila = tr.querySelectorAll<
+            HTMLInputElement | HTMLTextAreaElement
+          >("input, textarea");
+          const inputValorFila = inputsFila[2];
+          if (inputValorFila) subtotal += aNumero(inputValorFila.value);
+        });
+
+        // 2. Total: si es crédito = abono + (cuotas × valor de cada cuota); si no, = subtotal
+        const tipo = document.querySelector<HTMLInputElement>(
+          'input[name="tipo"]:checked',
+        )?.value;
+        let total = subtotal;
+
+        if (tipo === "credito") {
+          const abono = aNumero(valor("abono-inicial"));
+          const cuotas = aNumero(valor("numero-cuotas"));
+          const valorCuota = aNumero(valor("valor-cuota"));
+          const totalCredito = abono + cuotas * valorCuota;
+          if (totalCredito > 0) total = totalCredito;
+        }
+
+        // 3. Mostrar en las casillas
+        if (inputSubtotal) inputSubtotal.value = formatear(subtotal);
+        if (inputTotalFactura) inputTotalFactura.value = formatear(total);
+      }
+
+      // Recalcular cuando cambie el valor de un mueble
+      filasProductosDetalle.forEach((tr) => {
+        const inputsFila = tr.querySelectorAll<
+          HTMLInputElement | HTMLTextAreaElement
+        >("input, textarea");
+        inputsFila[2]?.addEventListener("input", recalcularTotalFactura);
+      });
+
+      // Recalcular cuando cambie el abono, las cuotas o el valor de la cuota
+      ["abono-inicial", "numero-cuotas", "valor-cuota"].forEach((id) => {
+        document
+          .getElementById(id)
+          ?.addEventListener("input", recalcularTotalFactura);
+      });
+
+      // Recalcular cuando cambie el tipo (Crédito, Contado, Plan Separe)
+      document
+        .querySelectorAll<HTMLInputElement>('input[name="tipo"]')
+        .forEach((radio) => {
+          radio.addEventListener("change", recalcularTotalFactura);
+        });
+
       function leerDetalle() {
-const filas = document.querySelectorAll<HTMLTableRowElement>(".detalle tbody tr:not(.fila-credito)");
+        const filas = document.querySelectorAll<HTMLTableRowElement>(
+          ".detalle tbody tr:not(.fila-credito)",
+        );
         return Array.from(filas)
           .map((tr) => {
-            const [cant, detalle, total] = Array.from(tr.querySelectorAll<HTMLInputElement>("input"));
+            const [cant, detalle, total] = Array.from(
+              tr.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+                "input, textarea",
+              ),
+            );
             return {
-              cantidad: aNumero(cant.value) || 1,
-              detalle: detalle.value.trim(),
-              valor_total: aNumero(total.value),
+              cantidad: aNumero(cant?.value ?? "") || 1,
+              detalle: (detalle?.value ?? "").trim(),
+              valor_total: aNumero(total?.value ?? ""),
             };
           })
           .filter((fila) => fila.detalle !== "");
       }
 
       function leerCuotas() {
-  const valores: number[] = [];
-  for (let n = 1; n <= 12; n++) {
-    const casilla = document.querySelector<HTMLInputElement>(
-      `.factura input[aria-label="Cuota ${n}"]`,
-    );
-    const v = casilla ? aNumero(casilla.value) : 0;
-    if (v > 0) valores.push(v);
-  }
-  return valores;
-}
+        const valores: number[] = [];
+        for (let n = 1; n <= 12; n++) {
+          const casilla = document.querySelector<HTMLInputElement>(
+            `.factura input[aria-label="Cuota ${n}"]`,
+          );
+          const v = casilla ? aNumero(casilla.value) : 0;
+          if (v > 0) valores.push(v);
+        }
+        return valores;
+      }
 
-     btnGuardar.addEventListener("click", () => {
-  const tipo = document.querySelector<HTMLInputElement>('input[name="tipo"]:checked');
+      btnGuardar.addEventListener("click", () => {
+        const tipo = document.querySelector<HTMLInputElement>(
+          'input[name="tipo"]:checked',
+        );
 
-  if (!idCliente) {
-    alert("Entra a la factura desde el botón del cliente.");
-    return;
-  }
-  if (!tipo) {
-    alert("Elige el tipo: Crédito, Contado o Plan Separe.");
-    return;
-  }
-  if (!valor("fecha-dia") || !valor("fecha-mes") || !valor("fecha-anio")) {
-    alert("Escribe la fecha de la factura.");
-    return;
-  }
-  if (leerDetalle().length === 0) {
-    alert("Agrega al menos un producto al detalle.");
-    return;
-  }
+        if (!idCliente) {
+          alert("Entra a la factura desde el botón del cliente.");
+          return;
+        }
+        if (!tipo) {
+          alert("Elige el tipo: Crédito, Contado o Plan Separe.");
+          return;
+        }
+        if (
+          !valor("fecha-dia") ||
+          !valor("fecha-mes") ||
+          !valor("fecha-anio")
+        ) {
+          alert("Escribe la fecha de la factura.");
+          return;
+        }
+        if (leerDetalle().length === 0) {
+          alert("Agrega al menos un producto al detalle.");
+          return;
+        }
 
-  if (tipo.value === "credito") {
-    if (aNumero(valor("abono-inicial")) <= 0) {
-      alert("Escribe el abono inicial.");
-      return;
-    }
-    if (aNumero(valor("numero-cuotas")) <= 0) {
-      alert("Escribe el número de cuotas.");
-      return;
-    }
-    if (aNumero(valor("valor-cuota")) <= 0) {
-      alert("Escribe el valor de cada cuota.");
-      return;
-    }
-  }
+        if (tipo.value === "credito") {
+          if (aNumero(valor("abono-inicial")) <= 0) {
+            alert("Escribe el abono inicial.");
+            return;
+          }
+          if (aNumero(valor("numero-cuotas")) <= 0) {
+            alert("Escribe el número de cuotas.");
+            return;
+          }
+          if (aNumero(valor("valor-cuota")) <= 0) {
+            alert("Escribe el valor de cada cuota.");
+            return;
+          }
+        }
 
-  modal.hidden = false;
-});
+        const resumenEl = document.getElementById("resumenGuardarModal");
+        if (resumenEl) {
+          const cli = valor("cliente") || "Cliente";
+          const num = valor("numero-factura") || "Auto";
+          const tot = valor("total") || "0";
+          resumenEl.innerHTML = `
+      <div><span>Factura No.:</span> <strong>#${num}</strong></div>
+      <div><span>Cliente:</span> <strong>${cli}</strong></div>
+      <div><span>Total:</span> <strong>$${tot}</strong></div>
+    `;
+        }
 
+        modal.hidden = false;
+      });
 
       btnCancelar.addEventListener("click", () => {
         modal.hidden = true;
       });
 
-      btnOk.addEventListener("click", async () => {
-        const tipo = document.querySelector<HTMLInputElement>('input[name="tipo"]:checked');
+      // LÓGICA DE CÁMARA EN DIRECTO PARA CLIENTE Y CODEUDOR
+      type PersonaFoto = "cliente" | "codeudor";
+      let personaActiva: PersonaFoto = "cliente";
 
-           const cuotas = leerCuotas();
+      const modalCamara = document.getElementById(
+        "modalCamaraEnVivo",
+      ) as HTMLElement | null;
+      const tituloModalCamara = document.getElementById(
+        "tituloModalCamara",
+      ) as HTMLElement | null;
+      const videoEnVivo = document.getElementById(
+        "videoEnVivo",
+      ) as HTMLVideoElement | null;
+      const alertaError = document.getElementById(
+        "alertaErrorCamara",
+      ) as HTMLElement | null;
+      const btnDispararFoto = document.getElementById(
+        "btnDispararFoto",
+      ) as HTMLButtonElement | null;
+      const btnCerrarCamara = document.getElementById(
+        "btnCerrarCamara",
+      ) as HTMLButtonElement | null;
+      const btnCancelarCamara = document.getElementById(
+        "btnCancelarCamara",
+      ) as HTMLButtonElement | null;
+      const btnCamaraNativa = document.getElementById(
+        "btnCámaraNativa",
+      ) as HTMLButtonElement | null;
+      const inputCamaraDispositivo = document.getElementById(
+        "inputCamaraDispositivo",
+      ) as HTMLInputElement | null;
+
+      const elementosPorPersona: Record<
+        PersonaFoto,
+        {
+          input: HTMLInputElement | null;
+          btnTomar: HTMLButtonElement | null;
+          btnRetomar: HTMLButtonElement | null;
+          preview: HTMLElement | null;
+          img: HTMLImageElement | null;
+        }
+      > = {
+        cliente: {
+          input: document.getElementById(
+            "foto_cliente",
+          ) as HTMLInputElement | null,
+          btnTomar: document.getElementById(
+            "btnTomarFotoCliente",
+          ) as HTMLButtonElement | null,
+          btnRetomar: document.getElementById(
+            "btnRetomarFotoCliente",
+          ) as HTMLButtonElement | null,
+          preview: document.getElementById(
+            "previewFotoCliente",
+          ) as HTMLElement | null,
+          img: document.getElementById(
+            "imgFotoCliente",
+          ) as HTMLImageElement | null,
+        },
+        codeudor: {
+          input: document.getElementById(
+            "foto_codeudor",
+          ) as HTMLInputElement | null,
+          btnTomar: document.getElementById(
+            "btnTomarFotoCodeudor",
+          ) as HTMLButtonElement | null,
+          btnRetomar: document.getElementById(
+            "btnRetomarFotoCodeudor",
+          ) as HTMLButtonElement | null,
+          preview: document.getElementById(
+            "previewFotoCodeudor",
+          ) as HTMLElement | null,
+          img: document.getElementById(
+            "imgFotoCodeudor",
+          ) as HTMLImageElement | null,
+        },
+      };
+
+      let transmisionCamara: MediaStream | null = null;
+
+      function mostrarFotoPersona(persona: PersonaFoto, dataUrl: string) {
+        const els = elementosPorPersona[persona];
+        if (els.input) els.input.value = dataUrl;
+        if (els.img) els.img.src = dataUrl;
+        if (els.preview) {
+          els.preview.hidden = false;
+          els.preview.style.display = "flex";
+        }
+        if (els.btnTomar) {
+          els.btnTomar.hidden = true;
+          els.btnTomar.style.display = "none";
+        }
+        if (els.btnRetomar) {
+          els.btnRetomar.hidden = false;
+          els.btnRetomar.style.display = "inline-block";
+        }
+      }
+
+      btnCamaraNativa?.addEventListener("click", () => {
+        inputCamaraDispositivo?.click();
+      });
+
+      inputCamaraDispositivo?.addEventListener("change", (e) => {
+        const file = (e.target as HTMLInputElement).files?.[0];
+        if (!file) return;
+
+        const lector = new FileReader();
+        lector.onload = (evento) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxDim = 720;
+            let ancho = img.width;
+            let alto = img.height;
+
+            if (ancho > alto && ancho > maxDim) {
+              alto = Math.round((alto * maxDim) / ancho);
+              ancho = maxDim;
+            } else if (alto > maxDim) {
+              ancho = Math.round((ancho * maxDim) / alto);
+              alto = maxDim;
+            }
+
+            canvas.width = ancho;
+            canvas.height = alto;
+            const ctx = canvas.getContext("2d");
+            ctx?.drawImage(img, 0, 0, ancho, alto);
+
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.74);
+            mostrarFotoPersona(personaActiva, dataUrl);
+            detenerCamara();
+          };
+          img.src = evento.target?.result as string;
+        };
+        lector.readAsDataURL(file);
+        (e.target as HTMLInputElement).value = "";
+      });
+
+      async function iniciarCamara(persona: PersonaFoto) {
+        personaActiva = persona;
+        if (tituloModalCamara) {
+          tituloModalCamara.textContent =
+            persona === "cliente"
+              ? "Cámara en Directo — Foto del Cliente"
+              : "Cámara en Directo — Foto del Codeudor";
+        }
+        if (alertaError) {
+          alertaError.hidden = true;
+          alertaError.style.display = "none";
+        }
+        if (btnCamaraNativa) btnCamaraNativa.style.display = "none";
+        if (modalCamara) {
+          modalCamara.hidden = false;
+          modalCamara.style.display = "flex";
+        }
+
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error(
+              "El navegador no soporta captura de cámara en directo",
+            );
+          }
+
+          try {
+            transmisionCamara = await navigator.mediaDevices.getUserMedia({
+              video: {
+                facingMode: { ideal: "environment" },
+                width: { ideal: 1280 },
+                height: { ideal: 720 },
+              },
+              audio: false,
+            });
+          } catch {
+            transmisionCamara = await navigator.mediaDevices.getUserMedia({
+              video: true,
+              audio: false,
+            });
+          }
+
+          if (videoEnVivo && transmisionCamara) {
+            videoEnVivo.srcObject = transmisionCamara;
+            await videoEnVivo.play();
+          }
+        } catch (error: unknown) {
+          console.error("Error al acceder a la cámara:", error);
+          if (btnCamaraNativa) btnCamaraNativa.style.display = "inline-flex";
+          if (alertaError) {
+            alertaError.hidden = false;
+            alertaError.style.display = "flex";
+            const errName = (error as { name?: string })?.name || "";
+            if (
+              errName === "NotAllowedError" ||
+              errName === "PermissionDeniedError"
+            ) {
+              alertaError.innerHTML = `
+                <div style="display: flex; flex-direction: column; gap: 8px; text-align: left;">
+                  <span style="font-size: 1rem;">🔒 <strong>Permiso de cámara bloqueado</strong></span>
+                  <span style="font-size: 0.85rem; font-weight: normal; line-height: 1.4;">
+                    El navegador bloqueó la cámara. Para habilitarla:
+                    <br>1. Haz clic en el <strong>icono del candado 🔒</strong> o cámara arriba en la barra de direcciones (al lado de la URL).
+                    <br>2. Cambia <strong>Cámara</strong> a <strong>Permitir</strong>.
+                    <br>3. Recarga la página.
+                  </span>
+                  <button type="button" id="btnProbarNativa" style="margin-top: 6px; background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: bold;">
+                    📱 Intentar con la cámara directa del sistema
+                  </button>
+                </div>
+              `;
+              document
+                .getElementById("btnProbarNativa")
+                ?.addEventListener("click", () => {
+                  inputCamaraDispositivo?.click();
+                });
+            } else if (
+              errName === "NotFoundError" ||
+              errName === "DevicesNotFoundError"
+            ) {
+              alertaError.innerHTML = `
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <span>📷 <strong>No se detectó cámara</strong></span>
+                  <span style="font-size: 0.85rem; font-weight: normal;">No se encontró ninguna cámara web conectada a este computador. Conecta una webcam o abre esta página desde un portátil o celular.</span>
+                </div>
+              `;
+            } else if (
+              errName === "NotReadableError" ||
+              errName === "TrackStartError"
+            ) {
+              alertaError.innerHTML = `
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <span>⚠️ <strong>Cámara ocupada por otro programa</strong></span>
+                  <span style="font-size: 0.85rem; font-weight: normal;">La cámara está siendo usada por otra aplicación (Zoom, Teams, WhatsApp o la app Cámara de Windows). Ciérralas y vuelve a intentar.</span>
+                </div>
+              `;
+            } else {
+              alertaError.textContent =
+                "No se pudo acceder a la cámara. Por favor permite el acceso a la cámara en tu navegador.";
+            }
+          }
+        }
+      }
+
+      function detenerCamara() {
+        if (transmisionCamara) {
+          transmisionCamara.getTracks().forEach((track) => track.stop());
+          transmisionCamara = null;
+        }
+        if (videoEnVivo) {
+          videoEnVivo.srcObject = null;
+        }
+        if (modalCamara) {
+          modalCamara.hidden = true;
+          modalCamara.style.display = "none";
+        }
+      }
+
+      function capturarFotograma() {
+        if (!videoEnVivo || videoEnVivo.videoWidth === 0) {
+          alert("Esperando a que la cámara inicie...");
+          return;
+        }
+
+        const canvas = document.createElement("canvas");
+        const maxDim = 720;
+        let ancho = videoEnVivo.videoWidth;
+        let alto = videoEnVivo.videoHeight;
+
+        if (ancho > alto && ancho > maxDim) {
+          alto = Math.round((alto * maxDim) / ancho);
+          ancho = maxDim;
+        } else if (alto > maxDim) {
+          ancho = Math.round((ancho * maxDim) / alto);
+          alto = maxDim;
+        }
+
+        canvas.width = ancho;
+        canvas.height = alto;
+        const ctx = canvas.getContext("2d");
+        ctx?.drawImage(videoEnVivo, 0, 0, ancho, alto);
+
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.74);
+        mostrarFotoPersona(personaActiva, dataUrl);
+        detenerCamara();
+      }
+
+      elementosPorPersona.cliente.btnTomar?.addEventListener("click", () =>
+        iniciarCamara("cliente"),
+      );
+      elementosPorPersona.cliente.btnRetomar?.addEventListener("click", () =>
+        iniciarCamara("cliente"),
+      );
+      elementosPorPersona.codeudor.btnTomar?.addEventListener("click", () =>
+        iniciarCamara("codeudor"),
+      );
+      elementosPorPersona.codeudor.btnRetomar?.addEventListener("click", () =>
+        iniciarCamara("codeudor"),
+      );
+
+      btnDispararFoto?.addEventListener("click", capturarFotograma);
+      btnCerrarCamara?.addEventListener("click", detenerCamara);
+      btnCancelarCamara?.addEventListener("click", detenerCamara);
+
+      // LÓGICA DEL SELLO TRIUNFO MER (AL CREAR FACTURA)
+      const btnPonerSello = document.getElementById(
+        "btnPonerSello",
+      ) as HTMLButtonElement | null;
+      const modalConfirmarSello = document.getElementById(
+        "modalConfirmarSello",
+      ) as HTMLElement | null;
+      const btnCancelarSello = document.getElementById(
+        "btnCancelarSello",
+      ) as HTMLButtonElement | null;
+      const btnConfirmarSello = document.getElementById(
+        "btnConfirmarSello",
+      ) as HTMLButtonElement | null;
+      const textoConfirmacionSello = document.getElementById(
+        "textoConfirmacionSello",
+      ) as HTMLElement | null;
+      const selloOficial = document.getElementById(
+        "selloTriunfoMer",
+      ) as HTMLElement | null;
+      const selloFechaTexto = document.getElementById(
+        "selloFechaTexto",
+      ) as HTMLElement | null;
+      const inputSelloCancelado = document.getElementById(
+        "sello_cancelado",
+      ) as HTMLInputElement | null;
+      const inputFechaSello = document.getElementById(
+        "fecha_sello",
+      ) as HTMLInputElement | null;
+
+      function actualizarEstadoSello(activo: boolean, fecha = "") {
+        if (inputSelloCancelado)
+          inputSelloCancelado.value = activo ? "true" : "";
+        if (inputFechaSello) inputFechaSello.value = activo ? fecha : "";
+
+        if (selloOficial) {
+          selloOficial.hidden = !activo;
+          selloOficial.style.display = activo ? "block" : "none";
+        }
+        if (selloFechaTexto) {
+          selloFechaTexto.textContent =
+            activo && fecha ? `Fecha: ${fecha}` : "";
+        }
+        if (btnPonerSello) {
+          btnPonerSello.classList.toggle("sellado", activo);
+          btnPonerSello.innerHTML = activo
+            ? "<span>✅ Sello Aplicado (Clic para quitar)</span>"
+            : "<span>🛑 Poner Sello (CANCELADO - ENTREGADO)</span>";
+        }
+      }
+
+      btnPonerSello?.addEventListener("click", () => {
+        const yaSellada = inputSelloCancelado?.value === "true";
+        if (yaSellada) {
+          if (
+            confirm(
+              "¿Deseas quitar el sello de CANCELADO - ENTREGADO de esta factura?",
+            )
+          ) {
+            actualizarEstadoSello(false);
+          }
+          return;
+        }
+
+        const tipoSeleccionado = document.querySelector<HTMLInputElement>(
+          'input[name="tipo"]:checked',
+        )?.value;
+        if (textoConfirmacionSello) {
+          if (tipoSeleccionado && tipoSeleccionado !== "contado") {
+            textoConfirmacionSello.textContent =
+              "Esta factura está marcada como Crédito o Plan Separe. ¿Estás seguro de estampar el sello oficial de CANCELADO - ENTREGADO ahora?";
+          } else {
+            textoConfirmacionSello.textContent =
+              "Se estampará el sello oficial en la factura confirmando que el producto fue pagado y entregado.";
+          }
+        }
+
+        if (modalConfirmarSello) {
+          modalConfirmarSello.hidden = false;
+          modalConfirmarSello.style.display = "flex";
+        }
+      });
+
+      btnCancelarSello?.addEventListener("click", () => {
+        if (modalConfirmarSello) {
+          modalConfirmarSello.hidden = true;
+          modalConfirmarSello.style.display = "none";
+        }
+      });
+
+      btnConfirmarSello?.addEventListener("click", () => {
+        const ahora = new Date();
+        const fechaHoy = `${String(ahora.getDate()).padStart(2, "0")}/${String(ahora.getMonth() + 1).padStart(2, "0")}/${ahora.getFullYear()}`;
+        actualizarEstadoSello(true, fechaHoy);
+
+        if (modalConfirmarSello) {
+          modalConfirmarSello.hidden = true;
+          modalConfirmarSello.style.display = "none";
+        }
+      });
+
+      btnOk.addEventListener("click", async () => {
+        const tipo = document.querySelector<HTMLInputElement>(
+          'input[name="tipo"]:checked',
+        );
 
         const factura = {
           id_usuario: idCliente,
@@ -138,28 +810,35 @@ const filas = document.querySelectorAll<HTMLTableRowElement>(".detalle tbody tr:
           // La factura completa, tal cual se llenó, para mostrarla igual al cliente
           contenido: JSON.stringify(leerTodo()),
           abono_inicial: aNumero(valor("abono-inicial")),
-         valor_cuota: aNumero(valor("valor-cuota")),
+          valor_cuota: aNumero(valor("valor-cuota")),
           numero_cuotas: aNumero(valor("numero-cuotas")),
         };
 
         btnOk.disabled = true;
+        btnOk.textContent = "⏳ Guardando...";
 
         try {
           const res = await fetch("http://localhost:8001/facturas", {
             method: "POST",
             credentials: "include",
-            headers: { "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("token")}`
+            headers: {
+              "Content-Type": "application/json",
+              ...obtenerHeadersAuth(),
             },
             body: JSON.stringify(factura),
           });
 
+          if (res.status === 401) {
+            redirigirPorSesionCaducada();
+            return;
+          }
           if (!res.ok) throw new Error("Error del servidor");
 
-          window.location.href = "/Administrador";
+          window.location.href = "/cuotas";
         } catch {
           alert("No se pudo guardar la factura.");
           btnOk.disabled = false;
+          btnOk.textContent = "✓ Sí, guardar factura";
           modal.hidden = true;
         }
       });

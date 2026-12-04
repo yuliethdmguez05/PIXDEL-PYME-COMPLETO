@@ -1,7 +1,8 @@
 
 import { Router } from "@oak/oak";
 
-import { postLogin } from "../controllers/inicioseccionController.ts";
+import { postLogin, getMiPerfil } from "../controllers/inicioseccionController.ts";
+import { verificarSesion } from "../middlewares/inicioseccion.ts";
 
 import {
   iniciarGoogle,
@@ -11,6 +12,7 @@ import {
 const router = new Router();
 
 router.post("/api/login", postLogin);
+router.get("/api/mi-perfil", verificarSesion, getMiPerfil);
 
 // Cerrar sesión
 router.post("/api/logout", async (ctx) => {

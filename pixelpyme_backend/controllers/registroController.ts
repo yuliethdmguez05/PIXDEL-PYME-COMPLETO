@@ -7,7 +7,8 @@ import {
   guardarVerificacionCorreo,
   buscarVerificacionCorreo,
   eliminarVerificacionCorreo,
-  sumarIntentoVerificacion
+  sumarIntentoVerificacion,
+  guardarAceptacionLegal
 } from "../models/userModel.ts";
 
 import { hashPassword } from "../utils/hash.ts";
@@ -27,7 +28,9 @@ async function hashCodigo(codigo: string): Promise<string> {
 }
 
 function generarCodigo(): string {
-  const numero = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+  const numero =
+    crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+
   return numero.toString().padStart(6, "0");
 }
 
@@ -37,7 +40,15 @@ export async function postRegistro(ctx: Context) {
 
   try {
     const datos = await request.body.json();
-    const { nombres, apellidos, email, password } = datos;
+
+    const {
+      nombres,
+      apellidos,
+      email,
+      password,
+      aceptarTerminos,
+      aceptarDatos
+    } = datos;
 
     if (
       typeof nombres !== "string" ||
@@ -52,6 +63,15 @@ export async function postRegistro(ctx: Context) {
       response.status = 400;
       response.body = {
         Message: "Todos los campos son obligatorios"
+      };
+      return;
+    }
+
+    // Comprobar que ambas casillas estén marcadas
+    if (aceptarTerminos !== true || aceptarDatos !== true) {
+      response.status = 400;
+      response.body = {
+        Message: "Debes aceptar los términos y la política de privacidad"
       };
       return;
     }
@@ -89,7 +109,6 @@ export async function postRegistro(ctx: Context) {
     const codigoProtegido = await hashCodigo(codigo);
     const passwordHash = await hashPassword(password);
 
-    // Guardamos la fecha de expiración en UTC.
     const expiraEn = new Date(Date.now() + 10 * 60 * 1000)
       .toISOString()
       .slice(0, 19)
@@ -101,7 +120,9 @@ export async function postRegistro(ctx: Context) {
       emailNormalizado,
       passwordHash,
       codigoProtegido,
-      expiraEn
+      expiraEn,
+      aceptarTerminos,
+      aceptarDatos
     );
 
     try {
@@ -124,6 +145,7 @@ Si no solicitaste este registro, ignora este mensaje.`
     response.body = {
       Message: "Te enviamos un código de verificación. Revisa tu correo."
     };
+
   } catch (error) {
     console.error("ERROR AL SOLICITAR VERIFICACIÓN:", error);
 
@@ -170,6 +192,19 @@ export async function postVerificarCorreo(ctx: Context) {
     }
 
     const verificacion = verificaciones[0];
+
+    if (
+      Number(verificacion.acepta_terminos) !== 1 ||
+      Number(verificacion.acepta_datos) !== 1
+    ) {
+      await eliminarVerificacionCorreo(emailNormalizado);
+
+      response.status = 400;
+      response.body = {
+        Message: "No se registró la aceptación de las condiciones"
+      };
+      return;
+    }
 
     if (Number(verificacion.intentos) >= 5) {
       await eliminarVerificacionCorreo(emailNormalizado);
@@ -226,11 +261,23 @@ export async function postVerificarCorreo(ctx: Context) {
       return;
     }
 
-    await registrarUsuario(
+    const resultado = await registrarUsuario(
       verificacion.nombres,
       verificacion.apellidos,
       emailNormalizado,
       verificacion.password_hash
+    );
+
+    const idUsuario = Number(resultado.insertId);
+
+    if (!idUsuario) {
+      throw new Error("No se pudo obtener el ID del usuario registrado");
+    }
+
+    await guardarAceptacionLegal(
+      idUsuario,
+      "1.0",
+      "1.0"
     );
 
     await eliminarVerificacionCorreo(emailNormalizado);
@@ -239,6 +286,7 @@ export async function postVerificarCorreo(ctx: Context) {
     response.body = {
       Message: "Correo verificado y usuario registrado correctamente"
     };
+
   } catch (error) {
     console.error("ERROR AL VERIFICAR CORREO:", error);
 

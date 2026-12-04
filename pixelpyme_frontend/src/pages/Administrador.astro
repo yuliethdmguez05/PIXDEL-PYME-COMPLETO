@@ -10,91 +10,177 @@ import "../styles/Administrador.css";
   </head>
 
   <body>
-    <div class="layout">
-      <!-- MENÚ LATERAL -->
-      <aside class="sidebar">
-        <div class="marca">
-          <span class="marca-icono">🔧</span>
-          <span class="marca-nombre">PixelPyme</span>
+    <!-- BARRA DE COMANDO SUPERIOR UNIFICADA (SIN SIDEBAR) -->
+    <header class="admin-header">
+      <div class="admin-header-main">
+        <div class="admin-brand">
+          <a href="/" class="brand-link" title="Ir a la tienda">
+            <span class="brand-badge">🏠</span>
+            <div class="brand-texts">
+              <span class="brand-title">PixelPyme</span>
+              <span class="brand-subtitle">Muebles & Hogar</span>
+            </div>
+          </a>
+          <span class="role-pill">🛡️ Panel de Administración</span>
         </div>
 
-        <nav class="nav">
-          <a href="/Administrador" class="nav-link activo">
-            <span class="nav-icono">▦</span>
-            Panel
+        <div class="admin-user-nav">
+          <div class="admin-profile-chip">
+            <span class="admin-avatar">👤</span>
+            <div class="admin-name-box">
+              <span class="admin-greeting">Conectado como</span>
+              <span id="nombreAdminHeader" class="admin-name">Administrador</span>
+            </div>
+          </div>
+
+          <a href="/" class="btn-ir-tienda" target="_blank" rel="noopener noreferrer">
+            <span>🛋️ Ver Tienda</span>
           </a>
 
-          <a href="/AdministradorUsuarios" class="nav-link">
-            <span class="nav-icono">◔</span>
-            Clientes
-          </a>
+          <button id="cerrarSesion" class="btn-cerrar-sesion" type="button">
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      </div>
 
-          <a href="/cuotas" class="nav-link">
-            <span class="nav-icono">◈</span>
-            Cuotas
-          </a>
+      <!-- SUB-BARRA DE PESTAÑAS HORIZONTALES UNIFICADA -->
+      <nav class="admin-tabs-nav" aria-label="Navegación del Administrador">
+        <a href="/Administrador" class="tab-item activo">
+          <span class="tab-icon">📊</span>
+          <span class="tab-text">Panel Resumen</span>
+        </a>
 
-          <a href="/SolicitudesRecibidas" class="nav-link">
-            <span class="nav-icono">◈</span>
-            Solicitudes recibidas
-          </a>
+        <a href="/VentasInventario" class="tab-item">
+          <span class="tab-icon">📈</span>
+          <span class="tab-text">Ventas & Inventario</span>
+        </a>
 
-          <a href="/catalogo" class="nav-link">
-            <span class="nav-icono">▥</span>
-            Catálogo
-          </a>
-        </nav>
+        <a href="/AdministradorUsuarios" class="tab-item">
+          <span class="tab-icon">👥</span>
+          <span class="tab-text">Clientes</span>
+        </a>
 
-        <button id="cerrarSesion" class="cerrar-sesion" type="button">
-          Cerrar sesión
-        </button>
-      </aside>
+        <a href="/cuotas" class="tab-item">
+          <span class="tab-icon">💳</span>
+          <span class="tab-text">Cuotas & Facturas</span>
+        </a>
 
-      <!-- CONTENIDO PRINCIPAL -->
-      <main class="contenido">
-        <header class="encabezado">
+        <a href="/SolicitudesRecibidas" class="tab-item">
+          <span class="tab-icon">📩</span>
+          <span class="tab-text">Solicitudes Recibidas</span>
+        </a>
+
+        <a href="/catalogo" class="tab-item">
+          <span class="tab-icon">🛋️</span>
+          <span class="tab-text">Catálogo de Productos</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="admin-container">
+      <div class="admin-page-header">
+        <div>
+          <p class="saludo">Panel de Control General</p>
+          <h1 id="nombreAdmin">Bienvenido, Administrador</h1>
+        </div>
+        <a href="/VentasInventario" class="btn-admin btn-admin-primario">
+          📈 Ver Ventas, Ingresos e Inventario
+        </a>
+      </div>
+
+      <!-- TARJETAS RESUMEN -->
+      <section class="resumen-grid">
+        <a href="/VentasInventario" class="tarjeta-stat" style="text-decoration: none; color: inherit;">
+          <div class="tarjeta-stat-icon" style="background: #ecfdf5; color: #059669;">💵</div>
           <div>
-            <p class="saludo">Bienvenido de nuevo</p>
-            <h1 id="nombreAdmin">Administrador</h1>
+            <p class="tarjeta-stat-etiqueta">Ingresos & Ventas</p>
+            <p class="tarjeta-stat-valor" id="ingresosTotales" style="color: #059669;">Cargando...</p>
+            <p id="resumenVentasSub" style="font-size: 0.78rem; color: #78716c; font-weight: 600; margin-top: 0.25rem;">Ver inventario →</p>
           </div>
-        </header>
+        </a>
 
-        <!-- TARJETAS RESUMEN -->
-        <section class="resumen">
-          <div class="tarjeta">
-            <p class="tarjeta-etiqueta">Clientes activos</p>
-            <p class="tarjeta-valor" id="clientesActivos">Cargando...</p>
+        <div class="tarjeta-stat">
+          <div class="tarjeta-stat-icon">👥</div>
+          <div>
+            <p class="tarjeta-stat-etiqueta">Clientes Activos</p>
+            <p class="tarjeta-stat-valor" id="clientesActivos">Cargando...</p>
           </div>
+        </div>
 
-          <div class="tarjeta">
-            <p class="tarjeta-etiqueta">Productos disponibles</p>
-            <p class="tarjeta-valor" id="productosDisponibles"></p>
+        <div class="tarjeta-stat">
+          <div class="tarjeta-stat-icon">🛋️</div>
+          <div>
+            <p class="tarjeta-stat-etiqueta">Productos Disponibles</p>
+            <p class="tarjeta-stat-valor" id="productosDisponibles">...</p>
           </div>
+        </div>
 
-          <div class="tarjeta">
-            <p class="tarjeta-etiqueta">Cuotas pendientes</p>
-            <p class="tarjeta-valor" id="cuotasPendientes"></p>
+        <div class="tarjeta-stat">
+          <div class="tarjeta-stat-icon">💳</div>
+          <div>
+            <p class="tarjeta-stat-etiqueta">Cuotas Pendientes</p>
+            <p class="tarjeta-stat-valor" id="cuotasPendientes">...</p>
           </div>
+        </div>
 
-          <div class="tarjeta tarjeta-alerta">
-            <p class="tarjeta-etiqueta">Comprobantes por verificar</p>
-            <p class="tarjeta-valor" id="comprobantesPendientes"></p>
+        <div class="tarjeta-stat tarjeta-alerta-box">
+          <div class="tarjeta-stat-icon">📩</div>
+          <div>
+            <p class="tarjeta-stat-etiqueta">Solicitudes Pendientes</p>
+            <p class="tarjeta-stat-valor" id="solicitudesPendientes">...</p>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- COMPROBANTES POR VERIFICAR -->
-        <section class="panel-lista">
-          <div class="panel-lista-encabezado">
-            <h2>Comprobantes por verificar</h2>
-            <a href="/cuotas" class="ver-todo">Ver todo</a>
-          </div>
+      <!-- ÚLTIMAS VENTAS REGISTRADAS -->
+      <section class="admin-card-panel" style="margin-bottom: 1.75rem;">
+        <div class="admin-card-header">
+          <h2 class="admin-card-title">
+            <span>📈</span>
+            <span>Últimas Ventas e Ingresos</span>
+          </h2>
+          <a href="/VentasInventario" class="ver-todo-link">Abrir inventario y ventas →</a>
+        </div>
 
-          <table class="tabla">
+        <div class="tabla-wrapper">
+          <table class="tabla-admin">
+            <thead>
+              <tr>
+                <th>Factura</th>
+                <th>Cliente</th>
+                <th>Modalidad</th>
+                <th>Total</th>
+                <th>Recaudado</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpoUltimasVentas">
+              <tr>
+                <td colspan="6" class="tabla-vacia">Cargando últimas ventas...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- FACTURAS CON SALDO PENDIENTE -->
+      <section class="admin-card-panel">
+        <div class="admin-card-header">
+          <h2 class="admin-card-title">
+            <span>📋</span>
+            <span>Facturas con Saldo Pendiente</span>
+          </h2>
+          <a href="/cuotas" class="ver-todo-link">Ver todas las cuotas →</a>
+        </div>
+
+        <div class="tabla-wrapper">
+          <table class="tabla-admin">
             <thead>
               <tr>
                 <th>Cliente</th>
-                <th>Producto</th>
-                <th>Monto</th>
+                <th>Factura</th>
+                <th>Saldo</th>
                 <th>Fecha</th>
                 <th>Estado</th>
               </tr>
@@ -103,35 +189,43 @@ import "../styles/Administrador.css";
             <tbody id="cuerpoTablaCuotas">
               <tr>
                 <td colspan="5" class="tabla-vacia">
-                  No se han cargado comprobantes.
+                  Cargando facturas pendientes...
                 </td>
               </tr>
             </tbody>
           </table>
-        </section>
-      </main>
-    </div>
+        </div>
+      </section>
+    </main>
+
+    <style>
+      .resumen-grid {
+        grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      }
+      .enlace-factura {
+        color: #1c1917;
+        font-weight: 800;
+        text-decoration: none;
+      }
+      .enlace-factura:hover {
+        color: #c26135;
+        text-decoration: underline;
+      }
+    </style>
 
     <script>
-      // ==========================================
-      // MOSTRAR EL NOMBRE DE LA PERSONA QUE INICIÓ SESIÓN
-      // ==========================================
+      import {
+        API_BASE,
+        cerrarSesionManual,
+        obtenerHeadersAuth,
+        protegerPanelAdmin,
+        redirigirPorSesionCaducada,
+      } from "../utils/sesion";
 
-      const parametros = new URLSearchParams(window.location.search);
-      const nombreURL = parametros.get("nombre");
-      const apellidoURL = parametros.get("apellido");
-
-      // Si Google envía el nombre en la URL, guardarlo
-      if (nombreURL) localStorage.setItem("usuario_nombre", nombreURL);
-      if (apellidoURL) localStorage.setItem("usuario_apellido", apellidoURL);
-
-      // Quitar los parámetros de la dirección
-      if (nombreURL || apellidoURL) {
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
+      const API = API_BASE;
+      const sesionValida = protegerPanelAdmin();
 
       function obtenerNombreCompleto(): string {
-        // 1) Claves sueltas
         const nombre = (localStorage.getItem("usuario_nombre") ?? "").trim();
         const apellido = (localStorage.getItem("usuario_apellido") ?? "").trim();
 
@@ -141,7 +235,6 @@ import "../styles/Administrador.css";
             : nombre;
         }
 
-        // 2) Objeto "usuario" guardado como JSON
         try {
           const crudo = localStorage.getItem("usuario");
           if (crudo) {
@@ -159,10 +252,14 @@ import "../styles/Administrador.css";
       }
 
       const nombreAdmin = document.getElementById("nombreAdmin");
+      const nombreAdminHeader = document.getElementById("nombreAdminHeader");
       const nombreCompleto = obtenerNombreCompleto();
 
       if (nombreAdmin) {
-        nombreAdmin.textContent = nombreCompleto || "Administrador";
+        nombreAdmin.textContent = nombreCompleto ? `Bienvenido, ${nombreCompleto}` : "Bienvenido, Administrador";
+      }
+      if (nombreAdminHeader) {
+        nombreAdminHeader.textContent = nombreCompleto || "Administrador";
       }
 
       // ==========================================
@@ -174,70 +271,302 @@ import "../styles/Administrador.css";
       botonCerrarSesion?.addEventListener("click", async () => {
         const confirmar = confirm("¿Deseas cerrar la sesión?");
         if (!confirmar) return;
-
-        try {
-          const respuesta = await fetch("http://localhost:8001/api/logout", {
-            method: "POST",
-            credentials: "include"
-          });
-
-          if (!respuesta.ok) {
-            console.error("No se pudo cerrar la sesión en el servidor:", respuesta.status);
-          }
-        } catch (error) {
-          console.error("Error al cerrar la sesión:", error);
-        } finally {
-          localStorage.removeItem("token");
-          localStorage.removeItem("usuario");
-          localStorage.removeItem("usuario_id");
-          localStorage.removeItem("usuario_nombre");
-          localStorage.removeItem("usuario_apellido");
-          localStorage.removeItem("usuario_email");
-          localStorage.removeItem("rol");
-
-          window.location.href = "/inicioSeccion";
-        }
+        await cerrarSesionManual("/inicioSeccion");
       });
 
       // ==========================================
-      // CARGAR TOTAL DE CLIENTES
+      // CARGAR DATOS DEL PANEL DE ADMINISTRADOR
       // ==========================================
+
+      interface FacturaResumen {
+        id_factura: number;
+        numero_factura: string;
+        cliente: string;
+        fecha_factura: string;
+        numero_cuotas: number;
+        cuotas_pagadas: number;
+        saldo: number | string;
+      }
+
+      const aPesos = (valor: number | string) =>
+        Number(valor).toLocaleString("es-CO", {
+          style: "currency",
+          currency: "COP",
+          maximumFractionDigits: 0,
+        });
 
       async function cargarClientes() {
         const elemento = document.getElementById("clientesActivos");
 
         try {
-          const respuesta = await fetch("http://localhost:8001/clientes/total", {
+          const respuesta = await fetch(`${API}/clientes/total`, {
             method: "GET",
-            credentials: "include"
+            credentials: "include",
+            headers: obtenerHeadersAuth(),
           });
 
-          if (!respuesta.ok) {
-            throw new Error(`Error HTTP: ${respuesta.status}`);
+          if (respuesta.status === 401) {
+            redirigirPorSesionCaducada();
+            return;
           }
+          if (respuesta.status === 403) {
+            window.location.href = "/usuario";
+            return;
+          }
+
+          if (!respuesta.ok) throw new Error(`Error HTTP: ${respuesta.status}`);
 
           const datos = await respuesta.json();
-
-          if (elemento) {
-            elemento.textContent = String(datos.total ?? 0);
-          }
+          if (elemento) elemento.textContent = String(datos.total ?? 0);
         } catch (error) {
           console.error("Error al cargar los clientes:", error);
+          if (elemento) elemento.textContent = "—";
+        }
+      }
 
-          if (elemento) {
-            elemento.textContent = "Error";
+      async function cargarProductosDisponibles() {
+        const elemento = document.getElementById("productosDisponibles");
+
+        try {
+          const respuesta = await fetch(`${API}/api/productos`);
+          if (!respuesta.ok) throw new Error(`Error HTTP: ${respuesta.status}`);
+
+          const productos: { estado?: string }[] = await respuesta.json();
+          const disponibles = productos.filter(
+            (p) => String(p.estado ?? "").toLowerCase() === "disponible",
+          ).length;
+
+          if (elemento) elemento.textContent = String(disponibles);
+        } catch (error) {
+          console.error("Error al cargar productos disponibles:", error);
+          if (elemento) elemento.textContent = "—";
+        }
+      }
+
+      async function cargarFacturasPendientes() {
+        const elementoCuotas = document.getElementById("cuotasPendientes");
+        const cuerpoTabla = document.getElementById("cuerpoTablaCuotas");
+
+        try {
+          const respuesta = await fetch(`${API}/todas-las-facturas`, {
+            method: "GET",
+            credentials: "include",
+            headers: obtenerHeadersAuth(),
+          });
+
+          if (respuesta.status === 401) {
+            redirigirPorSesionCaducada();
+            return;
+          }
+          if (respuesta.status === 403) {
+            window.location.href = "/usuario";
+            return;
+          }
+
+          if (!respuesta.ok) throw new Error(`Error HTTP: ${respuesta.status}`);
+
+          const facturas: FacturaResumen[] = await respuesta.json();
+          const conSaldo = facturas.filter(
+            (f) => Number(f.numero_cuotas) > 0 && Number(f.saldo) > 0,
+          );
+
+          const totalCuotasPendientes = conSaldo.reduce(
+            (suma, f) =>
+              suma + Math.max(0, Number(f.numero_cuotas) - Number(f.cuotas_pagadas)),
+            0,
+          );
+
+          if (elementoCuotas) {
+            elementoCuotas.textContent = String(totalCuotasPendientes);
+          }
+
+          if (!cuerpoTabla) return;
+          cuerpoTabla.replaceChildren();
+
+          if (conSaldo.length === 0) {
+            const fila = document.createElement("tr");
+            const celda = document.createElement("td");
+            celda.colSpan = 5;
+            celda.className = "tabla-vacia";
+            celda.textContent = "No hay facturas con saldo pendiente.";
+            fila.appendChild(celda);
+            cuerpoTabla.appendChild(fila);
+            return;
+          }
+
+          conSaldo.slice(0, 6).forEach((f) => {
+            const fila = document.createElement("tr");
+
+            const tdCliente = document.createElement("td");
+            tdCliente.textContent = f.cliente;
+
+            const tdFactura = document.createElement("td");
+            const enlace = document.createElement("a");
+            enlace.className = "enlace-factura";
+            enlace.href = `/ver-factura?id=${f.id_factura}`;
+            enlace.textContent = `No. ${f.numero_factura}`;
+            tdFactura.appendChild(enlace);
+
+            const tdSaldo = document.createElement("td");
+            tdSaldo.textContent = aPesos(f.saldo);
+
+            const tdFecha = document.createElement("td");
+            tdFecha.textContent = String(f.fecha_factura)
+              .slice(0, 10)
+              .split("-")
+              .reverse()
+              .join("/");
+
+            const tdEstado = document.createElement("td");
+            const badge = document.createElement("span");
+            badge.className = "estado-pill estado-saldo";
+            badge.textContent = `${f.cuotas_pagadas} / ${f.numero_cuotas} cuotas`;
+            tdEstado.appendChild(badge);
+
+            fila.append(tdCliente, tdFactura, tdSaldo, tdFecha, tdEstado);
+            cuerpoTabla.appendChild(fila);
+          });
+        } catch (error) {
+          console.error("Error al cargar cuotas pendientes:", error);
+          if (elementoCuotas) elementoCuotas.textContent = "—";
+          if (cuerpoTabla) {
+            cuerpoTabla.innerHTML =
+              '<tr><td colspan="5" class="tabla-vacia">No se pudieron cargar las facturas pendientes.</td></tr>';
           }
         }
       }
 
-      // ==========================================
-      // INICIALIZAR EL PANEL
-      // ==========================================
+      async function cargarSolicitudesPendientes() {
+        const elemento = document.getElementById("solicitudesPendientes");
 
-      cargarClientes();
+        try {
+          const respuesta = await fetch(`${API}/api/solicitudes`, {
+            method: "GET",
+            credentials: "include",
+            headers: obtenerHeadersAuth(),
+          });
+          if (respuesta.status === 401) {
+            redirigirPorSesionCaducada();
+            return;
+          }
+          if (respuesta.status === 403) {
+            window.location.href = "/usuario";
+            return;
+          }
+          if (!respuesta.ok) throw new Error(`Error HTTP: ${respuesta.status}`);
 
-      // Productos, cuotas y comprobantes todavía
-      // deben conectarse a sus rutas del backend.
+          const solicitudes: { estado?: string | null }[] = await respuesta.json();
+          const pendientes = solicitudes.filter(
+            (s) => String(s.estado ?? "pendiente").toLowerCase() === "pendiente",
+          ).length;
+
+          if (elemento) elemento.textContent = String(pendientes);
+        } catch (error) {
+          console.error("Error al cargar solicitudes pendientes:", error);
+          if (elemento) elemento.textContent = "—";
+        }
+      }
+
+      async function cargarResumenVentas() {
+        const elIngresos = document.getElementById("ingresosTotales");
+        const elSub = document.getElementById("resumenVentasSub");
+        const cuerpoVentas = document.getElementById("cuerpoUltimasVentas");
+
+        try {
+          const respuesta = await fetch(`${API}/ventas-inventario`, {
+            method: "GET",
+            credentials: "include",
+            headers: obtenerHeadersAuth(),
+          });
+
+          if (respuesta.status === 401) {
+            redirigirPorSesionCaducada();
+            return;
+          }
+          if (respuesta.status === 403) {
+            window.location.href = "/usuario";
+            return;
+          }
+          if (!respuesta.ok) throw new Error(`Error HTTP: ${respuesta.status}`);
+
+          const datos = await respuesta.json();
+          if (elIngresos) {
+            elIngresos.textContent = aPesos(datos.resumen?.ingresos_recaudados ?? 0);
+          }
+          if (elSub) {
+            elSub.textContent =
+              `${datos.resumen?.total_ventas ?? 0} ventas · ${datos.resumen?.total_unidades_vendidas ?? 0} uds.`;
+          }
+
+          if (!cuerpoVentas) return;
+          cuerpoVentas.replaceChildren();
+          const ventas = Array.isArray(datos.ventas) ? datos.ventas.slice(0, 5) : [];
+
+          if (ventas.length === 0) {
+            cuerpoVentas.innerHTML =
+              '<tr><td colspan="6" class="tabla-vacia">Aún no hay ventas registradas.</td></tr>';
+            return;
+          }
+
+          const nombresTipos: Record<string, string> = {
+            contado: "Contado",
+            credito: "Crédito",
+            separe: "Plan Separe",
+          };
+
+          ventas.forEach((v: {
+            id_factura: number;
+            numero_factura: string;
+            cliente: string;
+            tipo: string;
+            total: number;
+            recaudado: number;
+            fecha_factura: string;
+          }) => {
+            const tr = document.createElement("tr");
+
+            const tdNum = document.createElement("td");
+            const link = document.createElement("a");
+            link.className = "enlace-factura";
+            link.href = `/ver-factura?id=${v.id_factura}`;
+            link.textContent = `No. ${v.numero_factura}`;
+            tdNum.appendChild(link);
+
+            const tdCli = document.createElement("td");
+            tdCli.textContent = v.cliente;
+
+            const tdMod = document.createElement("td");
+            tdMod.textContent = nombresTipos[v.tipo] ?? v.tipo;
+
+            const tdTot = document.createElement("td");
+            tdTot.textContent = aPesos(v.total);
+
+            const tdRec = document.createElement("td");
+            tdRec.style.fontWeight = "800";
+            tdRec.style.color = "#059669";
+            tdRec.textContent = aPesos(v.recaudado);
+
+            const tdFecha = document.createElement("td");
+            tdFecha.textContent = String(v.fecha_factura || "").slice(0, 10).split("-").reverse().join("/");
+
+            tr.append(tdNum, tdCli, tdMod, tdTot, tdRec, tdFecha);
+            cuerpoVentas.appendChild(tr);
+          });
+        } catch (error) {
+          console.error("Error al cargar resumen de ventas:", error);
+          if (elIngresos) elIngresos.textContent = "—";
+        }
+      }
+
+      if (sesionValida) {
+        Promise.all([
+          cargarResumenVentas(),
+          cargarClientes(),
+          cargarProductosDisponibles(),
+          cargarFacturasPendientes(),
+          cargarSolicitudesPendientes(),
+        ]);
+      }
     </script>
   </body>
 </html>

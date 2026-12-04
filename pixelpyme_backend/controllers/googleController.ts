@@ -168,16 +168,19 @@ export async function callbackGoogle(ctx: Context) {
       maxAge: 60 * 60 * 1000
     });
 
-    // Enviar el nombre y apellido en la URL para que Astro los lea
+    // Enviar el token, nombre y apellido en la URL para que Astro los lea
     const parametros = new URLSearchParams({
+      token,
       nombre: usuario.nombres || nombres,
       apellido: usuario.apellidos || apellidos
     });
 
+    const rolNormalizado = String(usuario.rol ?? "").trim().toLowerCase();
+
     // Redirigir según el rol
-    if (usuario.rol === "Administrador") {
+    if (rolNormalizado === "administrador" || rolNormalizado === "admin") {
       ctx.response.redirect(
-        "http://localhost:4321/Administrador"
+        `http://localhost:4321/Administrador?${parametros.toString()}`
       );
     } else {
       ctx.response.redirect(

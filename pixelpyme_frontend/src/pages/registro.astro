@@ -9,6 +9,83 @@ import "../styles/registro.css";
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Registro - PixelPyme</title>
+
+  <style>
+    .requisitos-password {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #fbfaf8;
+      border: 1.5px solid #ebdcd5;
+      border-radius: 12px;
+    }
+
+    .requisitos-password h3 {
+      font-size: 12.5px;
+      margin: 0 0 8px;
+      color: #1c1917;
+      font-weight: 700;
+    }
+
+    .lista-requisitos {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 6px;
+    }
+
+    .lista-requisitos li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #78716c;
+      transition: color 0.2s;
+    }
+
+    .lista-requisitos li .icono-requisito {
+      width: 17px;
+      height: 17px;
+      border: 1.5px solid #d6d3d1;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      flex-shrink: 0;
+      background: #ffffff;
+    }
+
+    .lista-requisitos li.cumplido {
+      color: #047857;
+      font-weight: 600;
+    }
+
+    .lista-requisitos li.cumplido .icono-requisito {
+      background: #047857;
+      border-color: #047857;
+      color: #ffffff;
+    }
+
+    .lista-requisitos li.cumplido .icono-requisito::after {
+      content: "✓";
+    }
+
+    .lista-requisitos li:not(.cumplido) .icono-requisito::after {
+      content: "";
+    }
+
+    .estado-password {
+      font-size: 12px;
+      margin: 8px 0 0;
+      color: #78716c;
+      font-weight: 600;
+    }
+
+    .estado-password.completo {
+      color: #047857;
+    }
+  </style>
 </head>
 <body>
   <main class="registro-container">
@@ -83,6 +160,38 @@ import "../styles/registro.css";
               aria-pressed="false"
             >👁</button>
           </div>
+
+          <!-- Requisitos de seguridad -->
+          <div class="requisitos-password">
+            <h3>Tu contraseña debe contener:</h3>
+
+            <ul class="lista-requisitos">
+              <li id="reqLongitud">
+                <span class="icono-requisito"></span>
+                Mínimo 8 caracteres
+              </li>
+              <li id="reqMayuscula">
+                <span class="icono-requisito"></span>
+                Al menos una letra mayúscula (A-Z)
+              </li>
+              <li id="reqMinuscula">
+                <span class="icono-requisito"></span>
+                Al menos una letra minúscula (a-z)
+              </li>
+              <li id="reqNumero">
+                <span class="icono-requisito"></span>
+                Al menos un número (0-9)
+              </li>
+              <li id="reqEspecial">
+                <span class="icono-requisito"></span>
+                Al menos un carácter especial (!@#$%)
+              </li>
+            </ul>
+
+            <p id="estadoPassword" class="estado-password">
+              Aún faltan requisitos por cumplir.
+            </p>
+          </div>
         </div>
 
         <div class="campo">
@@ -105,6 +214,30 @@ import "../styles/registro.css";
               aria-pressed="false"
             >👁</button>
           </div>
+        </div>
+
+        <!-- Aceptación de términos y privacidad -->
+        <div class="aceptaciones">
+          <label class="aceptacion">
+            <input type="checkbox" id="aceptarTerminos" required />
+            <span>
+              Acepto los
+              <a href="/terminosCondiciones" target="_blank" rel="noopener noreferrer">
+                Términos y Condiciones
+              </a>
+              de PixelPyme.
+            </span>
+          </label>
+
+          <label class="aceptacion">
+            <input type="checkbox" id="aceptarDatos" required />
+            <span>
+              Autorizo el tratamiento de mis datos personales conforme a la
+              <a href="/politicaPrivacidad" target="_blank" rel="noopener noreferrer">
+                Política de Privacidad
+              </a>.
+            </span>
+          </label>
         </div>
 
         <button type="submit" id="btnRegistro">
@@ -185,7 +318,7 @@ import "../styles/registro.css";
       mensaje.classList.add(error ? "error" : "exito");
     }
 
-    async function leerRespuesta(respuesta: Response): Promise<any> {
+    async function leerRespuesta(respuesta: Response): Promise<Record<string, string>> {
       const datos = await respuesta.json().catch(() => ({}));
 
       if (!respuesta.ok) {
@@ -198,6 +331,43 @@ import "../styles/registro.css";
 
       return datos;
     }
+
+    // Comprobar los requisitos de seguridad.
+    function actualizarRequisitos(): boolean {
+      const password = campoPassword.value;
+
+      const requisitos = {
+        reqLongitud: password.length >= 8,
+        reqMayuscula: /[A-Z]/.test(password),
+        reqMinuscula: /[a-z]/.test(password),
+        reqNumero: /[0-9]/.test(password),
+        reqEspecial: /[^A-Za-z0-9]/.test(password),
+      };
+
+      let cumplidos = 0;
+
+      Object.entries(requisitos).forEach(([id, cumple]) => {
+        const elemento = document.getElementById(id);
+        if (!elemento) return;
+        elemento.classList.toggle("cumplido", cumple);
+        if (cumple) cumplidos++;
+      });
+
+      const estado = document.querySelector<HTMLParagraphElement>("#estadoPassword");
+      if (estado) {
+        if (cumplidos === 5) {
+          estado.textContent = "¡Excelente! Tu contraseña es segura.";
+          estado.classList.add("completo");
+        } else {
+          estado.textContent = `Has cumplido ${cumplidos} de 5 requisitos.`;
+          estado.classList.remove("completo");
+        }
+      }
+
+      return cumplidos === 5;
+    }
+
+    campoPassword.addEventListener("input", actualizarRequisitos);
 
     // Mostrar u ocultar contraseñas.
     document.querySelectorAll<HTMLButtonElement>(".ojo")
@@ -219,7 +389,7 @@ import "../styles/registro.css";
             "aria-label",
             mostrar ? "Ocultar contraseña" : "Mostrar contraseña"
           );
-          boton.textContent = mostrar ? "" : "👁";
+          boton.textContent = mostrar ? "🙈" : "👁";
         });
       });
 
@@ -244,18 +414,31 @@ import "../styles/registro.css";
         const password = campoPassword.value;
         const confirmarPassword = campoConfirmarPassword.value;
 
+        if (!actualizarRequisitos()) {
+          mostrarMensaje(
+            "Tu contraseña todavía no cumple todos los requisitos de seguridad.",
+            true
+          );
+          campoPassword.focus();
+          return;
+        }
+
         if (password !== confirmarPassword) {
           mostrarMensaje("Las contraseñas no coinciden.", true);
           campoConfirmarPassword.focus();
           return;
         }
 
-        if (password.length < 8) {
+        const aceptarTerminos =
+          (document.getElementById("aceptarTerminos") as HTMLInputElement)?.checked ?? false;
+        const aceptarDatos =
+          (document.getElementById("aceptarDatos") as HTMLInputElement)?.checked ?? false;
+
+        if (!aceptarTerminos || !aceptarDatos) {
           mostrarMensaje(
-            "La contraseña debe tener al menos 8 caracteres.",
+            "Debes aceptar los Términos y Condiciones y la Política de Privacidad.",
             true
           );
-          campoPassword.focus();
           return;
         }
 
@@ -272,7 +455,9 @@ import "../styles/registro.css";
               nombres,
               apellidos,
               email,
-              password
+              password,
+              aceptarTerminos,
+              aceptarDatos
             })
           });
 

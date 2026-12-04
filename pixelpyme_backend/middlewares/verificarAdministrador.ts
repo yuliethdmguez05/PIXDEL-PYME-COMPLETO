@@ -25,7 +25,7 @@ export async function verificarAdministrador(
       return;
     }
 
-    const datos: any = await VerificarToken(token);
+    const datos = (await VerificarToken(token)) as { rol?: string };
     const rol = String(datos.rol ?? "").toLowerCase();
 
     if (rol !== "admin" && rol !== "administrador") {

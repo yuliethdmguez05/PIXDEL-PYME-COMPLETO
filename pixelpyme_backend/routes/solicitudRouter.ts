@@ -6,6 +6,8 @@ import {
   obtenerTodasSolicitudes,
   actualizarEstadoSolicitud
 } from "../controllers/solicitudController.ts";
+import { verificarSesion } from "../middlewares/inicioseccion.ts";
+import { verificarAdministrador } from "../middlewares/verificarAdministrador.ts";
 
 
 const solicitudRouter =
@@ -20,6 +22,7 @@ const solicitudRouter =
 
 solicitudRouter.post(
   "/api/solicitudes",
+  verificarSesion,
   registrarSolicitud
 );
 
@@ -32,6 +35,7 @@ solicitudRouter.post(
 
 solicitudRouter.get(
   "/api/solicitudes/usuario/:id",
+  verificarSesion,
   obtenerSolicitudesUsuario
 );
 
@@ -44,6 +48,7 @@ solicitudRouter.get(
 
 solicitudRouter.get(
   "/api/solicitudes",
+  verificarAdministrador,
   obtenerTodasSolicitudes
 );
 
@@ -56,6 +61,7 @@ solicitudRouter.get(
 
 solicitudRouter.patch(
   "/api/solicitudes/:id",
+  verificarAdministrador,
   actualizarEstadoSolicitud
 );
 

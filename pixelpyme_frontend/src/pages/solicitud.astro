@@ -1,269 +1,283 @@
 ---
-import "../styles/solicitud.css";
+import "../styles/usuario.css";
 ---
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
   <meta charset="UTF-8" />
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  />
-  <title>Solicitud | PixelPyme</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nueva Solicitud — PixelPyme</title>
 </head>
 
+<body>
+  <!-- BARRA DE COMANDO SUPERIOR UNIFICADA (SIN SIDEBAR) -->
+  <header class="user-header">
+    <div class="user-header-main">
+      <div class="user-brand">
+        <a href="/" class="brand-link" title="Ir a la tienda">
+          <span class="brand-badge">🏠</span>
+          <div class="brand-texts">
+            <span class="brand-title">PixelPyme</span>
+            <span class="brand-subtitle">Muebles & Hogar</span>
+          </div>
+        </a>
+        <span class="role-pill">👤 Panel de Cliente</span>
+      </div>
 
-
-
-      <!-- =========================
-           CREAR SOLICITUD
-      ========================= -->
-
-      <section class="seccion solicitud-seccion">
-
-        <h2>
-          📩 Crear una solicitud
-        </h2>
-
-      <a href="/usuario" class="boton-volver">
-       🏠 Volver al Inicio
-     </a>
-
-        <p class="descripcion-solicitud">
-          ¿Necesitas información sobre algún producto?
-          Envía una solicitud y nos pondremos en contacto contigo.
-        </p>
-
-
-        <div class="solicitud-card">
-
-          <form id="formSolicitud">
-
-
-            <!-- PRODUCTO -->
-
-            <div class="campo">
-
-              <label for="producto">
-                Producto
-              </label>
-
-              <select
-                id="producto"
-                required
-              >
-
-                <option value="">
-                  Selecciona un producto
-                </option>
-
-                <option value="Sala">
-                  Sala
-                </option>
-
-                <option value="Nevera">
-                  Nevera
-                </option>
-
-                <option value="Estufa">
-                  Estufa
-                </option>
-
-                <option value="Cama">
-                  Cama
-                </option>
-
-              </select>
-
-            </div>
-
-
-
-            <!-- TIPO DE SOLICITUD -->
-
-            <div class="campo">
-
-              <label for="tipoSolicitud">
-                ¿tienes algun problema?
-              </label>
-
-              <select
-                id="tipoSolicitud"
-                required
-              >
-
-                <option value="">
-                  Selecciona una opción
-                </option>
-
-                <option value="Información">
-                  Tengo un problema con un producto 
-                </option>
-
-                <option value="Disponibilidad">
-                  Consultar disponibilidad
-                </option>
-
-                <option value="Reserva">
-                  Solicitar reserva
-                </option>
-
-              </select>
-
-            </div>
-
-
-
-            <!-- MENSAJE -->
-
-            <div class="campo">
-
-              <label for="mensaje">
-                Mensaje
-              </label>
-
-              <textarea
-                id="mensaje"
-                rows="5"
-                placeholder="Escribe aquí tu solicitud..."
-                required
-              ></textarea>
-
-            </div>
-
-
-
-            <!-- BOTÓN -->
-
-            <button
-              type="submit"
-              class="btn-solicitud"
-            >
-              📤 Enviar solicitud
-            </button>
-
-
-            <!-- RESULTADO -->
-
-            <p
-              id="resultadoSolicitud"
-            ></p>
-
-
-          </form>
-
+      <div class="user-actions-nav">
+        <div class="user-profile-chip">
+          <span class="user-avatar">👤</span>
+          <div class="user-name-box">
+            <span class="user-greeting">Bienvenido</span>
+            <span id="nombreUsuario" class="user-name">Usuario</span>
+          </div>
         </div>
 
-      </section>
+        <a href="/catalogo" class="btn-ir-tienda">
+          <span>🛋️ Explorar Tienda</span>
+        </a>
 
-      <script>
-  const formularioSolicitud =
-    document.getElementById("formSolicitud") as HTMLFormElement;
+        <button id="cerrarSesion" class="btn-cerrar-sesion" type="button">
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
+    </div>
 
-  const resultadoSolicitud =
-    document.getElementById("resultadoSolicitud") as HTMLParagraphElement;
+    <!-- SUB-BARRA DE PESTAÑAS HORIZONTALES UNIFICADA -->
+    <nav class="user-tabs-nav" aria-label="Navegación del Cliente">
+      <a href="/usuario" class="tab-item">
+        <span class="tab-icon">🏠</span>
+        <span class="tab-text">Mi Resumen</span>
+      </a>
 
-  formularioSolicitud?.addEventListener("submit", async (evento) => {
-    evento.preventDefault();
+      <a href="/mis-compras" class="tab-item">
+        <span class="tab-icon">🧾</span>
+        <span class="tab-text">Mis Compras</span>
+      </a>
 
-    // Obtener elementos del formulario
-    const productoElement =
-      document.getElementById("producto") as HTMLSelectElement;
+      <a href="/favorito" class="tab-item">
+        <span class="tab-icon">❤️</span>
+        <span class="tab-text">Mis Favoritos</span>
+      </a>
 
-    const tipoSolicitudElement =
-      document.getElementById("tipoSolicitud") as HTMLSelectElement;
+      <a href="/historialSolicitudes" class="tab-item">
+        <span class="tab-icon">📩</span>
+        <span class="tab-text">Mis Solicitudes</span>
+      </a>
 
-    const mensajeElement =
-      document.getElementById("mensaje") as HTMLTextAreaElement;
+      <a href="/solicitud" class="tab-item activo">
+        <span class="tab-icon">➕</span>
+        <span class="tab-text">Nueva Solicitud</span>
+      </a>
 
-    // Obtener valores
-    const producto = productoElement.value;
-    const tipoSolicitud = tipoSolicitudElement.value;
-    const mensaje = mensajeElement.value;
+      <a href="/catalogo" class="tab-item">
+        <span class="tab-icon">🛋️</span>
+        <span class="tab-text">Ver Catálogo</span>
+      </a>
+    </nav>
+  </header>
 
-    // Obtener usuario que inició sesión
-    const usuarioId = localStorage.getItem("usuario_id");
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="user-container">
+    <div class="solicitud-form-container">
+      <div class="solicitud-form-card">
+        <div style="margin-bottom: 1.8rem;">
+          <h1 style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.9rem; font-weight: 800; color: #1c1917; margin-bottom: 0.4rem;">
+            Crear Nueva Solicitud o Crédito
+          </h1>
+          <p style="color: #78716c; font-size: 0.95rem; line-height: 1.5;">
+            ¿Deseas financiar un mueble, solicitar plan separe o resolver alguna consulta con tu pedido? Envíanos tu solicitud y un asesor te responderá a la brevedad.
+          </p>
+        </div>
 
-    console.log("Usuario ID:", usuarioId);
-    console.log("Producto:", producto);
-    console.log("Tipo:", tipoSolicitud);
-    console.log("Mensaje:", mensaje);
+        <form id="formSolicitud">
+          <!-- PRODUCTO -->
+          <div class="solicitud-campo">
+            <label for="producto">Producto de Interés</label>
+            <select id="producto" required>
+              <option value="">Cargando productos...</option>
+            </select>
+          </div>
 
-    // Verificar que exista usuario
-    if (!usuarioId) {
-      resultadoSolicitud.textContent =
-        "❌ No se encontró el usuario. Inicia sesión nuevamente.";
-      resultadoSolicitud.style.color = "#dc3545";
-      return;
+          <!-- ASUNTO -->
+          <div class="solicitud-campo">
+            <label for="tipoSolicitud">Tipo de Solicitud</label>
+            <select id="tipoSolicitud" required>
+              <option value="">Selecciona el motivo de tu solicitud...</option>
+              <option value="Financiación con Addi">Financiación con Addi (0% interés hasta 4 cuotas)</option>
+              <option value="Crédito con Sistecrédito">Crédito con Sistecrédito (Aprobación rápida con cédula)</option>
+              <option value="Solicitud de Crédito Directo">Crédito Directo en Tienda (Cuotas Flexibles)</option>
+              <option value="Plan Separe">Solicitar Plan Separe (Sin Intereses)</option>
+              <option value="Disponibilidad">Consultar Disponibilidad y Stock</option>
+              <option value="Garantía">Soporte técnico o Garantía</option>
+              <option value="Información">Otra consulta comercial</option>
+            </select>
+          </div>
+
+          <!-- MÉTODO DE FINANCIACIÓN / PAGO PREFERIDO -->
+          <div class="solicitud-campo">
+            <label for="metodoFinanciacion">Medio de Financiación o Pago Preferido</label>
+            <select id="metodoFinanciacion">
+              <option value="">Selecciona un medio (opcional)...</option>
+              <option value="Addi (0% interés)">Addi (Cuotas mensuales / 0% interés hasta 4 cuotas)</option>
+              <option value="Sistecrédito">Sistecrédito (Aprobación en minutos solo con cédula)</option>
+              <option value="Plan Separe (Sin Intereses)">Plan Separe (Sin Intereses - Abona a tu ritmo)</option>
+              <option value="Crédito Directo de la Tienda">Crédito Directo PixelPyme</option>
+              <option value="Transferencia / Contado (Nequi, Daviplata, Bancolombia)">Transferencia / Contado (Nequi, Daviplata, Bancolombia)</option>
+            </select>
+          </div>
+
+          <!-- MENSAJE -->
+          <div class="solicitud-campo">
+            <label for="mensaje">Detalles de tu solicitud</label>
+            <textarea
+              id="mensaje"
+              rows="5"
+              placeholder="Escribe aquí los detalles (por ejemplo: color deseado, número de cuotas que prefieres, dirección de entrega)..."
+              required
+            ></textarea>
+          </div>
+
+          <!-- BOTÓN DE ENVÍO -->
+          <button type="submit" class="btn-user-primario" style="width: 100%; justify-content: center; height: 50px;">
+            <span>📤 Enviar Solicitud a un Asesor</span>
+          </button>
+
+          <!-- RESULTADO -->
+          <p id="resultadoSolicitud" style="margin-top: 1rem; font-weight: 700; text-align: center;"></p>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    import {
+      API_BASE,
+      cerrarSesionManual,
+      obtenerHeadersAuth,
+      obtenerTokenValido,
+      protegerPanelCliente,
+      redirigirPorSesionCaducada,
+    } from "../utils/sesion";
+
+    const sesionValida = protegerPanelCliente();
+
+    const formularioSolicitud = document.getElementById("formSolicitud") as HTMLFormElement;
+    const resultadoSolicitud = document.getElementById("resultadoSolicitud") as HTMLParagraphElement;
+    const selectProducto = document.getElementById("producto") as HTMLSelectElement;
+
+    async function cargarProductosSolicitud() {
+      try {
+        const respuesta = await fetch("http://localhost:8001/api/productos");
+        if (!respuesta.ok) throw new Error("No se pudieron cargar los productos");
+
+        const lista: { id_producto: number; nombre: string }[] = await respuesta.json();
+        selectProducto.replaceChildren();
+
+        const opcionBase = document.createElement("option");
+        opcionBase.value = "";
+        opcionBase.textContent = "Selecciona un producto...";
+        selectProducto.appendChild(opcionBase);
+
+        lista.forEach((p) => {
+          const opcion = document.createElement("option");
+          opcion.value = String(p.id_producto);
+          opcion.textContent = p.nombre;
+          selectProducto.appendChild(opcion);
+        });
+
+        const opcionGeneral = document.createElement("option");
+        opcionGeneral.value = "general";
+        opcionGeneral.textContent = "Otro mueble o consulta general";
+        selectProducto.appendChild(opcionGeneral);
+      } catch (error) {
+        console.error("Error al cargar productos:", error);
+        selectProducto.innerHTML = '<option value="">Selecciona un producto...</option><option value="general">Consulta general de muebles</option>';
+      }
     }
 
-    // Relacionar el nombre del producto con su ID de la BD
-    const productos: Record<string, number> = {
-      Sala: 1,
-      Ropero: 2,
-      Nevera: 3
-    };
+    if (sesionValida) {
+      cargarProductosSolicitud();
+    }
 
-    const productoId = productos[producto];
+    // Nombre en header
+    const nombreGuardado = localStorage.getItem("usuario_nombre");
+    const headerNombre = document.getElementById("nombreUsuario");
+    if (headerNombre && nombreGuardado) {
+      headerNombre.textContent = nombreGuardado;
+    }
 
-    try {
-      // ENVIAR SOLICITUD AL BACKEND
-      const respuesta = await fetch(
-        "http://localhost:8001/api/solicitudes",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            usuario_id: Number(usuarioId),
-            producto_id: productoId ?? null,
-            asunto: tipoSolicitud,
-            descripcion: mensaje
-          })
-        }
-      );
+    // Cerrar sesión
+    document.getElementById("cerrarSesion")?.addEventListener("click", async () => {
+      if (confirm("¿Deseas cerrar tu sesión?")) {
+        await cerrarSesionManual("/");
+      }
+    });
 
-      const datos = await respuesta.json();
+    formularioSolicitud?.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
 
-      console.log("Respuesta del servidor:", datos);
+      const productoElement = document.getElementById("producto") as HTMLSelectElement;
+      const tipoSolicitudElement = document.getElementById("tipoSolicitud") as HTMLSelectElement;
+      const mensajeElement = document.getElementById("mensaje") as HTMLTextAreaElement;
 
-      if (!respuesta.ok) {
-        throw new Error(
-          datos.mensaje || "No se pudo crear la solicitud"
-        );
+      const producto = productoElement.value;
+      const tipoSolicitud = tipoSolicitudElement.value;
+      const mensaje = mensajeElement.value;
+      const metodoElement = document.getElementById("metodoFinanciacion") as HTMLSelectElement | null;
+      const metodo = metodoElement?.value ? `[Preferencia de Pago: ${metodoElement.value}]\n` : "";
+      const descripcionFinal = `${metodo}${mensaje}`;
+
+      const usuarioId = localStorage.getItem("usuario_id");
+
+      if (!obtenerTokenValido()) {
+        redirigirPorSesionCaducada();
+        return;
       }
 
-      // Solicitud creada correctamente
-      resultadoSolicitud.textContent =
-        "✅ Solicitud creada correctamente.";
+      const productoNum = producto && producto !== "general" ? Number(producto) : null;
+      const productoId = productoNum && Number.isInteger(productoNum) && productoNum > 0 ? productoNum : null;
 
-      resultadoSolicitud.style.color = "#198754";
+      try {
+        const respuesta = await fetch(`${API_BASE}/api/solicitudes`, {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            ...obtenerHeadersAuth(),
+          },
+          body: JSON.stringify({
+            usuario_id: usuarioId ? Number(usuarioId) : undefined,
+            producto_id: productoId,
+            asunto: tipoSolicitud,
+            descripcion: descripcionFinal
+          })
+        });
 
-      // Limpiar formulario
-      formularioSolicitud.reset();
+        if (respuesta.status === 401) {
+          redirigirPorSesionCaducada();
+          return;
+        }
 
-    } catch (error) {
+        const datos = await respuesta.json();
 
-      console.error(
-        "Error al crear solicitud:",
-        error
-      );
+        if (!respuesta.ok) {
+          throw new Error(datos.mensaje || "No se pudo crear la solicitud");
+        }
 
-      resultadoSolicitud.textContent =
-        "❌ No se pudo crear la solicitud.";
+        resultadoSolicitud.textContent = "✅ ¡Solicitud enviada exitosamente! Un asesor te responderá pronto.";
+        resultadoSolicitud.style.color = "#10b981";
+        formularioSolicitud.reset();
 
-      resultadoSolicitud.style.color = "#dc3545";
-    }
-  });
-</script>
- 
- 
+        setTimeout(() => {
+          window.location.href = "/historialSolicitudes";
+        }, 1500);
+
+      } catch (error) {
+        resultadoSolicitud.textContent = "❌ No se pudo enviar la solicitud. Intenta nuevamente.";
+        resultadoSolicitud.style.color = "#dc2626";
+      }
+    });
+  </script>
+</body>
 </html>
-
-
-
-  
-
-

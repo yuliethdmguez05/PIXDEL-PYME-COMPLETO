@@ -1,17 +1,24 @@
 import { Context, Next } from "@oak/oak";
 import { VerificarToken } from "../utils/jwt.ts";
 
-// Verifica que el usuario esté logueado (token válido)
+// Verifica que el usuario esté logueado (por header Bearer o cookie de sesión)
 export const verificarSesion = async (ctx: Context, next: Next) => {
   const authHeader = ctx.request.headers.get("Authorization");
+  let token: string | null = null;
 
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    ctx.response.status = 401;
-    ctx.response.body = { message: "No se proporcionó un token de acceso" };
-    return;
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    token = authHeader.slice(7).trim();
   }
 
-  const token = authHeader.split(" ")[1]; 
+  if (!token) {
+    token = (await ctx.cookies.get("pixelpyme_sesion")) ?? null;
+  }
+
+  if (!token) {
+    ctx.response.status = 401;
+    ctx.response.body = { mensaje: "Debes iniciar sesión para realizar esta acción" };
+    return;
+  }
 
   try {
     const payload = await VerificarToken(token);
@@ -20,7 +27,7 @@ export const verificarSesion = async (ctx: Context, next: Next) => {
     await next();
   } catch {
     ctx.response.status = 401;
-    ctx.response.body = { message: "Token inválido o expirado" };
+    ctx.response.body = { mensaje: "Token inválido o expirado" };
   }
 };
 

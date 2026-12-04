@@ -1,4 +1,3 @@
-
 ---
 import "../../styles/index.css";
 
@@ -28,40 +27,244 @@ interface Producto {
   imagenes: ImagenProducto[];
 }
 
-export async function getStaticPaths() {
-  const respuesta = await fetch("http://localhost:8001/api/productos");
+function resolverRuta(ruta: string | null | undefined): string {
+  if (!ruta || typeof ruta !== "string" || ruta.trim() === "") {
+    return "/img/sala.png";
+  }
+  const r = ruta.trim().replace(/\\/g, "/");
+  if (r.startsWith("http://") || r.startsWith("https://") || r.startsWith("data:")) {
+    return r;
+  }
+  return r.startsWith("/") ? r : `/${r}`;
+}
 
-  if (!respuesta.ok) {
-    throw new Error("No se pudieron cargar los productos");
+const fallbackProductos: Producto[] = [
+  {
+    id_producto: 1,
+    nombre: "Sala Modular Confort Plus",
+    descripcion: "Sofá contemporáneo tapizado en lino antifluido de alta resistencia con estructura de madera inmunizada.",
+    marca: "PixelHome",
+    caracteristicas: "3 módulos, tela lavable, espuma de densidad 30",
+    imagen: "/img/sala.png",
+    cantidad: 5,
+    estado: "disponible",
+    nombre_categoria: "Muebles",
+    atributos: [
+      { atributo: "Material de estructura", unidad: null, valor: "Madera maciza inmunizada" },
+      { atributo: "Material de tapizado", unidad: null, valor: "Lino antifluido de alta resistencia" },
+      { atributo: "Número de puestos", unidad: null, valor: "3 Puestos modulares" },
+      { atributo: "Garantía", unidad: "meses", valor: 12 }
+    ],
+    imagenes: [
+      { id_imagen: 1, ruta_imagen: "/img/sala.png", es_principal: 1 },
+      { id_imagen: 2, ruta_imagen: "/img/comedor.png", es_principal: 0 }
+    ]
+  },
+  {
+    id_producto: 2,
+    nombre: "Nevera Haceb No Frost 300L Titanio",
+    descripcion: "Refrigerador de alta eficiencia con dispensador de agua exterior y tecnología de enfriamiento envolvente.",
+    marca: "Haceb",
+    caracteristicas: "300 Litros, dispensador de agua, luz LED",
+    imagen: "/img/Nevera-Haceb.png",
+    cantidad: 4,
+    estado: "disponible",
+    nombre_categoria: "Electrodomésticos",
+    atributos: [
+      { atributo: "Capacidad", unidad: "Litros", valor: 300 },
+      { atributo: "Consumo", unidad: null, valor: "Clase A Ultra Eficiente" },
+      { atributo: "Sistema de frío", unidad: null, valor: "No Frost envolvente" },
+      { atributo: "Garantía", unidad: "meses", valor: 24 }
+    ],
+    imagenes: [
+      { id_imagen: 1, ruta_imagen: "/img/Nevera-Haceb.png", es_principal: 1 }
+    ]
+  },
+  {
+    id_producto: 3,
+    nombre: "Comedor 6 Puestos Roble Nórdico",
+    descripcion: "Mesa espaciosa en madera maciza de roble con 6 sillas ergonómicas tapizadas.",
+    marca: "PixelHome",
+    caracteristicas: "Mesa 160x90cm, acabado mate, 6 sillas acolchadas",
+    imagen: "/img/comedor.png",
+    cantidad: 3,
+    estado: "disponible",
+    nombre_categoria: "Muebles",
+    atributos: [
+      { atributo: "Capacidad", unidad: "Puestos", valor: 6 },
+      { atributo: "Material mesa", unidad: null, valor: "Madera Roble seleccionada" },
+      { atributo: "Tapizado", unidad: null, valor: "Tejido antimanchas" }
+    ],
+    imagenes: [
+      { id_imagen: 1, ruta_imagen: "/img/comedor.png", es_principal: 1 }
+    ]
+  },
+  {
+    id_producto: 4,
+    nombre: "Lavadora Digital 18 Kg Carga Superior",
+    descripcion: "Sistema de lavado inteligente por pulsaciones con filtro atrapa pelusas extra grande.",
+    marca: "Haceb",
+    caracteristicas: "18 Kg, tina acero, panel digital",
+    imagen: "/img/lavadora.png",
+    cantidad: 2,
+    estado: "disponible",
+    nombre_categoria: "Electrodomésticos",
+    atributos: [
+      { atributo: "Capacidad", unidad: "Kg", valor: 18 },
+      { atributo: "Programas", unidad: null, valor: "8 ciclos automáticos" },
+      { atributo: "Tina", unidad: null, valor: "Acero inoxidable" }
+    ],
+    imagenes: [
+      { id_imagen: 1, ruta_imagen: "/img/lavadora.png", es_principal: 1 }
+    ]
+  },
+  {
+    id_producto: 5,
+    nombre: "Estufa de Piso 4 Puestos a Gas con Horno",
+    descripcion: "Cubierta en acero inoxidable con encendido electrónico y visor panorámico en horno.",
+    marca: "Haceb",
+    caracteristicas: "4 quemadores, horno con gratinador",
+    imagen: "/img/estufa.png",
+    cantidad: 3,
+    estado: "disponible",
+    nombre_categoria: "Electrodomésticos",
+    atributos: [
+      { atributo: "Puestos", unidad: null, valor: "4 Quemadores sellados" },
+      { atributo: "Tipo de gas", unidad: null, valor: "Gas natural o pipeta" }
+    ],
+    imagenes: [
+      { id_imagen: 1, ruta_imagen: "/img/estufa.png", es_principal: 1 }
+    ]
+  },
+  {
+    id_producto: 6,
+    nombre: "Clóset Armario 4 Puertas con Espejo",
+    descripcion: "Diseño moderno con amplio almacenamiento, cajones con correderas telescópicas y perchero.",
+    marca: "MaderKit",
+    caracteristicas: "Alto 190cm, ancho 140cm, espejo cuerpo entero",
+    imagen: "/img/closert.jpeg",
+    cantidad: 2,
+    estado: "reservado",
+    nombre_categoria: "Muebles",
+    atributos: [
+      { atributo: "Dimensiones", unidad: "cm", valor: "190 x 140 x 50" },
+      { atributo: "Puertas", unidad: null, valor: "4 con espejo central" }
+    ],
+    imagenes: [
+      { id_imagen: 1, ruta_imagen: "/img/closert.jpeg", es_principal: 1 },
+      { id_imagen: 2, ruta_imagen: "/img/closert1.jpeg", es_principal: 0 },
+      { id_imagen: 3, ruta_imagen: "/img/closert2.jpeg", es_principal: 0 }
+    ]
+  },
+  {
+    id_producto: 7,
+    nombre: "Licuadora Profesional Vaso de Vidrio",
+    descripcion: "Cuchillas de titanio de 6 hojas trituradoras de hielo con motor reversible de 800W.",
+    marca: "Oster",
+    caracteristicas: "Vaso vidrio 1.5L, 3 velocidades + pulso",
+    imagen: "/img/licuadora.png",
+    cantidad: 8,
+    estado: "disponible",
+    nombre_categoria: "Utensilios de cocina",
+    atributos: [
+      { atributo: "Potencia", unidad: "W", valor: 800 },
+      { atributo: "Vaso", unidad: "Litros", valor: "1.5L Vidrio refractario" }
+    ],
+    imagenes: [
+      { id_imagen: 1, ruta_imagen: "/img/licuadora.png", es_principal: 1 }
+    ]
+  },
+  {
+    id_producto: 8,
+    nombre: "Olla a Presión 6 Litros Cierre Seguro",
+    descripcion: "Aluminio anodizado extra grueso con 3 válvulas de seguridad independientes.",
+    marca: "Universal",
+    caracteristicas: "6 Litros, triple válvula",
+    imagen: "/img/olla-expres.png",
+    cantidad: 6,
+    estado: "disponible",
+    nombre_categoria: "Utensilios de cocina",
+    atributos: [
+      { atributo: "Capacidad", unidad: "Litros", valor: 6 },
+      { atributo: "Seguridad", unidad: null, valor: "3 válvulas reguladoras" }
+    ],
+    imagenes: [
+      { id_imagen: 1, ruta_imagen: "/img/olla-expres.png", es_principal: 1 }
+    ]
+  },
+  {
+    id_producto: 9,
+    nombre: "Sanduchera Grill Antiadherente",
+    descripcion: "Placas con revestimiento antiadherente libre de PFOA con cierre de seguridad y luces LED.",
+    marca: "Black+Decker",
+    caracteristicas: "2 sándwiches o carnes grill",
+    imagen: "/img/sanduchera.png",
+    cantidad: 10,
+    estado: "disponible",
+    nombre_categoria: "Utensilios de cocina",
+    atributos: [
+      { atributo: "Placas", unidad: null, valor: "Grill doble antiadherente" },
+      { atributo: "Potencia", unidad: "W", valor: 750 }
+    ],
+    imagenes: [
+      { id_imagen: 1, ruta_imagen: "/img/sanduchera.png", es_principal: 1 }
+    ]
+  }
+];
+
+export async function getStaticPaths() {
+  let listaIds: { id_producto: number }[] = [];
+
+  try {
+    const respuesta = await fetch("http://localhost:8001/api/productos");
+    if (respuesta.ok) {
+      const data = await respuesta.json();
+      if (Array.isArray(data) && data.length > 0) {
+        listaIds = data;
+      }
+    }
+  } catch {
+    // Si backend no está levantado
   }
 
-  const productos = await respuesta.json();
+  if (listaIds.length === 0) {
+    listaIds = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((id) => ({ id_producto: id }));
+  }
 
-  return productos.map((p: { id_producto: number }) => ({
-    params: { id: String(p.id_producto) }
+  return listaIds.map((item) => ({
+    params: { id: String(item.id_producto) }
   }));
 }
 
-
-
 const { id } = Astro.params;
 
-const respuesta = await fetch(`http://localhost:8001/api/productos/${id}`);
+let p: Producto;
 
-if (!respuesta.ok) {
-  throw new Error("No se pudo cargar el producto");
+try {
+  const respuesta = await fetch(`http://localhost:8001/api/productos/${id}`);
+  if (respuesta.ok) {
+    p = await respuesta.json();
+  } else {
+    p = fallbackProductos.find((item) => String(item.id_producto) === String(id)) || fallbackProductos[0];
+  }
+} catch {
+  p = fallbackProductos.find((item) => String(item.id_producto) === String(id)) || fallbackProductos[0];
 }
 
-const p: Producto = await respuesta.json();
-const imagenes = p.imagenes?.length
+const imagenesRaw = (p.imagenes && p.imagenes.length > 0)
   ? p.imagenes
   : [
       {
         id_imagen: 0,
-        ruta_imagen: p.imagen,
+        ruta_imagen: p.imagen || "/img/sala.png",
         es_principal: 1
       }
     ];
+
+const imagenes = imagenesRaw.map((img) => ({
+  ...img,
+  ruta_imagen: resolverRuta(img.ruta_imagen)
+}));
 
 const imagenPrincipal =
   imagenes.find((img) => Number(img.es_principal) === 1) ??
@@ -71,104 +274,207 @@ const numeroWhatsapp = "573148008013";
 const lista = p.atributos ?? [];
 
 const mensaje = encodeURIComponent(
-  `Hola, quiero información sobre: ${p.nombre}`
+  `Hola PixelPyme, me interesa el producto: ${p.nombre}. ¿Cuál es su precio y disponibilidad?`
 );
 ---
 
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{p.nombre} — Triunfo Mer</title>
+  <title>{p.nombre} — PixelPyme Muebles</title>
 </head>
 
 <body>
+  <header class="topbar">
+    <a href="/" class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 11.5 12 4l9 7.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M5.5 9.5V20h13V9.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-name">PixelPyme</span>
+        <span class="brand-sub">Muebles & Hogar</span>
+      </div>
+    </a>
+
+    <nav class="topnav">
+      <a href="/">Inicio</a>
+      <a href="/#catalogo">Catálogo</a>
+      <a href="/favorito">Favoritos</a>
+      <a href="/inicioSeccion">Mi cuenta</a>
+    </nav>
+  </header>
+
   <main class="detalle">
-    <a href="/#catalogo" class="btn-volver-detalle">← Volver al catálogo</a>
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+      <a id="btnVolverCatalogo" href="/#catalogo" class="btn-volver-detalle" style="margin-bottom: 0;">
+        ← Volver al catálogo
+      </a>
+
+      <div style="font-size: 0.88rem; color: #78716c; font-weight: 600;">
+        Inicio &gt; Catálogo &gt; <span style="color: #c26135;">{p.nombre_categoria || "Hogar"}</span>
+      </div>
+    </div>
 
     <div class="detalle-grid">
+      <!-- GALERÍA DE IMÁGENES -->
       <div class="galeria">
-  <img
-    id="foto-principal"
-    src={imagenPrincipal.ruta_imagen}
-    alt={p.nombre}
-  />
+        <div class="galeria-principal-wrapper">
+          <img
+            id="foto-principal"
+            src={resolverRuta(imagenPrincipal.ruta_imagen)}
+            alt={p.nombre}
+            onerror="this.onerror=null; this.src='/img/sala.png';"
+          />
+        </div>
 
-  {imagenes.length > 1 && (
-    <div class="miniaturas">
-      {imagenes.map((img, i) => (
-        <img
-          src={img.ruta_imagen}
-          alt={`${p.nombre}, foto ${i + 1}`}
-          class="mini"
-          tabindex="0"
-        />
-      ))}
-    </div>
-  )}
-</div>
+        {imagenes.length > 1 && (
+          <div class="miniaturas">
+            {imagenes.map((img, i) => (
+              <img
+                src={resolverRuta(img.ruta_imagen)}
+                alt={`${p.nombre}, foto ${i + 1}`}
+                class={`mini ${i === 0 ? "activa" : ""}`}
+                tabindex="0"
+                onerror="this.onerror=null; this.src='/img/sala.png';"
+              />
+            ))}
+          </div>
+        )}
+      </div>
 
-
-
+      <!-- INFORMACIÓN Y CARACTERÍSTICAS -->
       <div class="info">
+        <div style="display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; flex-wrap: wrap;">
+          <span class="info-categoria-tag" style="margin-bottom: 0;">
+            {p.nombre_categoria || "Muebles"}
+          </span>
+
+          <span class={`estado-pill estado-${p.estado}`}>
+            {p.estado}
+          </span>
+        </div>
+
         <h1>{p.nombre}</h1>
-        <span class={`estado estado-${p.estado}`}>{p.estado}</span>
-        <p>{p.descripcion}</p>
 
-        <dl>
-          <dt>Marca</dt>
-          <dd>{p.marca}</dd>
+        <p style="font-size: 1.05rem; line-height: 1.6; color: #44403c; margin: 1rem 0 1.8rem;">
+          {p.descripcion}
+        </p>
 
-          <dt>Categoría</dt>
-          <dd>{p.nombre_categoria}</dd>
+        <!-- TARJETAS DE ESPECIFICACIONES -->
+        <div class="info-specs-grid">
+          <div class="spec-card">
+            <div class="spec-label">Marca</div>
+            <div class="spec-val">{p.marca || "PixelPyme"}</div>
+          </div>
 
-          <dt>Unidades</dt>
-          <dd>{p.cantidad}</dd>
-        </dl>
+          <div class="spec-card">
+            <div class="spec-label">Categoría</div>
+            <div class="spec-val">{p.nombre_categoria || "Hogar"}</div>
+          </div>
 
-        <h3>Características</h3>
-<ul>
-  {lista.map((a) => (
-    <li>
-      <strong>{a.atributo}:</strong> {a.valor}
-      {a.unidad ? ` ${a.unidad}` : ""}
-    </li>
-  ))}
-</ul>
+          <div class="spec-card">
+            <div class="spec-label">Disponibilidad</div>
+            <div class="spec-val">{p.cantidad} unidades</div>
+          </div>
 
+          <div class="spec-card">
+            <div class="spec-label">Garantía</div>
+            <div class="spec-val">Directa de Fábrica</div>
+          </div>
+        </div>
 
-        <a
-          class="btn-comprar"
-          target="_blank"
-          rel="noopener noreferrer"
-          href={`https://wa.me/${numeroWhatsapp}?text=${mensaje}`}
-        >
-          Quiero comprarlo
-        </a>
+        {lista.length > 0 && (
+          <div style="margin: 2rem 0; padding: 1.5rem; background: #fbf9f6; border: 1px solid #e7e5e0; border-radius: 16px;">
+            <h3 style="margin: 0 0 1rem; font-size: 1.15rem; color: #1c1917; font-weight: 700;">
+              Características del Producto
+            </h3>
+            <ul style="margin: 0; padding-left: 1.2rem; color: #44403c; line-height: 1.6;">
+              {lista.map((a) => (
+                <li style="margin-bottom: 0.5rem;">
+                  <strong style="color: #1c1917;">{a.atributo}:</strong> {a.valor}
+                  {a.unidad ? ` ${a.unidad}` : ""}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <!-- BOTÓN DE COMPRA DIRECTA POR WHATSAPP -->
+        <div style="margin-top: 2rem;">
+          <a
+            class="btn-comprar"
+            target="_blank"
+            rel="noopener noreferrer"
+            href={`https://wa.me/${numeroWhatsapp}?text=${mensaje}`}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.79.47 3.47 1.29 4.93L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.02c-.25.7-1.25 1.29-2.05 1.46-.55.12-1.26.21-3.68-.79-3.08-1.27-5.06-4.38-5.21-4.58-.15-.2-1.25-1.66-1.25-3.17 0-1.5.78-2.24 1.06-2.55.28-.3.6-.38.8-.38h.58c.18 0 .43-.03.66.5.25.6.86 2.07.93 2.22.08.15.13.32.02.52-.1.2-.15.32-.3.5-.15.15-.3.31-.13.6.18.3.79 1.3 1.7 2.1 1.16 1.04 2.14 1.36 2.44 1.51.3.15.47.13.65-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.66-.15.28.13 1.76.83 2.06.98.3.15.5.22.57.35.08.13.08.72-.17 1.42z"/>
+            </svg>
+            <span>Consultar Precio y Comprar por WhatsApp</span>
+          </a>
+
+          <p style="text-align: center; font-size: 0.82rem; color: #78716c; margin-top: 0.8rem;">
+            ⚡ Respondemos de inmediato con disponibilidad, precio y tiempo de entrega.
+          </p>
+        </div>
       </div>
     </div>
   </main>
+
+  <script>
+    import {
+      esRolAdmin,
+      iniciarVigilanciaSesion,
+      obtenerRolActivo,
+      obtenerTokenValido,
+      redirigirPorSesionCaducada,
+    } from "../../utils/sesion";
+
+    const navCuentaProducto = document.querySelector<HTMLAnchorElement>(".topnav a[href='/inicioSeccion']");
+    if (navCuentaProducto) {
+      const tokenValido = obtenerTokenValido();
+      if (tokenValido) {
+        const esAdmin = esRolAdmin(obtenerRolActivo());
+        navCuentaProducto.textContent = esAdmin ? "Panel Admin" : "Mi panel";
+        navCuentaProducto.href = esAdmin ? "/Administrador" : "/usuario";
+        iniciarVigilanciaSesion(redirigirPorSesionCaducada);
+      }
+    }
+
+    const btnVolverCatalogo = document.getElementById("btnVolverCatalogo") as HTMLAnchorElement | null;
+    const paramsProducto = new URLSearchParams(window.location.search);
+    const vieneDeCatalogo =
+      paramsProducto.get("desde") === "catalogo" ||
+      document.referrer.includes("/catalogo");
+
+    if (btnVolverCatalogo && vieneDeCatalogo) {
+      btnVolverCatalogo.href = "/catalogo";
+    }
+
+    const principal = document.querySelector<HTMLImageElement>("#foto-principal");
+    const minis = document.querySelectorAll<HTMLImageElement>(".mini");
+
+    minis.forEach((mini) => {
+      const cambiarImagen = () => {
+        if (principal) {
+          principal.src = mini.src;
+        }
+        minis.forEach((m) => m.classList.remove("activa"));
+        mini.classList.add("activa");
+      };
+
+      mini.addEventListener("click", cambiarImagen);
+
+      mini.addEventListener("keydown", (evento) => {
+        if (evento.key === "Enter" || evento.key === " ") {
+          evento.preventDefault();
+          cambiarImagen();
+        }
+      });
+    });
+  </script>
 </body>
 </html>
-
-<script>
-  const principal =
-    document.querySelector<HTMLImageElement>("#foto-principal");
-
-  document.querySelectorAll<HTMLImageElement>(".mini").forEach((mini) => {
-    const cambiarImagen = () => {
-      if (principal) {
-        principal.src = mini.src;
-      }
-    };
-
-    mini.addEventListener("click", cambiarImagen);
-
-    mini.addEventListener("keydown", (evento) => {
-      if (evento.key === "Enter" || evento.key === " ") {
-        evento.preventDefault();
-        cambiarImagen();
-      }
-    });
-  });
-</script>

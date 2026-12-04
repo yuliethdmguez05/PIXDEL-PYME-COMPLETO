@@ -1,99 +1,230 @@
 ---
-import "../styles/mis-compras.css";
+import "../styles/usuario.css";
 ---
 
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Mis compras</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mis Compras — PixelPyme</title>
   </head>
 
   <body>
-    <main class="compras-pagina">
-      <a href="/usuario" class="volver-inicio">← Volver al inicio</a>
-      <h1>Mis compras</h1>
-      <p id="mensaje">Cargando tus facturas...</p>
-      <div id="lista-compras"></div>
+    <!-- BARRA DE COMANDO SUPERIOR UNIFICADA (SIN SIDEBAR) -->
+    <header class="user-header">
+      <div class="user-header-main">
+        <div class="user-brand">
+          <a href="/" class="brand-link" title="Ir a la tienda">
+            <span class="brand-badge">🏠</span>
+            <div class="brand-texts">
+              <span class="brand-title">PixelPyme</span>
+              <span class="brand-subtitle">Muebles & Hogar</span>
+            </div>
+          </a>
+          <span class="role-pill">👤 Panel de Cliente</span>
+        </div>
+
+        <div class="user-actions-nav">
+          <div class="user-profile-chip">
+            <span class="user-avatar">👤</span>
+            <div class="user-name-box">
+              <span class="user-greeting">Bienvenido</span>
+              <span id="nombreUsuario" class="user-name">Usuario</span>
+            </div>
+          </div>
+
+          <a href="/catalogo" class="btn-ir-tienda">
+            <span>🛋️ Explorar Tienda</span>
+          </a>
+
+          <button id="cerrarSesion" class="btn-cerrar-sesion" type="button">
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-BARRA DE PESTAÑAS HORIZONTALES UNIFICADA -->
+      <nav class="user-tabs-nav" aria-label="Navegación del Cliente">
+        <a href="/usuario" class="tab-item">
+          <span class="tab-icon">🏠</span>
+          <span class="tab-text">Mi Resumen</span>
+        </a>
+
+        <a href="/mis-compras" class="tab-item activo">
+          <span class="tab-icon">🧾</span>
+          <span class="tab-text">Mis Compras</span>
+        </a>
+
+        <a href="/favorito" class="tab-item">
+          <span class="tab-icon">❤️</span>
+          <span class="tab-text">Mis Favoritos</span>
+        </a>
+
+        <a href="/historialSolicitudes" class="tab-item">
+          <span class="tab-icon">📩</span>
+          <span class="tab-text">Mis Solicitudes</span>
+        </a>
+
+        <a href="/solicitud" class="tab-item">
+          <span class="tab-icon">➕</span>
+          <span class="tab-text">Nueva Solicitud</span>
+        </a>
+
+        <a href="/catalogo" class="tab-item">
+          <span class="tab-icon">🛋️</span>
+          <span class="tab-text">Ver Catálogo</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="user-container">
+      <div class="user-page-card">
+        <div class="user-page-header">
+          <div>
+            <h1>Mis Compras y Facturas</h1>
+            <p>Historial completo de tus compras, comprobantes y cuotas registradas.</p>
+          </div>
+
+          <a href="/catalogo" class="btn-user-primario">
+            <span>+ Comprar Muebles</span>
+          </a>
+        </div>
+
+        <p id="mensaje" style="color: var(--carbon-muted); font-size: 0.95rem; font-weight: 600;">Cargando tus facturas...</p>
+        <div id="lista-compras" class="compras-grid"></div>
+      </div>
     </main>
+
+    <script>
+      import {
+        API_BASE,
+        cerrarSesionManual,
+        obtenerHeadersAuth,
+        protegerPanelCliente,
+        redirigirPorSesionCaducada,
+      } from "../utils/sesion";
+
+      const sesionValida = protegerPanelCliente();
+
+      const lista = document.getElementById("lista-compras") as HTMLElement;
+      const mensaje = document.getElementById("mensaje") as HTMLElement;
+
+      // Nombre en header
+      const nombreGuardado = localStorage.getItem("usuario_nombre");
+      const headerNombre = document.getElementById("nombreUsuario");
+      if (headerNombre && nombreGuardado) {
+        headerNombre.textContent = nombreGuardado;
+      }
+
+      // Cerrar sesión
+      document.getElementById("cerrarSesion")?.addEventListener("click", async () => {
+        if (confirm("¿Deseas cerrar tu sesión?")) {
+          await cerrarSesionManual("/");
+        }
+      });
+
+      const tipos: Record<string, string> = {
+        credito: "Crédito",
+        contado: "Contado",
+        separe: "Plan Separe",
+      };
+
+      const aPesos = (n: number) =>
+        Number(n).toLocaleString("es-CO", {
+          style: "currency",
+          currency: "COP",
+          maximumFractionDigits: 0,
+        });
+
+      async function cargarCompras() {
+        if (!sesionValida) return;
+
+        try {
+          const res = await fetch(`${API_BASE}/mis-facturas`, {
+            credentials: "include",
+            headers: obtenerHeadersAuth(),
+          });
+
+          if (res.status === 401) {
+            redirigirPorSesionCaducada();
+            return;
+          }
+
+          const facturas = await res.json();
+
+          if (!Array.isArray(facturas) || facturas.length === 0) {
+            mensaje.textContent = "Aún no tienes compras o facturas registradas en PixelPyme.";
+            return;
+          }
+
+          mensaje.textContent = "";
+
+          facturas.forEach((f: any) => {
+            const tarjeta = document.createElement("div");
+            tarjeta.className = "compra-card";
+
+            const titulo = document.createElement("h3");
+            titulo.textContent = `Factura No. ${f.numero_factura}`;
+
+            const tipo = document.createElement("p");
+            tipo.innerHTML = `<strong>Modalidad:</strong> ${tipos[f.tipo] ?? f.tipo}`;
+
+            const fecha = document.createElement("p");
+            fecha.innerHTML = `<strong>Fecha:</strong> ${String(f.fecha_factura).slice(0, 10).split("-").reverse().join("/")}`;
+
+            const total = document.createElement("p");
+            total.className = "total";
+            total.textContent = `Total: ${aPesos(f.total)}`;
+
+            tarjeta.append(titulo, tipo, fecha, total);
+
+            if (Number(f.subtotal) > 0 && Number(f.subtotal) !== Number(f.total)) {
+              const sub = document.createElement("p");
+              sub.innerHTML = `<strong>Subtotal muebles:</strong> ${aPesos(f.subtotal)}`;
+              tarjeta.appendChild(sub);
+            }
+
+            if (Number(f.abono_inicial) > 0) {
+              const abono = document.createElement("p");
+              abono.innerHTML = `<strong>Abono inicial:</strong> ${aPesos(f.abono_inicial)}`;
+              tarjeta.appendChild(abono);
+            }
+
+            if (f.tipo === "credito" || Number(f.numero_cuotas) > 0) {
+              const cuotas = document.createElement("p");
+              cuotas.innerHTML = `<strong>Cuotas pagadas:</strong> ${f.cuotas_pagadas} de ${f.numero_cuotas}`;
+
+              const saldoNum = Math.max(0, Number(f.saldo || 0));
+              const saldo = document.createElement("p");
+              saldo.innerHTML = `<strong style="color: ${saldoNum > 0 ? '#c26135' : '#059669'};">Saldo pendiente:</strong> ${aPesos(saldoNum)}`;
+
+              tarjeta.append(cuotas, saldo);
+            }
+
+            if (Boolean(Number(f.tiene_sello))) {
+              const sello = document.createElement("p");
+              sello.style.marginTop = "0.35rem";
+              sello.innerHTML = `<span style="display:inline-block; padding:0.25rem 0.65rem; border-radius:8px; border:1.5px solid #b91c1c; color:#b91c1c; font-size:0.75rem; font-weight:800;">🛑 TRIUNFO MER · CANCELADO - ENTREGADO</span>`;
+              tarjeta.appendChild(sello);
+            }
+
+            const ver = document.createElement("a");
+            ver.className = "btn-user-primario";
+            ver.style.marginTop = "0.8rem";
+            ver.style.justifyContent = "center";
+            ver.textContent = "Ver Factura Completa →";
+            ver.href = `/ver-factura?id=${f.id_factura}`;
+
+            tarjeta.append(ver);
+            lista.appendChild(tarjeta);
+          });
+        } catch (e) {
+          mensaje.textContent = "No se pudieron cargar las facturas en este momento.";
+        }
+      }
+
+      cargarCompras();
+    </script>
   </body>
 </html>
-
-<script>
-  const lista = document.getElementById("lista-compras") as HTMLElement;
-  const mensaje = document.getElementById("mensaje") as HTMLElement;
-
-  const tipos: Record<string, string> = {
-    credito: "Crédito",
-    contado: "Contado",
-    separe: "Plan Separe",
-  };
-
-  const aPesos = (n: number) =>
-    Number(n).toLocaleString("es-CO", {
-      style: "currency",
-      currency: "COP",
-      maximumFractionDigits: 0,
-    });
-
-  async function cargarCompras() {
-    const token = localStorage.getItem("token");
-
-    const res = await fetch("http://localhost:8001/mis-facturas", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    if (res.status === 401) {
-      mensaje.textContent = "Inicia sesión para ver tus compras.";
-      return;
-    }
-
-    const facturas = await res.json();
-
-    if (facturas.length === 0) {
-      mensaje.textContent = "Aún no tienes compras registradas.";
-      return;
-    }
-
-    mensaje.textContent = "";
-
-    facturas.forEach((f: any) => {
-      const tarjeta = document.createElement("div");
-      tarjeta.className = "tarjeta";
-
-      const titulo = document.createElement("h3");
-      titulo.textContent = `Factura No. ${f.numero_factura}`;
-
-      const tipo = document.createElement("p");
-      tipo.textContent = `Tipo: ${tipos[f.tipo] ?? f.tipo}`;
-
-      const fecha = document.createElement("p");
-      fecha.textContent = `Fecha: ${String(f.fecha_factura).slice(0, 10).split("-").reverse().join("/")}`;
-
-      const total = document.createElement("p");
-      total.textContent = `Total: ${aPesos(f.total)}`;
-
-      const ver = document.createElement("a");
-      ver.textContent = "Ver factura completa";
-      ver.href = `/ver-factura?id=${f.id_factura}`;
-
-    tarjeta.append(titulo, tipo, fecha, total);
-
-if (f.tipo === "credito") {
-  const cuotas = document.createElement("p");
-  cuotas.textContent = `Cuotas pagadas: ${f.cuotas_pagadas} de ${f.numero_cuotas}`;
-
-  const saldo = document.createElement("p");
-  saldo.className = "saldo";
-  saldo.textContent = `Saldo pendiente: ${aPesos(f.saldo)}`;
-
-  tarjeta.append(cuotas, saldo);
-}
-
-tarjeta.append(ver);
-lista.appendChild(tarjeta);
-    });
-  }
-
-  cargarCompras();
-</script>

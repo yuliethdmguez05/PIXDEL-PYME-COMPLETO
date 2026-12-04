@@ -6,115 +6,162 @@ import "../styles/Administrador.css";
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Clientes — PixelPyme</title>
+    <title>Gestión de Clientes — PixelPyme</title>
   </head>
 
   <body>
-    <div class="layout">
-      <!-- SIDEBAR -->
-      <aside class="sidebar">
-        <div class="marca">
-          <span class="marca-icono">🔧</span>
-          <span class="marca-nombre">PixelPyme</span>
+    <!-- BARRA DE COMANDO SUPERIOR UNIFICADA (SIN SIDEBAR) -->
+    <header class="admin-header">
+      <div class="admin-header-main">
+        <div class="admin-brand">
+          <a href="/" class="brand-link" title="Ir a la tienda">
+            <span class="brand-badge">🏠</span>
+            <div class="brand-texts">
+              <span class="brand-title">PixelPyme</span>
+              <span class="brand-subtitle">Muebles & Hogar</span>
+            </div>
+          </a>
+          <span class="role-pill">🛡️ Panel de Administración</span>
         </div>
 
-        <nav class="nav">
-          <a href="/Administrador" class="nav-link">
-            <span class="nav-icono">▦</span>
-            Panel
-          </a>
-          <a href="/AdministradorUsuarios" class="nav-link activo">
-            <span class="nav-icono">◔</span>
-            Clientes
-          </a>
-          
-          <a href="/cuotas" class="nav-link">
-            <span class="nav-icono">◈</span>
-            Cuotas
-          </a>
-          <a href="/catalogo" class="nav-link">
-            <span class="nav-icono">▥</span>
-            Categorías
-          </a>
-        </nav>
+        <div class="admin-user-nav">
+          <div class="admin-profile-chip">
+            <span class="admin-avatar">👤</span>
+            <div class="admin-name-box">
+              <span class="admin-greeting">Conectado como</span>
+              <span id="nombreAdminHeader" class="admin-name">Administrador</span>
+            </div>
+          </div>
 
-        <button id="cerrarSesion" class="cerrar-sesion">
-          Cerrar sesión
+          <a href="/" class="btn-ir-tienda" target="_blank" rel="noopener noreferrer">
+            <span>🛋️ Ver Tienda</span>
+          </a>
+
+          <button id="cerrarSesion" class="btn-cerrar-sesion" type="button">
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-BARRA DE PESTAÑAS HORIZONTALES UNIFICADA -->
+      <nav class="admin-tabs-nav" aria-label="Navegación del Administrador">
+        <a href="/Administrador" class="tab-item">
+          <span class="tab-icon">📊</span>
+          <span class="tab-text">Panel Resumen</span>
+        </a>
+
+        <a href="/VentasInventario" class="tab-item">
+          <span class="tab-icon">📈</span>
+          <span class="tab-text">Ventas & Inventario</span>
+        </a>
+
+        <a href="/AdministradorUsuarios" class="tab-item activo">
+          <span class="tab-icon">👥</span>
+          <span class="tab-text">Clientes</span>
+        </a>
+
+        <a href="/cuotas" class="tab-item">
+          <span class="tab-icon">💳</span>
+          <span class="tab-text">Cuotas & Facturas</span>
+        </a>
+
+        <a href="/SolicitudesRecibidas" class="tab-item">
+          <span class="tab-icon">📩</span>
+          <span class="tab-text">Solicitudes Recibidas</span>
+        </a>
+
+        <a href="/catalogo" class="tab-item">
+          <span class="tab-icon">🛋️</span>
+          <span class="tab-text">Catálogo de Productos</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="admin-container">
+      <div class="admin-page-header">
+        <div>
+          <p class="saludo">Directorio de Usuarios</p>
+          <h1>Clientes Registrados</h1>
+        </div>
+
+        <button id="btnNuevo" class="btn-admin btn-admin-primario">
+          <span>+ Nuevo Cliente</span>
         </button>
-      </aside>
+      </div>
 
-      <!-- CONTENIDO -->
-      <main class="contenido">
-        <header class="encabezado">
-          <div>
-            <p class="saludo">Administración</p>
-            <h1>Clientes</h1>
-          </div>
-          <button id="btnNuevo" class="btn btn-primario">+ Nuevo cliente</button>
-        </header>
+      <section class="admin-card-panel">
+        <div class="admin-toolbar">
+          <input
+            type="search"
+            id="buscadorClientes"
+            class="admin-search-input"
+            placeholder="🔍 Buscar por nombre, apellido, correo o ID..."
+          />
+          <span id="contadorClientes" class="admin-counter-pill">Cargando...</span>
+        </div>
 
-        <section class="panel-lista">
-          <div class="barra-herramientas">
-            <input
-              type="search"
-              id="buscadorClientes"
-              class="buscador"
-              placeholder="Buscar por nombre, correo o ID..."
-            />
-            <span id="contadorClientes" class="contador"></span>
-          </div>
-
-          <table class="tabla">
+        <div class="tabla-wrapper">
+          <table class="tabla-admin">
             <thead>
               <tr>
                 <th>ID</th>
                 <th>Nombres</th>
                 <th>Apellidos</th>
-                <th>Correo</th>
-                <th>Acciones</th>
+                <th>Correo Electrónico</th>
+                <th style="text-align: right;">Acciones</th>
               </tr>
             </thead>
             <tbody id="cuerpoTablaClientes">
               <tr><td colspan="5" class="tabla-vacia">Cargando clientes...</td></tr>
             </tbody>
           </table>
-        </section>
-      </main>
-    </div>
+        </div>
+      </section>
+    </main>
 
     <!-- MODAL para agregar / editar -->
     <div id="modalCliente" class="modal" hidden>
       <div class="modal-caja">
-        <h2 id="modalTitulo">Nuevo cliente</h2>
+        <h2 id="modalTitulo">Nuevo Cliente</h2>
 
         <form id="formCliente">
           <input type="hidden" id="clienteId" />
 
           <label>Nombres
-            <input type="text" id="campoNombres" required />
+            <input type="text" id="campoNombres" placeholder="Ej: Carlos" required />
           </label>
           <label>Apellidos
-            <input type="text" id="campoApellidos" required />
+            <input type="text" id="campoApellidos" placeholder="Ej: Gómez" required />
           </label>
-          <label>Correo
-            <input type="email" id="campoEmail" required />
+          <label>Correo Electrónico
+            <input type="email" id="campoEmail" placeholder="correo@ejemplo.com" required />
           </label>
-          <label>Contraseña
-            <input type="password" id="campoPassword" />
+          <label>Contraseña (opcional al editar)
+            <input type="password" id="campoPassword" placeholder="••••••••" />
           </label>
 
           <p id="mensajeError" class="mensaje-error" hidden></p>
 
           <div class="modal-acciones">
-            <button type="button" id="btnCancelar" class="btn">Cancelar</button>
-            <button type="submit" class="btn btn-primario">Guardar</button>
+            <button type="button" id="btnCancelar" class="btn-admin btn-admin-outline">Cancelar</button>
+            <button type="submit" class="btn-admin btn-admin-primario">Guardar Cliente</button>
           </div>
         </form>
       </div>
     </div>
 
     <script>
-      const API = "http://localhost:8001";
+      import {
+        API_BASE,
+        cerrarSesionManual,
+        obtenerHeadersAuth,
+        protegerPanelAdmin,
+        redirigirPorSesionCaducada,
+      } from "../utils/sesion";
+
+      const API = API_BASE;
+      const sesionValida = protegerPanelAdmin();
 
       interface Cliente {
         id_usuario: number;
@@ -138,35 +185,51 @@ import "../styles/Administrador.css";
       const campoPassword = document.getElementById("campoPassword") as HTMLInputElement;
       const mensajeError = document.getElementById("mensajeError") as HTMLParagraphElement;
 
-      // Quita tildes y pasa a minúsculas para que "José" coincida con "jose"
+      // Nombre en header
+      const nombreGuardado = localStorage.getItem("usuario_nombre");
+      const headerNombre = document.getElementById("nombreAdminHeader");
+      if (headerNombre && nombreGuardado) {
+        headerNombre.textContent = nombreGuardado;
+      }
+
+      // Cerrar sesión
+      document.getElementById("cerrarSesion")?.addEventListener("click", async () => {
+        if (confirm("¿Deseas cerrar la sesión?")) {
+          await cerrarSesionManual("/inicioSeccion");
+        }
+      });
+
       const normalizar = (t: string) =>
         t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-      // ---------- CARGAR ----------
-  async function cargarClientes() {
-  try {
-    const respuesta = await fetch(`${API}/clientes`, {
-      credentials: "include",
-    });
+      async function cargarClientes() {
+        try {
+          const respuesta = await fetch(`${API}/clientes`, {
+            credentials: "include",
+            headers: obtenerHeadersAuth(),
+          });
 
-    if (!respuesta.ok) {
-      if (respuesta.status === 401 || respuesta.status === 403) {
-        window.location.href = "/inicioSeccion";
-        return;
+          if (!respuesta.ok) {
+            if (respuesta.status === 401) {
+              redirigirPorSesionCaducada();
+              return;
+            }
+            if (respuesta.status === 403) {
+              window.location.replace("/usuario");
+              return;
+            }
+            throw new Error("No se pudieron cargar los clientes");
+          }
+
+          clientes = await respuesta.json();
+          pintar();
+        } catch (error) {
+          console.error("Error al cargar clientes:", error);
+          cuerpo.innerHTML =
+            '<tr><td colspan="5" class="tabla-vacia">No se pudieron cargar los clientes</td></tr>';
+        }
       }
 
-      throw new Error("No se pudieron cargar los clientes");
-    }
-
-    clientes = await respuesta.json();
-    pintar();
-  } catch (error) {
-    console.error("Error al cargar clientes:", error);
-    cuerpo.innerHTML =
-      '<tr><td colspan="5" class="tabla-vacia">No se pudieron cargar los clientes</td></tr>';
-  }
-}
-      // ---------- PINTAR TABLA (aplica el filtro) ----------
       function pintar() {
         const texto = normalizar(buscador.value.trim());
 
@@ -174,7 +237,7 @@ import "../styles/Administrador.css";
           normalizar(`${c.id_usuario} ${c.nombres} ${c.apellidos} ${c.email}`).includes(texto)
         );
 
-        contador.textContent = `${filtrados.length} de ${clientes.length}`;
+        contador.textContent = `${filtrados.length} de ${clientes.length} clientes`;
         cuerpo.innerHTML = "";
 
         if (filtrados.length === 0) {
@@ -184,7 +247,7 @@ import "../styles/Administrador.css";
           celda.className = "tabla-vacia";
           celda.textContent = clientes.length === 0
             ? "Aún no hay clientes registrados"
-            : "No se encontraron clientes con ese filtro";
+            : "No se encontraron clientes con ese término";
           fila.appendChild(celda);
           cuerpo.appendChild(fila);
           return;
@@ -193,7 +256,6 @@ import "../styles/Administrador.css";
         filtrados.forEach((c) => {
           const fila = document.createElement("tr");
 
-          // textContent evita que un dato se interprete como HTML
           [c.id_usuario, c.nombres, c.apellidos, c.email].forEach((valor) => {
             const celda = document.createElement("td");
             celda.textContent = String(valor);
@@ -201,160 +263,144 @@ import "../styles/Administrador.css";
           });
 
           const celdaAcciones = document.createElement("td");
-          celdaAcciones.className = "acciones";
+          celdaAcciones.style.textAlign = "right";
+          celdaAcciones.style.whiteSpace = "nowrap";
+
+          const btnFacturar = document.createElement("a");
+          const nombreCompleto = encodeURIComponent(`${c.nombres} ${c.apellidos}`.trim());
+          btnFacturar.href = `/factura?cliente=${c.id_usuario}&nombre=${nombreCompleto}`;
+          btnFacturar.className = "btn-admin btn-admin-primario btn-admin-sm";
+          btnFacturar.innerHTML = "<span>📄 Nueva Factura</span>";
+          btnFacturar.style.marginRight = "6px";
+          btnFacturar.style.textDecoration = "none";
+          btnFacturar.style.display = "inline-flex";
+          btnFacturar.style.alignItems = "center";
+          btnFacturar.title = `Crear nueva factura para ${c.nombres} ${c.apellidos}`;
 
           const btnEditar = document.createElement("button");
-          btnEditar.className = "btn btn-chico";
+          btnEditar.className = "btn-admin btn-admin-outline btn-admin-sm";
           btnEditar.textContent = "Editar";
+          btnEditar.style.marginRight = "6px";
           btnEditar.addEventListener("click", () => abrirModal(c));
 
-        const btnEliminar = document.createElement("button");
-btnEliminar.className = "btn btn-chico btn-peligro";
-btnEliminar.textContent = "Eliminar";
-btnEliminar.addEventListener("click", () => eliminar(c));
+          const btnEliminar = document.createElement("button");
+          btnEliminar.className = "btn-admin btn-admin-danger btn-admin-sm";
+          btnEliminar.textContent = "Eliminar";
+          btnEliminar.addEventListener("click", () => eliminarCliente(c.id_usuario));
 
-const btnFacturar = document.createElement("a");
-btnFacturar.className = "btn btn-chico btn-facturar";
-btnFacturar.textContent = "Facturar";
-btnFacturar.href = `/factura?cliente=${c.id_usuario}`;
-
-celdaAcciones.append(btnFacturar, btnEditar, btnEliminar);
-
-          celdaAcciones.append(btnEditar, btnEliminar);
+          celdaAcciones.appendChild(btnFacturar);
+          celdaAcciones.appendChild(btnEditar);
+          celdaAcciones.appendChild(btnEliminar);
           fila.appendChild(celdaAcciones);
+
           cuerpo.appendChild(fila);
         });
       }
 
-      // ---------- MODAL ----------
-      function abrirModal(cliente?: Cliente) {
+      buscador.addEventListener("input", pintar);
+
+      const abrirModal = (c?: Cliente) => {
         form.reset();
         mensajeError.hidden = true;
 
-        if (cliente) {
-          titulo.textContent = "Editar cliente";
-          campoId.value = String(cliente.id_usuario);
-          campoNombres.value = cliente.nombres;
-          campoApellidos.value = cliente.apellidos;
-          campoEmail.value = cliente.email;
+        if (c) {
+          titulo.textContent = "Editar Cliente";
+          campoId.value = String(c.id_usuario);
+          campoNombres.value = c.nombres;
+          campoApellidos.value = c.apellidos;
+          campoEmail.value = c.email;
           campoPassword.required = false;
-          campoPassword.placeholder = "Déjala vacía para no cambiarla";
         } else {
-          titulo.textContent = "Nuevo cliente";
+          titulo.textContent = "Nuevo Cliente";
           campoId.value = "";
           campoPassword.required = true;
-          campoPassword.placeholder = "";
         }
 
         modal.hidden = false;
-      }
+        campoNombres.focus();
+      };
 
-      function cerrarModal() {
+      const cerrarModal = () => {
         modal.hidden = true;
-      }
+      };
 
-      // ---------- GUARDAR (crear o editar) ----------
+      document.getElementById("btnNuevo")?.addEventListener("click", () => abrirModal());
+      document.getElementById("btnCancelar")?.addEventListener("click", cerrarModal);
+
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) cerrarModal();
+      });
+
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         mensajeError.hidden = true;
 
         const id = campoId.value;
-        const datos: Record<string, string> = {
-          nombres: campoNombres.value,
-          apellidos: campoApellidos.value,
-          email: campoEmail.value,
+        const esEdicion = Boolean(id);
+
+        const payload: Record<string, string> = {
+          nombres: campoNombres.value.trim(),
+          apellidos: campoApellidos.value.trim(),
+          email: campoEmail.value.trim(),
         };
-        // Al editar, la contraseña solo se envía si escribieron una nueva
-        if (campoPassword.value) datos.password = campoPassword.value;
+
+        if (campoPassword.value) {
+          payload.password = campoPassword.value;
+        }
 
         try {
-          const respuesta = await fetch(id ? `${API}/clientes/${id}` : `${API}/clientes`, {
-            method: id ? "PUT" : "POST",
+          const respuesta = await fetch(esEdicion ? `${API}/clientes/${id}` : `${API}/clientes`, {
+            method: esEdicion ? "PUT" : "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...obtenerHeadersAuth(),
+            },
             credentials: "include",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(datos),
+            body: JSON.stringify(payload),
           });
 
-          if (!respuesta.ok) {
-            const error = await respuesta.json();
-            mensajeError.textContent = error.mensaje ?? "No se pudo guardar";
-            mensajeError.hidden = false;
+          if (respuesta.status === 401) {
+            redirigirPorSesionCaducada();
             return;
           }
 
+          if (!respuesta.ok) {
+            const data = await respuesta.json().catch(() => ({}));
+            throw new Error(data.message || "Error al guardar el cliente");
+          }
+
           cerrarModal();
-          await cargarClientes();
+          cargarClientes();
         } catch (error) {
-          console.error("Error al guardar:", error);
-          mensajeError.textContent = "No se pudo conectar con el servidor";
+          mensajeError.textContent = error instanceof Error ? error.message : "Error inesperado";
           mensajeError.hidden = false;
         }
       });
 
-      // ---------- ELIMINAR ----------
-      async function eliminar(cliente: Cliente) {
-        const ok = confirm(`¿Eliminar a ${cliente.nombres} ${cliente.apellidos}? Esta acción no se puede deshacer.`);
-        if (!ok) return;
+      async function eliminarCliente(id: number) {
+        if (!confirm(`¿Seguro que deseas eliminar al cliente #${id}?`)) return;
 
         try {
-          
-const respuesta = await fetch(`${API}/clientes/${cliente.id_usuario}`, {
-  method: "DELETE",
-  credentials: "include",
-});
+          const respuesta = await fetch(`${API}/clientes/${id}`, {
+            method: "DELETE",
+            credentials: "include",
+            headers: obtenerHeadersAuth(),
+          });
 
-          if (!respuesta.ok) {
-            alert("No se pudo eliminar el cliente");
+          if (respuesta.status === 401) {
+            redirigirPorSesionCaducada();
             return;
           }
-          await cargarClientes();
+          if (!respuesta.ok) throw new Error("No se pudo eliminar el cliente");
+          cargarClientes();
         } catch (error) {
-          console.error("Error al eliminar:", error);
-          alert("No se pudo conectar con el servidor");
+          alert(error instanceof Error ? error.message : "Error al eliminar");
         }
       }
 
-      // ---------- EVENTOS ----------
-      document.getElementById("btnNuevo")!.addEventListener("click", () => abrirModal());
-      document.getElementById("btnCancelar")!.addEventListener("click", cerrarModal);
-      // Cerrar al hacer clic en el fondo oscuro
-      modal.addEventListener("click", (e) => { if (e.target === modal) cerrarModal(); });
-      // El filtro se aplica mientras escribes
-      buscador.addEventListener("input", pintar);
-
-      // ---------- CERRAR SESIÓN ----------
-      document.getElementById("cerrarSesion")!.addEventListener("click", () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("usuario_id");
-        localStorage.removeItem("usuario_nombre");
-        window.location.href = "/inicioSeccion";
-      });
-
-      cargarClientes();
+      if (sesionValida) {
+        cargarClientes();
+      }
     </script>
   </body>
 </html>
-
-<style is:global>
-  .encabezado { display: flex; justify-content: space-between; align-items: center; }
-
-  .barra-herramientas { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-  .buscador { flex: 1; padding: 10px 14px; border: 1px solid #d6d6d6; border-radius: 8px; font-size: 14px; }
-  .contador { color: #6b7280; font-size: 13px; white-space: nowrap; }
-
-  .btn { padding: 8px 14px; border: 1px solid #d6d6d6; border-radius: 8px; background: #fff; cursor: pointer; }
-  .btn-primario { background: #0a1a6b; color: #fff; border-color: #0a1a6b; }
-  .btn-chico { padding: 5px 10px; font-size: 13px; }
-  .btn-peligro { color: #b91c1c; border-color: #fca5a5; }
-  .btn-facturar { color: #B8860B; background: #b8870b57; border-color: #b8870be9;  text-decoration: none; }
-  .acciones { display: flex; gap: 8px; }
-
-  .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; z-index: 50; }
-  .modal[hidden] { display: none; }
-  .modal-caja { background: #fff; padding: 24px; border-radius: 12px; width: min(420px, 92vw); }
-  .modal-caja h2 { margin: 0 0 16px; }
-  .modal-caja label { display: block; margin-bottom: 12px; font-size: 14px; }
-  .modal-caja input { width: 100%; margin-top: 4px; padding: 9px 12px; border: 1px solid #d6d6d6; border-radius: 8px; box-sizing: border-box; }
-  .modal-acciones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-  .mensaje-error { color: #b91c1c; font-size: 13px; margin: 0; }
-</style>

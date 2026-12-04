@@ -1,0 +1,836 @@
+---
+import "../styles/Administrador.css";
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ventas, Ingresos e Inventario — PixelPyme</title>
+  </head>
+
+  <body>
+    <header class="admin-header">
+      <div class="admin-header-main">
+        <div class="admin-brand">
+          <a href="/" class="brand-link" title="Ir a la tienda">
+            <span class="brand-badge">🏠</span>
+            <div class="brand-texts">
+              <span class="brand-title">PixelPyme</span>
+              <span class="brand-subtitle">Muebles & Hogar</span>
+            </div>
+          </a>
+          <span class="role-pill">🛡️ Panel de Administración</span>
+        </div>
+
+        <div class="admin-user-nav">
+          <div class="admin-profile-chip">
+            <span class="admin-avatar">👤</span>
+            <div class="admin-name-box">
+              <span class="admin-greeting">Conectado como</span>
+              <span id="nombreAdminHeader" class="admin-name">Administrador</span>
+            </div>
+          </div>
+
+          <a href="/" class="btn-ir-tienda" target="_blank" rel="noopener noreferrer">
+            <span>🛋️ Ver Tienda</span>
+          </a>
+
+          <button id="cerrarSesion" class="btn-cerrar-sesion" type="button">
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="admin-tabs-nav" aria-label="Navegación del Administrador">
+        <a href="/Administrador" class="tab-item">
+          <span class="tab-icon">📊</span>
+          <span class="tab-text">Panel Resumen</span>
+        </a>
+
+        <a href="/VentasInventario" class="tab-item activo">
+          <span class="tab-icon">📈</span>
+          <span class="tab-text">Ventas & Inventario</span>
+        </a>
+
+        <a href="/AdministradorUsuarios" class="tab-item">
+          <span class="tab-icon">👥</span>
+          <span class="tab-text">Clientes</span>
+        </a>
+
+        <a href="/cuotas" class="tab-item">
+          <span class="tab-icon">💳</span>
+          <span class="tab-text">Cuotas & Facturas</span>
+        </a>
+
+        <a href="/SolicitudesRecibidas" class="tab-item">
+          <span class="tab-icon">📩</span>
+          <span class="tab-text">Solicitudes Recibidas</span>
+        </a>
+
+        <a href="/catalogo" class="tab-item">
+          <span class="tab-icon">🛋️</span>
+          <span class="tab-text">Catálogo de Productos</span>
+        </a>
+      </nav>
+    </header>
+
+    <main class="admin-container">
+      <div class="admin-page-header">
+        <div>
+          <p class="saludo">Contabilidad, Movimientos y Existencias</p>
+          <h1>Registro de Ventas, Ingresos e Inventario</h1>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <button id="btnRecargar" type="button" class="btn-admin btn-admin-outline">
+            🔄 Actualizar datos
+          </button>
+          <a href="/AdministradorUsuarios" class="btn-admin btn-admin-primario">
+            + Nueva Factura / Venta
+          </a>
+        </div>
+      </div>
+
+      <!-- TARJETAS KPI DE INGRESOS, VENTAS Y STOCK -->
+      <section class="resumen-grid">
+        <div class="tarjeta-stat">
+          <div class="tarjeta-stat-icon" style="background: #ecfdf5; color: #059669;">💵</div>
+          <div>
+            <p class="tarjeta-stat-etiqueta">Ingresos Recaudados</p>
+            <p class="tarjeta-stat-valor" id="kpiRecaudado" style="color: #059669;">Cargando...</p>
+            <p class="kpi-sub" id="kpiTotalFacturado">Facturado total: —</p>
+          </div>
+        </div>
+
+        <div class="tarjeta-stat">
+          <div class="tarjeta-stat-icon">🧾</div>
+          <div>
+            <p class="tarjeta-stat-etiqueta">Ventas Registradas</p>
+            <p class="tarjeta-stat-valor" id="kpiTotalVentas">—</p>
+            <p class="kpi-sub" id="kpiSelladas">Selladas: —</p>
+          </div>
+        </div>
+
+        <div class="tarjeta-stat">
+          <div class="tarjeta-stat-icon" style="background: #fffbeb; color: #d97706;">⏳</div>
+          <div>
+            <p class="tarjeta-stat-etiqueta">Saldo por Cobrar</p>
+            <p class="tarjeta-stat-valor" id="kpiSaldoPorCobrar" style="color: #d97706;">—</p>
+            <p class="kpi-sub">Cuotas / saldos pendientes</p>
+          </div>
+        </div>
+
+        <div class="tarjeta-stat">
+          <div class="tarjeta-stat-icon">📦</div>
+          <div>
+            <p class="tarjeta-stat-etiqueta">Stock / Salidas</p>
+            <p class="tarjeta-stat-valor" id="kpiStockDisponible">—</p>
+            <p class="kpi-sub" id="kpiUnidadesVendidas">Vendidas: —</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- DESGLOSE POR MODALIDAD -->
+      <section class="modalidad-grid">
+        <div class="modalidad-card">
+          <div class="modalidad-head">
+            <span class="modalidad-badge contado">Contado</span>
+            <span id="modContadoCant" class="modalidad-cant">0 facturas</span>
+          </div>
+          <p class="modalidad-monto" id="modContadoRecaudado">$0</p>
+          <p class="modalidad-desc" id="modContadoFacturado">Facturado: $0</p>
+        </div>
+
+        <div class="modalidad-card">
+          <div class="modalidad-head">
+            <span class="modalidad-badge credito">Crédito</span>
+            <span id="modCreditoCant" class="modalidad-cant">0 facturas</span>
+          </div>
+          <p class="modalidad-monto" id="modCreditoRecaudado">$0</p>
+          <p class="modalidad-desc" id="modCreditoDetalle">Facturado: $0 · Saldo: $0</p>
+        </div>
+
+        <div class="modalidad-card">
+          <div class="modalidad-head">
+            <span class="modalidad-badge separe">Plan Separe</span>
+            <span id="modSepareCant" class="modalidad-cant">0 facturas</span>
+          </div>
+          <p class="modalidad-monto" id="modSepareRecaudado">$0</p>
+          <p class="modalidad-desc" id="modSepareDetalle">Facturado: $0 · Saldo: $0</p>
+        </div>
+      </section>
+
+      <!-- INVENTARIO Y MOVIMIENTOS POR PRODUCTO -->
+      <section class="admin-card-panel" style="margin-bottom: 2rem;">
+        <div class="admin-card-header">
+          <div>
+            <h2 class="admin-card-title">
+              <span>📦</span>
+              <span>Inventario de Productos y Salidas</span>
+            </h2>
+            <p class="panel-desc">Control de existencias en catálogo, unidades vendidas e ingresos generados por producto.</p>
+          </div>
+          <span id="contadorInventario" class="admin-counter-pill">Cargando...</span>
+        </div>
+
+        <div class="admin-toolbar">
+          <input
+            type="search"
+            id="buscadorInventario"
+            class="admin-search-input"
+            placeholder="🔍 Buscar producto por nombre, categoría o marca..."
+          />
+          <select id="filtroInventario" class="admin-select-filter">
+            <option value="todos">Todos los productos</option>
+            <option value="con_ventas">Con ventas registradas</option>
+            <option value="stock_bajo">Stock bajo (≤ 2 unidades)</option>
+            <option value="vendido">Agotado / Vendido</option>
+          </select>
+        </div>
+
+        <div class="tabla-wrapper">
+          <table class="tabla-admin">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Categoría / Marca</th>
+                <th>Stock Actual</th>
+                <th>Unidades Vendidas</th>
+                <th>Ingresos Generados</th>
+                <th>Última Venta</th>
+                <th>Estado</th>
+                <th style="text-align: right;">Guardar Stock</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpoInventario">
+              <tr>
+                <td colspan="8" class="tabla-vacia">Cargando inventario desde la base de datos...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- REGISTRO DETALLADO DE VENTAS E INGRESOS -->
+      <section class="admin-card-panel">
+        <div class="admin-card-header">
+          <div>
+            <h2 class="admin-card-title">
+              <span>💰</span>
+              <span>Registro Detallado de Ventas e Ingresos</span>
+            </h2>
+            <p class="panel-desc" id="resumenFiltroVentas">Historial completo de facturación conectado a la base de datos.</p>
+          </div>
+          <span id="contadorVentas" class="admin-counter-pill">Cargando...</span>
+        </div>
+
+        <div class="admin-toolbar">
+          <input
+            type="search"
+            id="buscadorVentas"
+            class="admin-search-input"
+            placeholder="🔍 Buscar por factura, cliente o mueble vendido..."
+          />
+          <select id="filtroModalidad" class="admin-select-filter">
+            <option value="todas">Todas las modalidades</option>
+            <option value="contado">Contado</option>
+            <option value="credito">Crédito</option>
+            <option value="separe">Plan Separe</option>
+          </select>
+          <input
+            type="month"
+            id="filtroMes"
+            class="admin-select-filter"
+            title="Filtrar por mes"
+          />
+          <button id="btnLimpiarFiltros" type="button" class="btn-admin btn-admin-outline btn-admin-sm">
+            Limpiar
+          </button>
+        </div>
+
+        <div class="tabla-wrapper">
+          <table class="tabla-admin">
+            <thead>
+              <tr>
+                <th>Factura</th>
+                <th>Fecha</th>
+                <th>Cliente</th>
+                <th>Productos Vendidos</th>
+                <th>Modalidad</th>
+                <th>Total</th>
+                <th>Recaudado</th>
+                <th>Saldo</th>
+                <th style="text-align: right;">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpoVentas">
+              <tr>
+                <td colspan="9" class="tabla-vacia">Cargando registro de ventas...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <style>
+      .kpi-sub {
+        margin-top: 0.35rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #78716c;
+      }
+
+      .modalidad-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+      }
+
+      .modalidad-card {
+        background: #ffffff;
+        border: 1.5px solid #ebdcd5;
+        border-radius: 16px;
+        padding: 1.25rem 1.4rem;
+        box-shadow: 0 8px 24px -12px rgba(28, 25, 23, 0.08);
+      }
+
+      .modalidad-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.65rem;
+      }
+
+      .modalidad-badge {
+        display: inline-block;
+        padding: 0.28rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+
+      .modalidad-badge.contado { background: #ecfdf5; color: #059669; }
+      .modalidad-badge.credito { background: #fef3eb; color: #c26135; }
+      .modalidad-badge.separe { background: #eff6ff; color: #2563eb; }
+
+      .modalidad-cant {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: #78716c;
+      }
+
+      .modalidad-monto {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: #1c1917;
+        margin: 0 0 0.25rem;
+      }
+
+      .modalidad-desc {
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: #57534e;
+        margin: 0;
+      }
+
+      .panel-desc {
+        margin: 0.2rem 0 0;
+        font-size: 0.86rem;
+        color: #78716c;
+      }
+
+      .input-stock-mini {
+        width: 72px;
+        padding: 0.38rem 0.5rem;
+        border: 1.5px solid #ebdcd5;
+        border-radius: 8px;
+        background: #fbfaf8;
+        font-weight: 700;
+        text-align: center;
+        color: #1c1917;
+      }
+
+      .select-estado-mini {
+        padding: 0.38rem 0.55rem;
+        border: 1.5px solid #ebdcd5;
+        border-radius: 8px;
+        background: #fbfaf8;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #1c1917;
+      }
+
+      .items-lista {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        font-size: 0.84rem;
+        color: #44403c;
+        max-width: 280px;
+      }
+
+      .stock-bajo-pill {
+        display: inline-block;
+        margin-left: 0.4rem;
+        padding: 0.12rem 0.45rem;
+        border-radius: 6px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        background: #fef2f2;
+        color: #dc2626;
+      }
+
+      @media (max-width: 960px) {
+        .modalidad-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+
+    <script>
+      import {
+        API_BASE,
+        cerrarSesionManual,
+        obtenerHeadersAuth,
+        protegerPanelAdmin,
+        redirigirPorSesionCaducada,
+      } from "../utils/sesion";
+
+      const sesionValida = protegerPanelAdmin();
+
+      interface ItemInventario {
+        id_producto: number;
+        nombre: string;
+        marca: string;
+        categoria: string;
+        stock_actual: number;
+        estado: string;
+        unidades_vendidas: number;
+        ingresos_generados: number;
+        ultima_venta: string | null;
+      }
+
+      interface VentaDetalleItem {
+        cantidad: number;
+        detalle: string;
+        valor_total: number;
+      }
+
+      interface RegistroVenta {
+        id_factura: number;
+        numero_factura: string;
+        tipo: string;
+        fecha_factura: string;
+        cliente: string;
+        subtotal: number;
+        total: number;
+        abono_inicial: number;
+        abonado_cuotas: number;
+        recaudado: number;
+        saldo_pendiente: number;
+        cuotas_pagadas: number;
+        numero_cuotas: number;
+        tiene_sello: boolean;
+        unidades_totales: number;
+        items: VentaDetalleItem[];
+      }
+
+      interface RespuestaVentasInventario {
+        resumen: {
+          total_facturado: number;
+          ingresos_recaudados: number;
+          saldo_por_cobrar: number;
+          total_ventas: number;
+          ventas_selladas: number;
+          total_unidades_vendidas: number;
+          stock_total_disponible: number;
+          productos_stock_bajo: number;
+          total_productos: number;
+        };
+        desglose_modalidad: Record<
+          string,
+          { cantidad: number; facturado: number; recaudado: number; saldo: number }
+        >;
+        inventario: ItemInventario[];
+        ventas: RegistroVenta[];
+      }
+
+      let datosCompletos: RespuestaVentasInventario | null = null;
+
+      const nombreGuardado = localStorage.getItem("usuario_nombre");
+      const headerNombre = document.getElementById("nombreAdminHeader");
+      if (headerNombre && nombreGuardado) {
+        headerNombre.textContent = nombreGuardado;
+      }
+
+      document.getElementById("cerrarSesion")?.addEventListener("click", async () => {
+        if (confirm("¿Deseas cerrar la sesión?")) {
+          await cerrarSesionManual("/inicioSeccion");
+        }
+      });
+
+      const aPesos = (valor: number) =>
+        Number(valor || 0).toLocaleString("es-CO", {
+          style: "currency",
+          currency: "COP",
+          maximumFractionDigits: 0,
+        });
+
+      const normalizar = (t: string) =>
+        t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+      const formatearFecha = (fecha: string | null) =>
+        fecha ? String(fecha).slice(0, 10).split("-").reverse().join("/") : "—";
+
+      const nombresModalidad: Record<string, string> = {
+        contado: "Contado",
+        credito: "Crédito",
+        separe: "Plan Separe",
+      };
+
+      const buscadorInventario = document.getElementById("buscadorInventario") as HTMLInputElement;
+      const filtroInventario = document.getElementById("filtroInventario") as HTMLSelectElement;
+      const cuerpoInventario = document.getElementById("cuerpoInventario") as HTMLTableSectionElement;
+      const contadorInventario = document.getElementById("contadorInventario") as HTMLSpanElement;
+
+      const buscadorVentas = document.getElementById("buscadorVentas") as HTMLInputElement;
+      const filtroModalidad = document.getElementById("filtroModalidad") as HTMLSelectElement;
+      const filtroMes = document.getElementById("filtroMes") as HTMLInputElement;
+      const cuerpoVentas = document.getElementById("cuerpoVentas") as HTMLTableSectionElement;
+      const contadorVentas = document.getElementById("contadorVentas") as HTMLSpanElement;
+      const resumenFiltroVentas = document.getElementById("resumenFiltroVentas") as HTMLParagraphElement;
+
+      function pintarResumen() {
+        if (!datosCompletos) return;
+        const { resumen, desglose_modalidad } = datosCompletos;
+
+        const elRecaudado = document.getElementById("kpiRecaudado");
+        const elFacturado = document.getElementById("kpiTotalFacturado");
+        const elVentas = document.getElementById("kpiTotalVentas");
+        const elSelladas = document.getElementById("kpiSelladas");
+        const elSaldo = document.getElementById("kpiSaldoPorCobrar");
+        const elStock = document.getElementById("kpiStockDisponible");
+        const elVendidas = document.getElementById("kpiUnidadesVendidas");
+
+        if (elRecaudado) elRecaudado.textContent = aPesos(resumen.ingresos_recaudados);
+        if (elFacturado) elFacturado.textContent = `Facturado total: ${aPesos(resumen.total_facturado)}`;
+        if (elVentas) elVentas.textContent = String(resumen.total_ventas);
+        if (elSelladas) elSelladas.textContent = `Selladas (Cancelado): ${resumen.ventas_selladas}`;
+        if (elSaldo) elSaldo.textContent = aPesos(resumen.saldo_por_cobrar);
+        if (elStock) elStock.textContent = `${resumen.stock_total_disponible} uds.`;
+        if (elVendidas) {
+          elVendidas.textContent = `Vendidas: ${resumen.total_unidades_vendidas} uds. · Stock bajo: ${resumen.productos_stock_bajo}`;
+        }
+
+        const c = desglose_modalidad.contado ?? { cantidad: 0, facturado: 0, recaudado: 0, saldo: 0 };
+        const cr = desglose_modalidad.credito ?? { cantidad: 0, facturado: 0, recaudado: 0, saldo: 0 };
+        const sp = desglose_modalidad.separe ?? { cantidad: 0, facturado: 0, recaudado: 0, saldo: 0 };
+
+        (document.getElementById("modContadoCant") as HTMLElement).textContent = `${c.cantidad} facturas`;
+        (document.getElementById("modContadoRecaudado") as HTMLElement).textContent = aPesos(c.recaudado);
+        (document.getElementById("modContadoFacturado") as HTMLElement).textContent = `Facturado: ${aPesos(c.facturado)}`;
+
+        (document.getElementById("modCreditoCant") as HTMLElement).textContent = `${cr.cantidad} facturas`;
+        (document.getElementById("modCreditoRecaudado") as HTMLElement).textContent = aPesos(cr.recaudado);
+        (document.getElementById("modCreditoDetalle") as HTMLElement).textContent =
+          `Facturado: ${aPesos(cr.facturado)} · Saldo: ${aPesos(cr.saldo)}`;
+
+        (document.getElementById("modSepareCant") as HTMLElement).textContent = `${sp.cantidad} facturas`;
+        (document.getElementById("modSepareRecaudado") as HTMLElement).textContent = aPesos(sp.recaudado);
+        (document.getElementById("modSepareDetalle") as HTMLElement).textContent =
+          `Facturado: ${aPesos(sp.facturado)} · Saldo: ${aPesos(sp.saldo)}`;
+      }
+
+      function pintarInventario() {
+        if (!datosCompletos) return;
+
+        const q = normalizar(buscadorInventario.value.trim());
+        const filtro = filtroInventario.value;
+
+        const filtrados = datosCompletos.inventario.filter((item) => {
+          const coincideTexto =
+            !q || normalizar(`${item.nombre} ${item.categoria} ${item.marca}`).includes(q);
+          if (!coincideTexto) return false;
+
+          if (filtro === "con_ventas") return item.unidades_vendidas > 0;
+          if (filtro === "stock_bajo") return item.stock_actual <= 2 && item.estado !== "vendido";
+          if (filtro === "vendido") return item.estado === "vendido" || item.stock_actual <= 0;
+          return true;
+        });
+
+        contadorInventario.textContent = `${filtrados.length} producto${filtrados.length === 1 ? "" : "s"}`;
+        cuerpoInventario.replaceChildren();
+
+        if (filtrados.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 8;
+          td.className = "tabla-vacia";
+          td.textContent = "No hay productos en inventario que coincidan con el filtro.";
+          tr.appendChild(td);
+          cuerpoInventario.appendChild(tr);
+          return;
+        }
+
+        filtrados.forEach((item) => {
+          const tr = document.createElement("tr");
+
+          const tdNombre = document.createElement("td");
+          const strongNom = document.createElement("strong");
+          strongNom.textContent = item.nombre;
+          tdNombre.appendChild(strongNom);
+          if (item.stock_actual <= 2 && item.estado !== "vendido") {
+            const aviso = document.createElement("span");
+            aviso.className = "stock-bajo-pill";
+            aviso.textContent = item.stock_actual === 0 ? "Sin stock" : "Stock bajo";
+            tdNombre.appendChild(aviso);
+          }
+
+          const tdCat = document.createElement("td");
+          tdCat.textContent = `${item.categoria} · ${item.marca}`;
+
+          const tdStock = document.createElement("td");
+          const inputStock = document.createElement("input");
+          inputStock.type = "number";
+          inputStock.min = "0";
+          inputStock.value = String(item.stock_actual);
+          inputStock.className = "input-stock-mini";
+          inputStock.setAttribute("aria-label", `Stock de ${item.nombre}`);
+          tdStock.appendChild(inputStock);
+
+          const tdVendidas = document.createElement("td");
+          tdVendidas.style.fontWeight = "800";
+          tdVendidas.textContent = `${item.unidades_vendidas} uds.`;
+
+          const tdIngresos = document.createElement("td");
+          tdIngresos.style.fontWeight = "800";
+          tdIngresos.style.color = "#059669";
+          tdIngresos.textContent = aPesos(item.ingresos_generados);
+
+          const tdUltima = document.createElement("td");
+          tdUltima.textContent = formatearFecha(item.ultima_venta);
+
+          const tdEstado = document.createElement("td");
+          const selectEstado = document.createElement("select");
+          selectEstado.className = "select-estado-mini";
+          selectEstado.setAttribute("aria-label", `Estado de ${item.nombre}`);
+          [
+            { value: "disponible", label: "Disponible" },
+            { value: "reservado", label: "Reservado" },
+            { value: "vendido", label: "Vendido" },
+          ].forEach((op) => {
+            const opt = document.createElement("option");
+            opt.value = op.value;
+            opt.textContent = op.label;
+            opt.selected = item.estado === op.value;
+            selectEstado.appendChild(opt);
+          });
+          tdEstado.appendChild(selectEstado);
+
+          const tdAccion = document.createElement("td");
+          tdAccion.style.textAlign = "right";
+          const btnGuardar = document.createElement("button");
+          btnGuardar.type = "button";
+          btnGuardar.className = "btn-admin btn-admin-outline btn-admin-sm";
+          btnGuardar.textContent = "💾 Guardar";
+          btnGuardar.addEventListener("click", async () => {
+            btnGuardar.disabled = true;
+            btnGuardar.textContent = "Guardando...";
+            try {
+              const resp = await fetch(`${API_BASE}/api/productos/${item.id_producto}`, {
+                method: "PUT",
+                credentials: "include",
+                headers: {
+                  "Content-Type": "application/json",
+                  ...obtenerHeadersAuth(),
+                },
+                body: JSON.stringify({
+                  cantidad: Math.max(0, Number(inputStock.value || 0)),
+                  estado: selectEstado.value,
+                }),
+              });
+              if (resp.status === 401) {
+                redirigirPorSesionCaducada();
+                return;
+              }
+              if (!resp.ok) throw new Error("No se pudo actualizar");
+              btnGuardar.textContent = "✓ Guardado";
+              await cargarVentasInventario();
+            } catch {
+              alert("No se pudo actualizar el inventario del producto.");
+              btnGuardar.disabled = false;
+              btnGuardar.textContent = "💾 Guardar";
+            }
+          });
+          tdAccion.appendChild(btnGuardar);
+
+          tr.append(tdNombre, tdCat, tdStock, tdVendidas, tdIngresos, tdUltima, tdEstado, tdAccion);
+          cuerpoInventario.appendChild(tr);
+        });
+      }
+
+      function pintarVentas() {
+        if (!datosCompletos) return;
+
+        const q = normalizar(buscadorVentas.value.trim());
+        const mod = filtroModalidad.value;
+        const mes = filtroMes.value;
+
+        const filtradas = datosCompletos.ventas.filter((v) => {
+          if (mod !== "todas" && v.tipo !== mod) return false;
+          if (mes && !v.fecha_factura.startsWith(mes)) return false;
+          if (!q) return true;
+          const textoItems = v.items.map((it) => it.detalle).join(" ");
+          return normalizar(`${v.numero_factura} ${v.cliente} ${textoItems}`).includes(q);
+        });
+
+        const totalFacturadoFiltro = filtradas.reduce((acc, v) => acc + v.total, 0);
+        const totalRecaudadoFiltro = filtradas.reduce((acc, v) => acc + v.recaudado, 0);
+
+        contadorVentas.textContent = `${filtradas.length} venta${filtradas.length === 1 ? "" : "s"}`;
+        resumenFiltroVentas.textContent =
+          `Mostrando ${filtradas.length} ventas · Facturado: ${aPesos(totalFacturadoFiltro)} · Recaudado: ${aPesos(totalRecaudadoFiltro)}`;
+
+        cuerpoVentas.replaceChildren();
+
+        if (filtradas.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 9;
+          td.className = "tabla-vacia";
+          td.textContent = "No hay ventas registradas para este filtro.";
+          tr.appendChild(td);
+          cuerpoVentas.appendChild(tr);
+          return;
+        }
+
+        filtradas.forEach((v) => {
+          const tr = document.createElement("tr");
+
+          const tdNum = document.createElement("td");
+          const strongNum = document.createElement("strong");
+          strongNum.textContent = `No. ${v.numero_factura}`;
+          tdNum.appendChild(strongNum);
+          if (v.tiene_sello) {
+            const divSello = document.createElement("div");
+            divSello.style.fontSize = "0.72rem";
+            divSello.style.fontWeight = "800";
+            divSello.style.color = "#b91c1c";
+            divSello.textContent = "🛑 Sellada";
+            tdNum.appendChild(divSello);
+          }
+
+          const tdFecha = document.createElement("td");
+          tdFecha.textContent = formatearFecha(v.fecha_factura);
+
+          const tdCliente = document.createElement("td");
+          tdCliente.textContent = v.cliente;
+
+          const tdItems = document.createElement("td");
+          const boxItems = document.createElement("div");
+          boxItems.className = "items-lista";
+          if (v.items.length === 0) {
+            boxItems.textContent = "Sin detalle registrado";
+          } else {
+            v.items.forEach((it) => {
+              const span = document.createElement("span");
+              span.textContent = `• ${it.cantidad} × ${it.detalle} (${aPesos(it.valor_total)})`;
+              boxItems.appendChild(span);
+            });
+          }
+          tdItems.appendChild(boxItems);
+
+          const tdMod = document.createElement("td");
+          const badgeMod = document.createElement("span");
+          badgeMod.className = `modalidad-badge ${v.tipo}`;
+          badgeMod.textContent = nombresModalidad[v.tipo] ?? v.tipo;
+          tdMod.appendChild(badgeMod);
+
+          const tdTotal = document.createElement("td");
+          tdTotal.style.fontWeight = "700";
+          tdTotal.textContent = aPesos(v.total);
+
+          const tdRecaudado = document.createElement("td");
+          tdRecaudado.style.fontWeight = "800";
+          tdRecaudado.style.color = "#059669";
+          tdRecaudado.textContent = aPesos(v.recaudado);
+
+          const tdSaldo = document.createElement("td");
+          tdSaldo.style.fontWeight = "700";
+          tdSaldo.style.color = v.saldo_pendiente > 0 ? "#d97706" : "#57534e";
+          tdSaldo.textContent = v.saldo_pendiente > 0 ? aPesos(v.saldo_pendiente) : "$0";
+
+          const tdAccion = document.createElement("td");
+          tdAccion.style.textAlign = "right";
+          const linkVer = document.createElement("a");
+          linkVer.href = `/ver-factura?id=${v.id_factura}`;
+          linkVer.className = "btn-admin btn-admin-primario btn-admin-sm";
+          linkVer.textContent = "Ver factura";
+          tdAccion.appendChild(linkVer);
+
+          tr.append(tdNum, tdFecha, tdCliente, tdItems, tdMod, tdTotal, tdRecaudado, tdSaldo, tdAccion);
+          cuerpoVentas.appendChild(tr);
+        });
+      }
+
+      async function cargarVentasInventario() {
+        if (!sesionValida) return;
+
+        try {
+          const resp = await fetch(`${API_BASE}/ventas-inventario`, {
+            credentials: "include",
+            headers: obtenerHeadersAuth(),
+          });
+
+          if (resp.status === 401) {
+            redirigirPorSesionCaducada();
+            return;
+          }
+          if (resp.status === 403) {
+            window.location.replace("/usuario");
+            return;
+          }
+          if (!resp.ok) throw new Error(`Error HTTP ${resp.status}`);
+
+          datosCompletos = (await resp.json()) as RespuestaVentasInventario;
+          pintarResumen();
+          pintarInventario();
+          pintarVentas();
+        } catch (error) {
+          console.error("Error cargando ventas e inventario:", error);
+          cuerpoInventario.innerHTML =
+            '<tr><td colspan="8" class="tabla-vacia">No se pudo conectar con la base de datos.</td></tr>';
+          cuerpoVentas.innerHTML =
+            '<tr><td colspan="9" class="tabla-vacia">No se pudo cargar el registro de ventas.</td></tr>';
+        }
+      }
+
+      buscadorInventario?.addEventListener("input", pintarInventario);
+      filtroInventario?.addEventListener("change", pintarInventario);
+      buscadorVentas?.addEventListener("input", pintarVentas);
+      filtroModalidad?.addEventListener("change", pintarVentas);
+      filtroMes?.addEventListener("change", pintarVentas);
+
+      document.getElementById("btnLimpiarFiltros")?.addEventListener("click", () => {
+        buscadorVentas.value = "";
+        filtroModalidad.value = "todas";
+        filtroMes.value = "";
+        pintarVentas();
+      });
+
+      document.getElementById("btnRecargar")?.addEventListener("click", () => {
+        cargarVentasInventario();
+      });
+
+      if (sesionValida) {
+        cargarVentasInventario();
+      }
+    </script>
+  </body>
+</html>

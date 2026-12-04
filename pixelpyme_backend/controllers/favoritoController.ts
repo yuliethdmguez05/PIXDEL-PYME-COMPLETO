@@ -7,24 +7,32 @@ import {
   eliminarFavorito,
 } from "../models/favoritoModel.ts";
 
-// Obtener el usuario desde la cookie de sesión verificada
+// Obtener el usuario desde la cookie de sesión verificada o el header Authorization
 async function obtenerIdUsuario(ctx: Context): Promise<number | null> {
   try {
-    const token = await ctx.cookies.get("pixelpyme_sesion");
+    let token = await ctx.cookies.get("pixelpyme_sesion");
+
+    if (!token) {
+      const authHeader = ctx.request.headers.get("Authorization");
+      if (authHeader && authHeader.startsWith("Bearer ")) {
+        token = authHeader.substring(7).trim();
+      }
+    }
 
     if (!token) {
       return null;
     }
 
     const datos = await VerificarToken(token);
-    const id = Number(datos.id);
+    const id = Number(datos.id ?? datos.id_usuario);
 
     if (!Number.isInteger(id) || id <= 0) {
       return null;
     }
 
     return id;
-  } catch {
+  } catch (error) {
+    console.warn("No se pudo verificar token en favoritos:", error);
     return null;
   }
 }

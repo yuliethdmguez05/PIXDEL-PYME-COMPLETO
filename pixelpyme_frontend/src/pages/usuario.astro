@@ -1,292 +1,696 @@
 ---
 import "../styles/usuario.css";
 ---
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mi Panel — PixelPyme</title>
+  </head>
 
-<head>
-  <meta charset="UTF-8" />
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  />
-  <title>Usuario | PixelPyme</title>
-</head>
+  <body>
+    <!-- BARRA DE COMANDO SUPERIOR UNIFICADA (SIN SIDEBAR) -->
+    <header class="user-header">
+      <div class="user-header-main">
+        <div class="user-brand">
+          <a href="/" class="brand-link" title="Ir a la tienda">
+            <span class="brand-badge">🏠</span>
+            <div class="brand-texts">
+              <span class="brand-title">PixelPyme</span>
+              <span class="brand-subtitle">Muebles & Hogar</span>
+            </div>
+          </a>
+          <span class="role-pill">👤 Panel de Cliente</span>
+        </div>
 
-<body>
+        <div class="user-actions-nav">
+          <div class="user-profile-chip">
+            <span class="user-avatar">👤</span>
+            <div class="user-name-box">
+              <span class="user-greeting">Bienvenido</span>
+              <span id="nombreUsuario" class="user-name">
+                Usuario
+              </span>
+            </div>
+          </div>
 
-  <div class="contenedor">
+          <a href="/catalogo" class="btn-ir-tienda">
+            <span>🛋️ Explorar Tienda</span>
+          </a>
 
-    <!-- =========================
-         MENÚ LATERAL
-    ========================= -->
-
-    <aside class="sidebar">
-
-      <div class="logo">
-        <h1>Pixel<span>Pyme</span></h1>
+          <button id="cerrarSesion" class="btn-cerrar-sesion" type="button">
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
       </div>
 
-      <nav>
-
-        <a href="/usuario" class="activo">
-          🏠 Inicio
+      <!-- SUB-BARRA DE PESTAÑAS HORIZONTALES UNIFICADA -->
+      <nav class="user-tabs-nav" aria-label="Navegación del Cliente">
+        <a href="/usuario" class="tab-item activo">
+          <span class="tab-icon">🏠</span>
+          <span class="tab-text">Mi Resumen</span>
         </a>
 
-        <a href="/mis-compras">
-          🧾 Mis Compras
+        <a href="/mis-compras" class="tab-item">
+          <span class="tab-icon">🧾</span>
+          <span class="tab-text">Mis Compras</span>
         </a>
 
-        <a href="/catalogo">
-          🛋️ Catálogo
+        <a href="/favorito" class="tab-item">
+          <span class="tab-icon">❤️</span>
+          <span class="tab-text">Mis Favoritos</span>
         </a>
 
-
-          <a href="/solicitud">
-          � Crear solicitud
+        <a href="/historialSolicitudes" class="tab-item">
+          <span class="tab-icon">📩</span>
+          <span class="tab-text">Mis Solicitudes</span>
         </a>
 
+        <a href="/solicitud" class="tab-item">
+          <span class="tab-icon">➕</span>
+          <span class="tab-text">Nueva Solicitud</span>
+        </a>
+
+        <a href="/catalogo" class="tab-item">
+          <span class="tab-icon">🛋️</span>
+          <span class="tab-text">Ver Catálogo</span>
+        </a>
       </nav>
+    </header>
 
-      <button
-        id="cerrarSesion"
-        class="cerrar-sesion"
-      >
-        🚪 Cerrar sesión
-      </button>
-
-    </aside>
-
-
-    <!-- =========================
-         CONTENIDO PRINCIPAL
-    ========================= -->
-
-    <main class="contenido">
-
-
-      <!-- =========================
-           BARRA SUPERIOR
-      ========================= -->
-
-      <header class="topbar">
-
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="user-container">
+      <!-- HERO DE BIENVENIDA -->
+      <section class="user-hero-card">
         <div>
-
-          <h2>
-            Panel de Cliente
-          </h2>
-
-          <p>
-            Bienvenido a PixelPyme
-          </p>
-
-        </div>
-
-
-        <div class="usuario">
-
-          <div class="avatar">
-            👤
-          </div>
-
-          <div>
-
-            <strong id="nombreUsuario">
-              Usuario
-            </strong>
-
-            <small>
-              Cliente
-            </small>
-
-          </div>
-
-        </div>
-
-      </header>
-
-
-
-      <!-- =========================
-           BIENVENIDA
-      ========================= -->
-
-      <section class="bienvenida">
-
-        <div>
-
-          <p class="pequeno">
-            BIENVENIDO A PIXELPYME
-          </p>
-
+          <p class="user-hero-tag">Área de Clientes • PixelPyme</p>
           <h1>
-            Hola,
-            <span id="nombreBienvenida">
-              Usuario
+            ¡Hola,{" "}
+            <span id="nombreBienvenida" style="color: #c26135;">
+              Cliente
             </span>
-            👋
+            ! 👋
           </h1>
-
           <p>
-           Gestiona tus compras, cuotas, solicitudes y favoritos
-            de forma fácil y segura desde tu panel.
+            Gestiona tus compras de muebles, consulta el estado de tus cuotas,
+            revisa tus productos favoritos y solicita créditos o asesoría de
+            forma rápida y sencilla.
           </p>
 
+          <div class="user-hero-actions">
+            <a href="/catalogo" class="btn-user-primario">
+              <span>🛋️ Explorar Catálogo 2026</span>
+            </a>
+
+            <a
+              href="https://wa.me/573148008013?text=Hola%20PixelPyme,%20estoy%20en%20mi%20panel%20de%20cliente%20y%20deseo%20asesor%C3%ADa."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-user-outline"
+            >
+              <span>💬 Asesoría por WhatsApp</span>
+            </a>
+          </div>
         </div>
 
-
-        <div class="icono-bienvenida">
-          🛋️
-        </div>
-
+        <div class="user-hero-icon">🛋️</div>
       </section>
 
+      <!-- RESUMEN DE INDICADORES (KPIS) -->
+      <section class="user-stats-grid">
+        <a href="/mis-compras" class="user-stat-card">
+          <div class="user-stat-icon">🧾</div>
+          <div>
+            <p class="user-stat-label">Mis Compras</p>
+            <p class="user-stat-val" id="totalComprasCount">
+              Ver órdenes
+            </p>
+          </div>
+        </a>
 
+        <a href="/favorito" class="user-stat-card">
+          <div class="user-stat-icon">❤️</div>
+          <div>
+            <p class="user-stat-label">Favoritos</p>
+            <p class="user-stat-val" id="totalFavoritosCount">
+              Guardados
+            </p>
+          </div>
+        </a>
 
-      <!-- =========================
-           TARJETAS
-      ========================= -->
+        <a href="/historialSolicitudes" class="user-stat-card">
+          <div class="user-stat-icon">📩</div>
+          <div>
+            <p class="user-stat-label">Solicitudes</p>
+            <p class="user-stat-val" id="totalSolicitudesCount">
+              En trámite
+            </p>
+          </div>
+        </a>
 
-      <section class="seccion">
+        <div class="user-stat-card">
+          <div
+            class="user-stat-icon"
+            style="background: #fffbeb; color: #d97706;"
+          >
+            💳
+          </div>
+          <div>
+            <p class="user-stat-label">Saldo Pendiente</p>
+            <p class="user-stat-val" id="saldoPendienteCliente" style="color: #d97706; font-size: 1.2rem;">
+              Consultando...
+            </p>
+          </div>
+        </div>
+      </section>
 
-        <h2>
-          Accede rápidamente a tus opciones
-        </h2>
-        <p>
-         Encuentra fácilmente las 
-         opciones 
-         que necesitas
-          dentro de PixelPyme.
+      <!-- RESUMEN EN VIVO CONECTADO A LA BASE DE DATOS -->
+      <section class="user-live-grid">
+        <div class="user-live-card">
+          <div class="user-live-header">
+            <div>
+              <h2>🧾 Mis Últimas Compras</h2>
+              <p id="perfilCorreo" class="user-live-sub">Cargando datos de tu cuenta...</p>
+            </div>
+            <a href="/mis-compras" class="user-card-link">Ver todas →</a>
+          </div>
+          <div id="listaUltimasCompras" class="user-live-list">
+            <p class="user-live-empty">Consultando tus facturas en la base de datos...</p>
+          </div>
+        </div>
+
+        <div class="user-live-card">
+          <div class="user-live-header">
+            <div>
+              <h2>📩 Mis Últimas Solicitudes</h2>
+              <p class="user-live-sub">Seguimiento directo de tus cotizaciones y créditos</p>
+            </div>
+            <a href="/historialSolicitudes" class="user-card-link">Ver todas →</a>
+          </div>
+          <div id="listaUltimasSolicitudes" class="user-live-list">
+            <p class="user-live-empty">Consultando tus solicitudes en la base de datos...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- GRILLA DE ACCESOS PRINCIPALES -->
+      <h2 class="user-section-title">Accesos Rápidos</h2>
+      <p class="user-section-sub">
+        Todo lo que necesitas para tu hogar en un solo lugar
+      </p>
+
+      <div class="user-cards-grid">
+        <!-- 1. CATÁLOGO -->
+        <a href="/catalogo" class="user-card-item">
+          <div class="user-card-icon">🛋️</div>
+          <h3>Catálogo de Productos</h3>
+          <p>
+            Salas contemporáneas, comedores en madera selecta, clósets y
+            electrodomésticos con fotos de alta resolución.
           </p>
+          <span class="user-card-link">Ver catálogo completo →</span>
+        </a>
 
+        <!-- 2. COMPRAS Y FACTURAS -->
+        <a href="/mis-compras" class="user-card-item">
+          <div class="user-card-icon">🧾</div>
+          <h3>Mis Compras y Facturas</h3>
+          <p>
+            Consulta tus compras registradas, comprobantes de pago, planes de
+            cuotas y fechas de entrega.
+          </p>
+          <span class="user-card-link">Ver historial de compras →</span>
+        </a>
 
-        <div class="tarjetas">
+        <!-- 3. FAVORITOS -->
+        <a href="/favorito" class="user-card-item">
+          <div class="user-card-icon">❤️</div>
+          <h3>Muebles Favoritos</h3>
+          <p>
+            Tu lista personalizada de muebles y electrodomésticos que has
+            guardado para comprar más adelante.
+          </p>
+          <span class="user-card-link">Ver mis favoritos →</span>
+        </a>
 
+        <!-- 4. MIS SOLICITUDES -->
+        <a href="/historialSolicitudes" class="user-card-item">
+          <div class="user-card-icon">📩</div>
+          <h3>Historial de Solicitudes</h3>
+          <p>
+            Revisa el estado de tus consultas de crédito, cotizaciones y
+            respuestas enviadas por nuestros asesores.
+          </p>
+          <span class="user-card-link">Ver mis solicitudes →</span>
+        </a>
 
-          <!-- CATÁLOGO -->
+        <!-- 5. NUEVA SOLICITUD -->
+        <a href="/solicitud" class="user-card-item">
+          <div class="user-card-icon">➕</div>
+          <h3>Solicitar Crédito o Asesoría</h3>
+          <p>
+            Envía una nueva solicitud de plan separe, financiación o cotización
+            personalizada de cualquier producto.
+          </p>
+          <span class="user-card-link">Crear solicitud ahora →</span>
+        </a>
 
-          <a
-            href="/favorito"
-            class="tarjeta"
+        <!-- 6. ATENCIÓN INMEDIATA WHATSAPP -->
+        <a
+          href="https://wa.me/573148008013?text=Hola%20PixelPyme,%20deseo%20informaci%C3%B3n%20sobre%20muebles."
+          target="_blank"
+          rel="noopener noreferrer"
+          class="user-card-item"
+        >
+          <div
+            class="user-card-icon"
+            style="background: #ecfdf5; color: #10b981;"
           >
+            💬
+          </div>
+          <h3>Chat Directo con Asesor</h3>
+          <p>
+            Resuelve dudas de medidas, materiales, tapizado, disponibilidad de
+            stock o envíos directamente por WhatsApp.
+          </p>
+          <span class="user-card-link" style="color: #10b981;">
+            Chatear por WhatsApp →
+          </span>
+        </a>
+      </div>
 
-            <div class="icono">
-              🛋️
-            </div>
-
-            <h3>
-            Mis productos favoritos
-            </h3>
-
-            <p>
-              Consulta los productos que has marcado como 
-               favoritos y accede rápidamente a ellos.
+      <!-- BANNER DE BENEFICIOS EXCLUSIVOS -->
+      <section class="user-benefits-bar">
+        <div class="benefit-item">
+          <div class="benefit-icon">🚚</div>
+          <div>
+            <h4 class="benefit-title">Envíos Cuidados</h4>
+            <p class="benefit-desc">
+              Embalaje reforzado y entrega en la puerta de tu hogar.
             </p>
-
-          </a>
-
-
-
-          <!-- BUSCAR -->
-
-          
-          <a
-            href="/historialSolicitudes "
-            class="tarjeta"
-          >
-
-            <div class="icono">
-              🔍
-            </div>
-
-            <h3>
-              solicitudes Realizadas
-            </h3>
-
-            <p>
-              Revisa las solicitudes que has enviado 
-              y conoce su estado.
-
-            </p>
-          
-
-          </a>
-
+          </div>
         </div>
 
+        <div class="benefit-item">
+          <div class="benefit-icon">💳</div>
+          <div>
+            <h4 class="benefit-title">Facilidades de Pago</h4>
+            <p class="benefit-desc">
+              Planes de cuotas flexibles, plan separe, y pagos a cuotas con
+              Sistecrédito y Addi.
+            </p>
+          </div>
+        </div>
+
+        <div class="benefit-item">
+          <div class="benefit-icon">🛡️</div>
+          <div>
+            <h4 class="benefit-title">Garantía Directa</h4>
+            <p class="benefit-desc">
+              Respaldo de fábrica en madera, estructura y tapizado.
+            </p>
+          </div>
+        </div>
       </section>
+    </main>
 
-      </main> 
-    </div>
+    <style>
+      .user-live-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.35rem;
+        margin-bottom: 2.25rem;
+      }
 
-<script>
-  // LEER LOS DATOS QUE LLEGAN DESDE GOOGLE
-  const parametros = new URLSearchParams(window.location.search);
+      .user-live-card {
+        background: #ffffff;
+        border: 1.5px solid #ebdcd5;
+        border-radius: 18px;
+        padding: 1.4rem 1.5rem;
+        box-shadow: 0 10px 28px -14px rgba(28, 25, 23, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
 
-  const nombreURL = parametros.get("nombre");
-  const apellidoURL = parametros.get("apellido");
+      .user-live-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-bottom: 0.85rem;
+        border-bottom: 1px solid #f2efe9;
+      }
 
-  // GUARDAR LOS DATOS RECIBIDOS
-  if (nombreURL) {
-    localStorage.setItem("usuario_nombre", nombreURL);
-  }
+      .user-live-header h2 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #1c1917;
+      }
 
-  if (apellidoURL) {
-    localStorage.setItem("usuario_apellido", apellidoURL);
-  }
+      .user-live-sub {
+        margin: 0.25rem 0 0;
+        font-size: 0.82rem;
+        color: #78716c;
+        font-weight: 600;
+      }
 
-  // MOSTRAR EL NOMBRE DEL USUARIO
-  const nombreGuardado = localStorage.getItem("usuario_nombre");
+      .user-live-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+      }
 
-  const nombreUsuario = document.getElementById("nombreUsuario");
-  const nombreBienvenida = document.getElementById("nombreBienvenida");
+      .user-live-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.75rem 0.9rem;
+        background: #fbfaf8;
+        border: 1px solid #ebdcd5;
+        border-radius: 12px;
+        text-decoration: none;
+        color: inherit;
+        transition: border-color 0.2s, transform 0.2s;
+      }
 
-  if (nombreGuardado) {
-    if (nombreUsuario) {
-      nombreUsuario.textContent = nombreGuardado;
-    }
+      .user-live-item:hover {
+        border-color: #c26135;
+        transform: translateY(-2px);
+      }
 
-    if (nombreBienvenida) {
-      nombreBienvenida.textContent = nombreGuardado;
-    }
-  }
+      .user-live-empty {
+        margin: 0;
+        color: #78716c;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
 
-  // QUITAR LOS DATOS DE LA URL DESPUÉS DE GUARDARLOS
-  if (nombreURL || apellidoURL) {
-    window.history.replaceState({}, document.title, window.location.pathname);
-  }
+      .user-badge-ok {
+        display: inline-block;
+        padding: 0.22rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 800;
+        background: #ecfdf5;
+        color: #059669;
+      }
 
-  // CERRAR SESIÓN
-  const cerrarSesion = document.getElementById("cerrarSesion");
+      .user-badge-pend {
+        display: inline-block;
+        padding: 0.22rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 800;
+        background: #fffbeb;
+        color: #d97706;
+      }
 
-  cerrarSesion?.addEventListener("click", async () => {
-    const confirmar = confirm(
-      "¿Estás segura de que quieres cerrar sesión?"
-    );
+      @media (max-width: 900px) {
+        .user-live-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
 
-    if (!confirmar) {
-      return;
-    }
+    <script>
+      import {
+        API_BASE,
+        cerrarSesionManual,
+        obtenerHeadersAuth,
+        protegerPanelCliente,
+        redirigirPorSesionCaducada,
+      } from "../utils/sesion";
 
-    try {
-      await fetch("http://localhost:8001/api/logout", {
-        method: "POST",
-        credentials: "include"
+      const sesionValida = protegerPanelCliente();
+
+      const nombreGuardado = localStorage.getItem("usuario_nombre");
+      const nombreUsuario = document.getElementById("nombreUsuario");
+      const nombreBienvenida = document.getElementById("nombreBienvenida");
+      const perfilCorreo = document.getElementById("perfilCorreo");
+
+      if (nombreGuardado) {
+        if (nombreUsuario) nombreUsuario.textContent = nombreGuardado;
+        if (nombreBienvenida) nombreBienvenida.textContent = nombreGuardado;
+      }
+
+      const aPesos = (valor: number | string) =>
+        Number(valor || 0).toLocaleString("es-CO", {
+          style: "currency",
+          currency: "COP",
+          maximumFractionDigits: 0,
+        });
+
+      async function cargarPerfilReal(): Promise<number | null> {
+        try {
+          const res = await fetch(`${API_BASE}/api/mi-perfil`, {
+            credentials: "include",
+            headers: obtenerHeadersAuth(),
+          });
+          if (res.status === 401) {
+            redirigirPorSesionCaducada();
+            return null;
+          }
+          if (!res.ok) return Number(localStorage.getItem("usuario_id")) || null;
+
+          const perfil = await res.json();
+          const nombreReal = `${perfil.nombres ?? ""} ${perfil.apellidos ?? ""}`.trim();
+          if (nombreReal) {
+            localStorage.setItem("usuario_nombre", nombreReal);
+            if (nombreUsuario) nombreUsuario.textContent = nombreReal;
+            if (nombreBienvenida) nombreBienvenida.textContent = nombreReal;
+          }
+          if (perfil.email) {
+            localStorage.setItem("usuario_email", perfil.email);
+            if (perfilCorreo) perfilCorreo.textContent = `Cuenta: ${perfil.email}`;
+          }
+          if (perfil.id_usuario) {
+            localStorage.setItem("usuario_id", String(perfil.id_usuario));
+            return Number(perfil.id_usuario);
+          }
+        } catch (e) {
+          console.warn("Perfil:", e);
+        }
+        return Number(localStorage.getItem("usuario_id")) || null;
+      }
+
+      async function actualizarConteoFavoritos() {
+        try {
+          const res = await fetch(`${API_BASE}/api/favoritos`, {
+            credentials: "include",
+            headers: obtenerHeadersAuth(),
+          });
+          if (res.status === 401) {
+            redirigirPorSesionCaducada();
+            return;
+          }
+          if (res.ok) {
+            const data = await res.json();
+            const favElem = document.getElementById("totalFavoritosCount");
+            if (favElem && Array.isArray(data)) {
+              favElem.textContent = `${data.length} guardados`;
+            }
+          }
+        } catch (e) {
+          console.warn("Favoritos count:", e);
+        }
+      }
+
+      async function cargarResumenCompras() {
+        const comprasElem = document.getElementById("totalComprasCount");
+        const saldoElem = document.getElementById("saldoPendienteCliente");
+        const lista = document.getElementById("listaUltimasCompras");
+
+        try {
+          const res = await fetch(`${API_BASE}/mis-facturas`, {
+            credentials: "include",
+            headers: obtenerHeadersAuth(),
+          });
+          if (res.status === 401) {
+            redirigirPorSesionCaducada();
+            return;
+          }
+          if (!res.ok) throw new Error("Error facturas");
+
+          const facturas: {
+            id_factura: number;
+            numero_factura: string;
+            tipo: string;
+            fecha_factura: string;
+            total: number | string;
+            saldo: number | string;
+            numero_cuotas: number;
+            cuotas_pagadas: number;
+            tiene_sello?: number | boolean;
+          }[] = await res.json();
+
+          if (comprasElem) {
+            comprasElem.textContent = `${facturas.length} ${facturas.length === 1 ? "compra" : "compras"}`;
+          }
+
+          const saldoTotal = facturas.reduce((acc, f) => {
+            if (f.tipo === "credito" || Number(f.numero_cuotas) > 0) {
+              return acc + Math.max(0, Number(f.saldo || 0));
+            }
+            return acc;
+          }, 0);
+
+          if (saldoElem) {
+            saldoElem.textContent = saldoTotal > 0 ? aPesos(saldoTotal) : "Al día ($0)";
+            saldoElem.style.color = saldoTotal > 0 ? "#d97706" : "#059669";
+          }
+
+          if (!lista) return;
+          lista.replaceChildren();
+
+          if (facturas.length === 0) {
+            lista.innerHTML =
+              '<p class="user-live-empty">Aún no tienes compras registradas. Explora el catálogo para tu hogar.</p>';
+            return;
+          }
+
+          const tiposMap: Record<string, string> = {
+            contado: "Contado",
+            credito: "Crédito",
+            separe: "Plan Separe",
+          };
+
+          facturas.slice(0, 3).forEach((f) => {
+            const link = document.createElement("a");
+            link.href = `/ver-factura?id=${f.id_factura}`;
+            link.className = "user-live-item";
+
+            const izq = document.createElement("div");
+            const titulo = document.createElement("strong");
+            titulo.style.display = "block";
+            titulo.textContent = `Factura No. ${f.numero_factura} · ${tiposMap[f.tipo] ?? f.tipo}`;
+            const sub = document.createElement("span");
+            sub.style.fontSize = "0.8rem";
+            sub.style.color = "#78716c";
+            const fecha = String(f.fecha_factura || "").slice(0, 10).split("-").reverse().join("/");
+            sub.textContent = `${fecha} · Total ${aPesos(f.total)}`;
+            izq.append(titulo, sub);
+
+            const der = document.createElement("span");
+            if (Boolean(Number(f.tiene_sello))) {
+              der.className = "user-badge-ok";
+              der.textContent = "✓ Entregado";
+            } else if (Number(f.numero_cuotas) > 0 && Number(f.saldo) > 0) {
+              der.className = "user-badge-pend";
+              der.textContent = `Saldo ${aPesos(f.saldo)}`;
+            } else {
+              der.className = "user-badge-ok";
+              der.textContent = "Ver factura →";
+            }
+
+            link.append(izq, der);
+            lista.appendChild(link);
+          });
+        } catch (e) {
+          console.warn("Compras resumen:", e);
+          if (comprasElem) comprasElem.textContent = "Ver órdenes";
+          if (saldoElem) saldoElem.textContent = "—";
+        }
+      }
+
+      async function cargarResumenSolicitudes(usuarioId: number | null) {
+        const solElem = document.getElementById("totalSolicitudesCount");
+        const lista = document.getElementById("listaUltimasSolicitudes");
+
+        if (!usuarioId) {
+          if (solElem) solElem.textContent = "0 enviadas";
+          return;
+        }
+
+        try {
+          const res = await fetch(`${API_BASE}/api/solicitudes/usuario/${usuarioId}`, {
+            credentials: "include",
+            headers: obtenerHeadersAuth(),
+          });
+          if (res.status === 401) {
+            redirigirPorSesionCaducada();
+            return;
+          }
+          if (!res.ok) throw new Error("Error solicitudes");
+
+          const solicitudes: {
+            asunto: string;
+            nombre_producto?: string | null;
+            fecha: string;
+            estado?: string | null;
+          }[] = await res.json();
+
+          const pendientes = solicitudes.filter(
+            (s) => String(s.estado ?? "pendiente").toLowerCase() !== "atendida",
+          ).length;
+
+          if (solElem) {
+            solElem.textContent =
+              pendientes > 0
+                ? `${solicitudes.length} (${pendientes} pend.)`
+                : `${solicitudes.length} enviadas`;
+          }
+
+          if (!lista) return;
+          lista.replaceChildren();
+
+          if (solicitudes.length === 0) {
+            lista.innerHTML =
+              '<p class="user-live-empty">No tienes solicitudes aún. Puedes pedir cotización o crédito cuando quieras.</p>';
+            return;
+          }
+
+          solicitudes.slice(0, 3).forEach((s) => {
+            const link = document.createElement("a");
+            link.href = "/historialSolicitudes";
+            link.className = "user-live-item";
+
+            const izq = document.createElement("div");
+            const titulo = document.createElement("strong");
+            titulo.style.display = "block";
+            titulo.textContent = s.asunto || "Consulta";
+            const sub = document.createElement("span");
+            sub.style.fontSize = "0.8rem";
+            sub.style.color = "#78716c";
+            const fecha = String(s.fecha || "").slice(0, 10).split("-").reverse().join("/");
+            sub.textContent = `${s.nombre_producto || "Consulta general"} · ${fecha}`;
+            izq.append(titulo, sub);
+
+            const esAtendida = String(s.estado ?? "pendiente").toLowerCase() === "atendida";
+            const der = document.createElement("span");
+            der.className = esAtendida ? "user-badge-ok" : "user-badge-pend";
+            der.textContent = esAtendida ? "✅ Atendida" : "⏳ En trámite";
+
+            link.append(izq, der);
+            lista.appendChild(link);
+          });
+        } catch (e) {
+          console.warn("Solicitudes resumen:", e);
+          if (solElem) solElem.textContent = "Ver estado";
+        }
+      }
+
+      if (sesionValida) {
+        (async () => {
+          const idUsuario = await cargarPerfilReal();
+          await Promise.all([
+            actualizarConteoFavoritos(),
+            cargarResumenCompras(),
+            cargarResumenSolicitudes(idUsuario),
+          ]);
+        })();
+      }
+
+      // Cerrar sesión
+      const cerrarSesion = document.getElementById("cerrarSesion");
+      cerrarSesion?.addEventListener("click", async () => {
+        if (!confirm("¿Deseas cerrar tu sesión?")) return;
+        await cerrarSesionManual("/");
       });
-    } catch (error) {
-      console.error("Error al cerrar sesión:", error);
-    }
-
-    localStorage.removeItem("usuario_nombre");
-    localStorage.removeItem("usuario_apellido");
-    localStorage.removeItem("usuario_email");
-    localStorage.removeItem("token");
-    localStorage.removeItem("rol");
-
-    window.location.href = "/";
-  });
-</script>
-
-</body>
+    </script>
+  </body>
 </html>

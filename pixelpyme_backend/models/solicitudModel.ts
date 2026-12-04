@@ -53,16 +53,18 @@ export async function buscarSolicitudesPorUsuario(
   const resultado = await db.query(
     `
     SELECT
-      id_solicitud,
-      id_usuario,
-      id_producto,
-      asunto,
-      descripcion,
-      fecha,
-      estado
-    FROM solicitudes
-    WHERE id_usuario = ?
-    ORDER BY fecha DESC
+      s.id_solicitud,
+      s.id_usuario,
+      s.id_producto,
+      p.nombre AS nombre_producto,
+      s.asunto,
+      s.descripcion,
+      s.fecha,
+      COALESCE(s.estado, 'pendiente') AS estado
+    FROM solicitudes s
+    LEFT JOIN productos p ON p.id_producto = s.id_producto
+    WHERE s.id_usuario = ?
+    ORDER BY s.fecha DESC
     `,
     [id_usuario]
   );
@@ -80,15 +82,17 @@ export async function buscarTodasLasSolicitudes() {
   const resultado = await db.query(
     `
     SELECT
-      id_solicitud AS id,
-      id_usuario AS usuario,
-      id_producto AS producto,
-      asunto,
-      descripcion,
-      fecha,
-      COALESCE(estado, 'pendiente') AS estado
-    FROM solicitudes
-    ORDER BY fecha DESC
+      s.id_solicitud AS id,
+      COALESCE(CONCAT(u.nombres, ' ', u.apellidos), CONCAT('Usuario #', s.id_usuario)) AS usuario,
+      COALESCE(p.nombre, IF(s.id_producto IS NULL, 'Consulta general', CONCAT('Producto #', s.id_producto))) AS producto,
+      s.asunto,
+      s.descripcion,
+      s.fecha,
+      COALESCE(s.estado, 'pendiente') AS estado
+    FROM solicitudes s
+    LEFT JOIN usuarios u ON u.id_usuario = s.id_usuario
+    LEFT JOIN productos p ON p.id_producto = s.id_producto
+    ORDER BY s.fecha DESC
     `
   );
 

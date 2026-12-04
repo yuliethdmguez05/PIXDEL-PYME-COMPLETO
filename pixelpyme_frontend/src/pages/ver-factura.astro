@@ -1,34 +1,169 @@
 ---
+import "../styles/usuario.css";
 import FacturaHoja from "../components/FacturaHoja.astro";
 ---
 
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Mi factura</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Comprobante de Factura — PixelPyme</title>
   </head>
 
-  <body>
-    <a href="/mis-compras" class="btn-volver" id="volver">← Volver a mis compras</a>
+  <body style="background: var(--bg-page); min-height: 100vh;">
+    <!-- BARRA SUPERIOR COMPACTA -->
+    <header class="user-header">
+      <div class="user-header-main">
+        <div class="user-brand">
+          <a href="/" class="brand-link" title="Ir a la tienda">
+            <span class="brand-badge">🏠</span>
+            <div class="brand-texts">
+              <span class="brand-title">PixelPyme</span>
+              <span class="brand-subtitle">Muebles & Hogar</span>
+            </div>
+          </a>
+        </div>
 
-    <p id="mensaje">Cargando tu factura...</p>
+        <div>
+          <a href="/mis-compras" class="btn-user-primario" id="volver">
+            <span>← Volver a Mis Compras</span>
+          </a>
+        </div>
+      </div>
+    </header>
 
-    <div id="contenedor" hidden>
-      <FacturaHoja />
+    <main
+      class="user-container"
+      style="display: flex; flex-direction: column; align-items: center;"
+    >
+      <p
+        id="mensaje"
+        style="font-weight: 700; color: var(--carbon-muted); margin: 2rem 0;"
+      >
+        Cargando tu factura...
+      </p>
+
+      <!-- BARRA DE SELLO SOLO PARA ADMINISTRADOR -->
+      <div
+        id="adminSelloBar"
+        hidden
+        style="width: 100%; max-width: 900px; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; background: #ffffff; border: 1.5px solid #ebdcd5; border-radius: 14px; padding: 0.9rem 1.25rem; box-shadow: 0 2px 10px rgba(28, 25, 23, 0.04);"
+      >
+        <div>
+          <strong style="color: #1c1917; font-size: 0.95rem;">
+            🛡️ Opciones de Administrador
+          </strong>
+          <p
+            id="adminSelloInfo"
+            style="margin: 2px 0 0; font-size: 0.82rem; color: #78716c;"
+          >
+            Cuando la factura sea al contado o termine de pagarse, puedes
+            aplicar el sello oficial de entrega.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          id="btnPonerSelloAdmin"
+          class="btn-poner-sello"
+          hidden
+        >
+          <span>🛑 Poner Sello (TRIUNFO MER)</span>
+        </button>
+
+        <span
+          id="badgeYaSellada"
+          hidden
+          style="display: inline-flex; align-items: center; gap: 6px; padding: 0.45rem 0.95rem; border-radius: 999px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-weight: 800; font-size: 0.85rem;"
+        >
+          ✅ Sello Aplicado: CANCELADO - ENTREGADO
+        </span>
+      </div>
+
+      <div
+        id="contenedor"
+        hidden
+        style="width: 100%; max-width: 900px; background: #ffffff; border-radius: 18px; box-shadow: var(--sombra-card); padding: 1.5rem; border: 1.5px solid var(--linea);"
+      >
+        <FacturaHoja />
+      </div>
+    </main>
+
+    <!-- MODAL CONFIRMACIÓN SELLO TRIUNFO MER -->
+    <div
+      id="modalConfirmarSello"
+      class="modal-sello-fondo"
+      style="display: none;"
+      hidden
+    >
+      <div class="modal-sello-caja">
+        <h3 style="margin: 0 0 8px; font-size: 1.15rem;">
+          ¿Estás seguro de poner el sello?
+        </h3>
+        <p
+          id="textoConfirmacionSello"
+          style="margin: 0; font-size: 0.9rem; color: #57534e; line-height: 1.4;"
+        >
+          Esta acción marcará la factura como pagada y entregada ante el
+          cliente.
+        </p>
+
+        <div class="modal-sello-preview">
+          <strong style="font-size: 1.15rem; letter-spacing: 1.5px;">
+            TRIUNFO MER
+          </strong>
+          <span style="width: 100%; height: 1px; background: #b91c1c; margin: 4px 0;"></span>
+          <strong style="font-size: 0.85rem; letter-spacing: 0.8px;">
+            CANCELADO - ENTREGADO
+          </strong>
+        </div>
+
+        <div class="modal-sello-botones">
+          <button
+            type="button"
+            id="btnCancelarSello"
+            style="background: #f5f5f4; color: #44403c; border: 1px solid #d6d3d1; padding: 10px 18px; border-radius: 8px; font-weight: 700; cursor: pointer;"
+          >
+            Cancelar
+          </button>
+          <button type="button" id="btnConfirmarSello" class="btn-poner-sello">
+            ✓ Sí, poner sello
+          </button>
+        </div>
+      </div>
     </div>
 
     <script>
+      import {
+        esRolAdmin,
+        iniciarVigilanciaSesion,
+        obtenerHeadersAuth,
+        obtenerRolActivo,
+        obtenerTokenValido,
+        redirigirPorSesionCaducada,
+      } from "../utils/sesion";
+
+      if (!obtenerTokenValido()) {
+        redirigirPorSesionCaducada();
+      } else {
+        iniciarVigilanciaSesion();
+      }
+
       const mensaje = document.getElementById("mensaje") as HTMLElement;
       const contenedor = document.getElementById("contenedor") as HTMLElement;
       const volver = document.getElementById("volver") as HTMLAnchorElement;
 
-      const claveDe = (i: HTMLInputElement) =>
-        i.id || i.getAttribute("aria-label") || `${i.name}:${i.value}`;
+      const claveDe = (i: HTMLInputElement | HTMLTextAreaElement) =>
+        i.id ||
+        i.getAttribute("aria-label") ||
+        `${(i as HTMLInputElement).name}:${i.value}`;
 
       function rolDelToken(token: string | null): string {
         try {
-          const base64 = token!.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+          const base64 = token!
+            .split(".")[1]
+            .replace(/-/g, "+")
+            .replace(/_/g, "/");
           const carga = JSON.parse(atob(base64));
           return String(carga.rol ?? "").toLowerCase();
         } catch {
@@ -37,33 +172,47 @@ import FacturaHoja from "../components/FacturaHoja.astro";
       }
 
       const inputDeCuota = (n: number) =>
-        document.querySelector<HTMLInputElement>(`.factura input[aria-label="Cuota ${n}"]`);
+        document.querySelector<HTMLInputElement>(
+          `.factura input[aria-label="Cuota ${n}"]`,
+        );
 
-      // El enlace de volver depende de quién eres
-      const esAdmin = ["admin", "administrador"].includes(
-        rolDelToken(localStorage.getItem("token")),
-      );
+      const esAdmin = esRolAdmin(obtenerRolActivo());
       if (esAdmin) {
         volver.href = "/cuotas";
-        volver.textContent = "← Volver a cuotas";
+        volver.textContent = "← Volver a Control de Cuotas";
       }
 
-      async function guardarPago(idFactura: number, numeroCuota: number, texto: string) {
+      async function guardarPago(
+        idFactura: number,
+        numeroCuota: number,
+        texto: string,
+      ) {
         const valor = Number(texto.replace(/\D/g, ""));
         if (!valor || valor > 99999999) {
-          alert("Escribe solo el valor de la cuota, por ejemplo 225000. La fecha se anota sola.");
+          alert(
+            "Escribe solo el valor de la cuota, por ejemplo 225000. La fecha se anota sola.",
+          );
           return;
         }
 
         const res = await fetch("http://localhost:8001/pagos", {
           method: "POST",
+          credentials: "include",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
+            ...obtenerHeadersAuth(),
           },
-          body: JSON.stringify({ id_factura: idFactura, numero_cuota: numeroCuota, valor }),
+          body: JSON.stringify({
+            id_factura: idFactura,
+            numero_cuota: numeroCuota,
+            valor,
+          }),
         });
 
+        if (res.status === 401) {
+          redirigirPorSesionCaducada();
+          return;
+        }
         if (res.ok) {
           location.reload();
         } else {
@@ -74,14 +223,15 @@ import FacturaHoja from "../components/FacturaHoja.astro";
 
       async function cargarFactura() {
         const id = new URLSearchParams(window.location.search).get("id");
-        const token = localStorage.getItem("token");
+        if (!obtenerTokenValido()) return;
 
         const res = await fetch(`http://localhost:8001/mis-facturas/${id}`, {
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: "include",
+          headers: obtenerHeadersAuth(),
         });
 
         if (res.status === 401) {
-          mensaje.textContent = "Inicia sesión para ver tu factura.";
+          redirigirPorSesionCaducada();
           return;
         }
         if (res.status === 404) {
@@ -92,30 +242,43 @@ import FacturaHoja from "../components/FacturaHoja.astro";
         const factura = await res.json();
 
         if (!factura.contenido) {
-          mensaje.textContent = "Esta factura se guardó sin el detalle completo.";
+          mensaje.textContent =
+            "Esta factura se guardó sin el detalle completo.";
           return;
         }
 
         const datos = JSON.parse(factura.contenido);
 
-        document.querySelectorAll<HTMLInputElement>(".factura input").forEach((i) => {
-          const v = datos[claveDe(i)];
+        document
+          .querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+            ".factura input, .factura textarea",
+          )
+          .forEach((i) => {
+            const v = datos[claveDe(i)];
 
-          if (i.type === "radio") {
-            i.checked = v === true;
-            i.disabled = true;
-          } else {
-            i.value = typeof v === "string" ? v : "";
-            i.readOnly = true;
-          }
-        });
+            if (i instanceof HTMLInputElement && i.type === "radio") {
+              i.checked = v === true;
+              i.disabled = true;
+            } else {
+              i.value = typeof v === "string" ? v : "";
+              i.readOnly = true;
+              if (i instanceof HTMLTextAreaElement) {
+                i.dispatchEvent(new Event("input", { bubbles: true }));
+              }
+            }
+          });
 
-        // Cuotas pagadas: fecha + valor
         const pagadas = new Map<number, { fecha: string; valor: number }>(
-          (factura.pagos ?? []).map((p: any) => [
-            Number(p.numero_cuota),
-            { fecha: p.fecha, valor: Number(p.valor) },
-          ]),
+          (factura.pagos ?? []).map(
+            (p: {
+              numero_cuota?: number;
+              fecha?: string;
+              valor?: number | string;
+            }) => [
+              Number(p.numero_cuota),
+              { fecha: p.fecha ?? "", valor: Number(p.valor) },
+            ],
+          ),
         );
 
         for (let n = 1; n <= 12; n++) {
@@ -130,12 +293,229 @@ import FacturaHoja from "../components/FacturaHoja.astro";
             input.readOnly = false;
             input.placeholder = "Valor + Enter";
             input.addEventListener("keydown", (e) => {
-              if (e.key === "Enter") guardarPago(factura.id_factura, n, input.value);
+              if (e.key === "Enter")
+                guardarPago(factura.id_factura, n, input.value);
             });
           }
         }
 
         document.querySelector(".factura")?.classList.add("solo-lectura");
+
+        // MOSTRAR FOTOS DE CLIENTE Y CODEUDOR EN LECTURA
+        const cargarFotoPersona = (
+          valorFoto: string | boolean | undefined,
+          espacioId: string,
+          btnId: string,
+          previewId: string,
+          imgId: string,
+        ) => {
+          const espacio = document.getElementById(espacioId);
+          const btn = document.getElementById(btnId);
+          const preview = document.getElementById(previewId);
+          const img = document.getElementById(imgId) as HTMLImageElement | null;
+
+          if (btn) btn.hidden = true;
+
+          if (
+            valorFoto &&
+            typeof valorFoto === "string" &&
+            valorFoto.startsWith("data:image")
+          ) {
+            if (img) img.src = valorFoto;
+            if (preview) {
+              preview.hidden = false;
+              preview.style.display = "flex";
+            }
+          } else if (espacio) {
+            if (preview) preview.hidden = true;
+            const aviso = document.createElement("span");
+            aviso.className = "sin-foto-texto";
+            aviso.textContent = "Sin foto registrada";
+            espacio.appendChild(aviso);
+          }
+        };
+
+        const fotoClienteData =
+          datos["foto_cliente"] || datos["foto_comprobante"];
+        cargarFotoPersona(
+          fotoClienteData,
+          "espacioFotoCliente",
+          "btnTomarFotoCliente",
+          "previewFotoCliente",
+          "imgFotoCliente",
+        );
+        cargarFotoPersona(
+          datos["foto_codeudor"],
+          "espacioFotoCodeudor",
+          "btnTomarFotoCodeudor",
+          "previewFotoCodeudor",
+          "imgFotoCodeudor",
+        );
+
+        // MOSTRAR SELLO OFICIAL SI LA FACTURA LO TIENE
+        const selloOficial = document.getElementById(
+          "selloTriunfoMer",
+        ) as HTMLElement | null;
+        const selloFechaTexto = document.getElementById(
+          "selloFechaTexto",
+        ) as HTMLElement | null;
+        const tieneSello =
+          datos["sello_cancelado"] === true ||
+          datos["sello_cancelado"] === "true";
+
+        function pintarSelloEnHoja(fecha?: string) {
+          if (selloOficial) {
+            selloOficial.hidden = false;
+            selloOficial.style.display = "block";
+          }
+          if (selloFechaTexto && fecha) {
+            selloFechaTexto.textContent = `Fecha: ${fecha}`;
+          }
+        }
+
+        if (tieneSello) {
+          pintarSelloEnHoja(
+            typeof datos["fecha_sello"] === "string"
+              ? datos["fecha_sello"]
+              : "",
+          );
+        }
+
+        // OPCIONES DE SELLO SOLO PARA ADMINISTRADOR
+        const adminSelloBar = document.getElementById(
+          "adminSelloBar",
+        ) as HTMLElement | null;
+        const btnPonerSelloAdmin = document.getElementById(
+          "btnPonerSelloAdmin",
+        ) as HTMLButtonElement | null;
+        const badgeYaSellada = document.getElementById(
+          "badgeYaSellada",
+        ) as HTMLElement | null;
+        const adminSelloInfo = document.getElementById(
+          "adminSelloInfo",
+        ) as HTMLElement | null;
+        const modalSello = document.getElementById(
+          "modalConfirmarSello",
+        ) as HTMLElement | null;
+        const textoSello = document.getElementById(
+          "textoConfirmacionSello",
+        ) as HTMLElement | null;
+        const btnCancelarSello = document.getElementById(
+          "btnCancelarSello",
+        ) as HTMLButtonElement | null;
+        const btnConfirmarSello = document.getElementById(
+          "btnConfirmarSello",
+        ) as HTMLButtonElement | null;
+
+        if (esAdmin && adminSelloBar) {
+          adminSelloBar.hidden = false;
+          adminSelloBar.style.display = "flex";
+
+          if (tieneSello) {
+            if (btnPonerSelloAdmin) btnPonerSelloAdmin.hidden = true;
+            if (badgeYaSellada) {
+              badgeYaSellada.hidden = false;
+              badgeYaSellada.style.display = "inline-flex";
+            }
+            if (adminSelloInfo) {
+              adminSelloInfo.textContent =
+                "Esta factura ya cuenta con el sello oficial TRIUNFO MER — CANCELADO - ENTREGADO.";
+            }
+          } else if (btnPonerSelloAdmin) {
+            btnPonerSelloAdmin.hidden = false;
+            btnPonerSelloAdmin.style.display = "inline-flex";
+
+            const numCuotas = Number(factura.numero_cuotas || 0);
+            const abonado = (factura.pagos ?? []).reduce(
+              (s: number, p: { valor?: number | string }) =>
+                s + Number(p.valor || 0),
+              0,
+            );
+            const totalCuotas = Number(factura.valor_cuota || 0) * numCuotas;
+            const saldoPendiente = numCuotas > 0 ? totalCuotas - abonado : 0;
+
+            if (factura.tipo === "contado") {
+              if (adminSelloInfo)
+                adminSelloInfo.textContent =
+                  "Factura al Contado — Lista para aplicar sello de Cancelado y Entregado.";
+            } else if (numCuotas > 0 && saldoPendiente <= 0) {
+              if (adminSelloInfo)
+                adminSelloInfo.textContent =
+                  "¡Todas las cuotas han sido pagadas! Ya puedes sellar la factura.";
+            } else if (numCuotas > 0) {
+              if (adminSelloInfo)
+                adminSelloInfo.textContent = `Saldo pendiente en cuotas: $${saldoPendiente.toLocaleString("es-CO")}.`;
+            }
+
+            btnPonerSelloAdmin.addEventListener("click", () => {
+              if (textoSello) {
+                if (
+                  numCuotas > 0 &&
+                  saldoPendiente > 0 &&
+                  factura.tipo !== "contado"
+                ) {
+                  textoSello.textContent = `Esta factura aún registra un saldo de $${saldoPendiente.toLocaleString("es-CO")}. ¿Estás seguro de aplicar el sello TRIUNFO MER — CANCELADO - ENTREGADO ahora?`;
+                } else {
+                  textoSello.textContent =
+                    "¿Estás seguro de poner el sello oficial TRIUNFO MER — CANCELADO - ENTREGADO a esta factura? Quedará guardado de forma permanente.";
+                }
+              }
+              if (modalSello) {
+                modalSello.hidden = false;
+                modalSello.style.display = "flex";
+              }
+            });
+
+            btnCancelarSello?.addEventListener("click", () => {
+              if (modalSello) {
+                modalSello.hidden = true;
+                modalSello.style.display = "none";
+              }
+            });
+
+            btnConfirmarSello?.addEventListener("click", async () => {
+              btnConfirmarSello.disabled = true;
+              try {
+                const resp = await fetch(
+                  `http://localhost:8001/facturas/${factura.id_factura}/sello`,
+                  {
+                    method: "PATCH",
+                    headers: obtenerHeadersAuth(),
+                    credentials: "include",
+                  },
+                );
+
+                if (resp.status === 401) {
+                  redirigirPorSesionCaducada();
+                  return;
+                }
+                if (!resp.ok) throw new Error("Error del servidor");
+                const data = await resp.json();
+
+                pintarSelloEnHoja(data.fecha_sello);
+                btnPonerSelloAdmin.hidden = true;
+                btnPonerSelloAdmin.style.display = "none";
+                if (badgeYaSellada) {
+                  badgeYaSellada.hidden = false;
+                  badgeYaSellada.style.display = "inline-flex";
+                }
+                if (adminSelloInfo) {
+                  adminSelloInfo.textContent =
+                    "Esta factura ya cuenta con el sello oficial TRIUNFO MER — CANCELADO - ENTREGADO.";
+                }
+                if (modalSello) {
+                  modalSello.hidden = true;
+                  modalSello.style.display = "none";
+                }
+              } catch {
+                alert(
+                  "No se pudo guardar el sello en la factura. Intenta de nuevo.",
+                );
+                btnConfirmarSello.disabled = false;
+              }
+            });
+          }
+        }
 
         mensaje.textContent = "";
         contenedor.hidden = false;

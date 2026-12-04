@@ -1,21 +1,16 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap");
-
-/* ======================================================================
-   LOGIN - TRIUNFO MER / PIXELPYME
-   Pantalla dividida: foto de muebles a la izquierda, formulario a la derecha.
-   Archivos necesarios en la carpeta /public:
-     - img/fondo-login.jpg     (la foto que escojas)
-     - logo-medallion.png      (logo circular con aro dorado)
-   ====================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@700;800&display=swap");
 
 :root {
-  --grafito: #1a1b1e;
-  --oro: #c9a24a;
-  --oro-oscuro: #8f6f22;
-  --tinta: #17181b;
-  --linea: #d3e5f3;
-  --plata: #bcd3e6;
-  --perla: #f4f9fd;
+  --carbon: #1c1917;
+  --carbon-suave: #57534e;
+  --linea: #e7e5e0;
+  --terracota: #c26135;
+  --terracota-hover: #a8502a;
+  --terracota-gradient: linear-gradient(135deg, #c26135 0%, #a8502a 100%);
+  --terracota-border: #ebdcd5;
+  --linen: #fbfaf8;
+  --blanco: #ffffff;
+  --transicion: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 * {
@@ -29,11 +24,11 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  /* deja la mitad izquierda libre para la foto */
   padding: 40px 24px 40px calc(50% + 24px);
-  font-family: 'Figtree', Arial, sans-serif;
-  color: var(--tinta);
-  background: var(--perla);
+  font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+  color: var(--carbon);
+  background: var(--linen);
+  position: relative;
 }
 
 body::after {
@@ -43,196 +38,98 @@ body::after {
   top: 0;
   width: 50%;
   height: 100vh;
-
   background-image: url("/imagen-login.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-
   z-index: -1;
+  box-shadow: inset -20px 0 40px rgba(0, 0, 0, 0.12);
 }
-/* ---------- Formulario (sin tarjeta en pantallas grandes) ---------- */
+
 .login-container {
   width: 100%;
-  max-width: 400px;
+  max-width: 430px;
+  animation: fadeInLogin 0.5s ease-out;
+}
+
+@keyframes fadeInLogin {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .login-card {
-  background: transparent;
-  padding: 0;
-  border: none;
-  box-shadow: none;
+  background: var(--blanco);
+  padding: 2.6rem;
+  border: 1.5px solid var(--terracota-border);
+  border-radius: 22px;
+  box-shadow: 0 16px 36px -10px rgba(28, 25, 23, 0.08), 0 0 20px rgba(194, 97, 53, 0.04);
 }
 
-/* El logo ya está en la foto: el ícono solo se muestra en celular */
 .icon {
-  display: none;
+  display: inline-flex;
   width: 52px;
   height: 52px;
   align-items: center;
   justify-content: center;
   font-size: 24px;
-  background: var(--grafito);
-  border-radius: 12px;
-  margin-bottom: 24px;
+  background: var(--terracota-gradient);
+  color: #ffffff;
+  border-radius: 14px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 18px rgba(194, 97, 53, 0.3);
 }
 
 h1 {
-  color: var(--tinta);
-  font-family: 'Bricolage Grotesque', 'Arial Black', sans-serif;
-  font-size: 40px;
+  color: var(--carbon);
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 32px;
   font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  margin-bottom: 6px;
 }
 
 .subtitle {
-  font-family: 'Figtree', Arial, sans-serif;
-  font-size: 16px;
-  color: #4a5a6a;
+  font-size: 15px;
+  color: var(--carbon-suave);
   text-align: left;
-  font-weight: 400;
-  margin-top: 8px;
-  margin-bottom: 32px;
+  font-weight: 500;
+  margin-bottom: 26px;
 }
 
 .input-group {
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 label {
   display: block;
-  margin-bottom: 8px;
-  color: var(--tinta);
-  font-size: 14px;
-  font-weight: 600;
+  margin-bottom: 7px;
+  color: var(--carbon);
+  font-size: 13.5px;
+  font-weight: 700;
 }
 
 input {
   width: 100%;
-  height: 50px;
+  height: 48px;
   padding: 0 16px;
-  border: 1px solid var(--plata);
-  border-radius: 10px;
+  border: 1.5px solid var(--linea);
+  border-radius: 12px;
   outline: none;
-  background: #fff;
-  font-family: 'Figtree', Arial, sans-serif;
+  background: #ffffff;
+  font-family: 'Plus Jakarta Sans', Arial, sans-serif;
   font-size: 15px;
-  color: var(--tinta);
-  transition: border-color 0.2s, box-shadow 0.2s;
+  color: var(--carbon);
+  transition: var(--transicion);
 }
 
 input::placeholder {
-  color: #7b8ea0;
+  color: #a8a29e;
 }
 
 input:focus {
-  border-color: var(--oro-oscuro);
-  box-shadow: 0 0 0 4px rgba(201, 162, 74, 0.25);
-}
-
-/* Enlace "¿Olvidaste tu contraseña?" */
-.login-card a {
-  display: block;
-  text-align: right;
-  margin: -4px 0 20px;
-  color: var(--grafito);
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--oro);
-  text-underline-offset: 3px;
-}
-
-.login-card a:hover {
-  color: var(--oro-oscuro);
-}
-
-button {
-  width: 100%;
-  height: 50px;
-  padding: 0 14px;
-  border: none;
-  border-radius: 10px;
-  background: var(--grafito);
-  color: #fff;
-  font-family: 'Figtree', Arial, sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s;
-}
-
-button:hover {
-  background: var(--oro);
-  color: var(--tinta);
-}
-
-.registro-link {
-  text-align: center;
-  margin-top: 28px;
-  font-size: 15px;
-  color: #4a5a6a;
-}
-
-.login-card .registro-link a {
-  display: inline;
-  margin: 0 0 0 5px;
-  color: var(--grafito);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.login-card .registro-link a:hover {
-  color: var(--oro-oscuro);
-  text-decoration: underline;
-}
-
-#mensaje {
-  text-align: center;
-  margin-top: 18px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.exito {
-  color: #2f7d4f;
-}
-
-.error {
-  color: #c0392b;
-}
-
-.google-btn {
-  width: 100%;
-  height: 50px;
-  padding: 0 13px;
-  margin-top: 12px;
-  border: 1px solid var(--plata);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--tinta);
-  font-family: 'Figtree', Arial, sans-serif;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  transition: 0.2s;
-}
-
-.google-btn:hover {
-  background: var(--perla);
-  border-color: var(--oro);
-  color: var(--tinta);
-}
-
-.google-icon {
-  font-size: 16px;
-  font-weight: 700;
-  color: #4285f4;
+  border-color: var(--terracota);
+  box-shadow: 0 0 0 4px rgba(194, 97, 53, 0.15);
 }
 
 .password-container {
@@ -240,95 +137,146 @@ button:hover {
   width: 100%;
 }
 
-.password-container input {
-  padding-right: 46px;
-}
-
 .password-toggle {
   position: absolute;
-  right: 8px;
+  right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  background: transparent;
-  color: #5f7a92;
+  background: none;
   border: none;
-  font-size: 17px;
   cursor: pointer;
+  font-size: 16px;
+  color: #78716c;
+  width: auto;
+  height: auto;
+  padding: 4px;
 }
 
 .password-toggle:hover {
-  background: transparent;
-  color: var(--tinta);
+  color: var(--terracota);
 }
 
-/* ---------- Pantallas medianas y celulares: solo el formulario ---------- */
-@media (max-width: 900px) {
-  body {
-    padding: 32px 16px;
-  }
-
-  body::before,
-  body::after {
-    display: none;
-  }
-
-  .login-container {
-    max-width: 460px;
-  }
-
-  .login-card {
-    background: #fff;
-    padding: 36px 28px;
-    border: 1px solid var(--linea);
-    border-radius: 16px;
-    box-shadow: 0 12px 32px rgba(60, 110, 160, 0.15);
-  }
-
-  .icon {
-    display: flex;
-  }
-
-  h1 {
-    font-size: 32px;
-  }
+.recuperar-link {
+  margin-bottom: 20px;
+  text-align: right;
 }
 
+.recuperar-link a {
+  color: var(--terracota);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: var(--transicion);
+}
 
-/* Campo de contraseña con el ojo adentro */
-.campo-password {
-  position: relative;
+.recuperar-link a:hover {
+  color: var(--terracota-hover);
+  text-decoration: underline;
+}
+
+button[type="submit"] {
   width: 100%;
+  height: 50px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--terracota-gradient);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(194, 97, 53, 0.28);
+  transition: var(--transicion);
 }
 
-.campo-password input {
+button[type="submit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(194, 97, 53, 0.35);
+}
+
+.google-btn {
   width: 100%;
-  padding-right: 48px;
-}
-
-/* Botón del ojo */
-.campo-password .boton-ver-password {
-  position: absolute;
-  top: 50%;
-  right: 10px;
-  transform: translateY(-50%);
-  width: 30px;
-  height: 30px;
-  padding: 0;
+  height: 48px;
+  margin-top: 12px;
+  background: #ffffff;
+  border: 1.5px solid var(--linea);
+  border-radius: 12px;
+  color: var(--carbon);
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: transparent;
-  color: #5f7a92;
-  border: none;
-  border-radius: 5px;
-  font-size: 17px;
-  cursor: pointer;
+  gap: 10px;
+  transition: var(--transicion);
 }
 
-.campo-password .boton-ver-password:hover {
-  background: transparent;
-  color: var(--oro-oscuro);
+.google-btn:hover {
+  background: #faf8f5;
+  border-color: #d6d3d1;
+  transform: translateY(-1px);
+}
+
+.google-icon {
+  font-weight: 800;
+  color: #ea4335;
+}
+
+.registro-link {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--carbon-suave);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.registro-link a {
+  color: var(--terracota);
+  font-weight: 700;
+  text-decoration: none;
+  transition: var(--transicion);
+}
+
+.registro-link a:hover {
+  color: var(--terracota-hover);
+  text-decoration: underline;
+}
+
+#mensaje {
+  margin-top: 14px;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+  display: none;
+}
+
+#mensaje:not(:empty) {
+  display: block;
+}
+
+#mensaje.error {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+#mensaje.exito {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+@media (max-width: 900px) {
+  body {
+    padding: 30px 20px;
+  }
+  body::after {
+    display: none;
+  }
 }

@@ -1,51 +1,133 @@
 ---
-import "../styles/SolicitudesRecibidas.css";
-
+import "../styles/Administrador.css";
 ---
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solicitudes recibidas | PixelPyme</title>
+  <title>Solicitudes Recibidas — PixelPyme</title>
 </head>
 <body>
-  <main class="panel">
-    <header class="cabecera">
-      <div>
-        <h1>Solicitudes recibidas</h1>
-        <p id="resumen" class="resumen">Cargando…</p>
+  <!-- BARRA DE COMANDO SUPERIOR UNIFICADA (SIN SIDEBAR) -->
+  <header class="admin-header">
+    <div class="admin-header-main">
+      <div class="admin-brand">
+        <a href="/" class="brand-link" title="Ir a la tienda">
+          <span class="brand-badge">🏠</span>
+          <div class="brand-texts">
+            <span class="brand-title">PixelPyme</span>
+            <span class="brand-subtitle">Muebles & Hogar</span>
+          </div>
+        </a>
+        <span class="role-pill">🛡️ Panel de Administración</span>
       </div>
-      <a href="/Administrador" class="volver">Volver al inicio</a>
-    </header>
 
-    <div class="filtros" role="tablist" aria-label="Filtrar por estado">
-      <button class="filtro activo" data-estado="todas">Todas</button>
-      <button class="filtro" data-estado="pendiente">Pendientes</button>
-      <button class="filtro" data-estado="atendida">Atendidas</button>
+      <div class="admin-user-nav">
+        <div class="admin-profile-chip">
+          <span class="admin-avatar">👤</span>
+          <div class="admin-name-box">
+            <span class="admin-greeting">Conectado como</span>
+            <span id="nombreAdminHeader" class="admin-name">Administrador</span>
+          </div>
+        </div>
+
+        <a href="/" class="btn-ir-tienda" target="_blank" rel="noopener noreferrer">
+          <span>🛋️ Ver Tienda</span>
+        </a>
+
+        <button id="cerrarSesion" class="btn-cerrar-sesion" type="button">
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
     </div>
 
-    <p id="mensajeEstado" class="mensaje-estado" role="status"></p>
+    <!-- SUB-BARRA DE PESTAÑAS HORIZONTALES UNIFICADA -->
+    <nav class="admin-tabs-nav" aria-label="Navegación del Administrador">
+      <a href="/Administrador" class="tab-item">
+        <span class="tab-icon">📊</span>
+        <span class="tab-text">Panel Resumen</span>
+      </a>
 
-    <div class="tabla-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Fecha</th>
-            <th>Usuario</th>
-            <th>Producto</th>
-            <th>Asunto</th>
-            <th>Mensaje</th>
-            <th>Estado</th>
-          </tr>
-        </thead>
-        <tbody id="cuerpo"></tbody>
-      </table>
+      <a href="/VentasInventario" class="tab-item">
+        <span class="tab-icon">📈</span>
+        <span class="tab-text">Ventas & Inventario</span>
+      </a>
+
+      <a href="/AdministradorUsuarios" class="tab-item">
+        <span class="tab-icon">👥</span>
+        <span class="tab-text">Clientes</span>
+      </a>
+
+      <a href="/cuotas" class="tab-item">
+        <span class="tab-icon">💳</span>
+        <span class="tab-text">Cuotas & Facturas</span>
+      </a>
+
+      <a href="/SolicitudesRecibidas" class="tab-item activo">
+        <span class="tab-icon">📩</span>
+        <span class="tab-text">Solicitudes Recibidas</span>
+      </a>
+
+      <a href="/catalogo" class="tab-item">
+        <span class="tab-icon">🛋️</span>
+        <span class="tab-text">Catálogo de Productos</span>
+      </a>
+    </nav>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="admin-container">
+    <div class="admin-page-header">
+      <div>
+        <p class="saludo">Atención al Cliente</p>
+        <h1>Bandeja de Solicitudes Recibidas</h1>
+      </div>
+      <p id="resumen" class="admin-counter-pill">Cargando…</p>
     </div>
+
+    <section class="admin-card-panel">
+      <!-- FILTROS POR ESTADO -->
+      <div class="admin-toolbar" role="tablist" aria-label="Filtrar por estado">
+        <button class="btn-admin btn-admin-primario filtro activo" data-estado="todas">Todas</button>
+        <button class="btn-admin btn-admin-outline filtro" data-estado="pendiente">Pendientes</button>
+        <button class="btn-admin btn-admin-outline filtro" data-estado="atendida">Atendidas</button>
+      </div>
+
+      <p id="mensajeEstado" class="mensaje-error" role="status" style="margin-bottom: 1rem;" hidden></p>
+
+      <div class="tabla-wrapper">
+        <table class="tabla-admin">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Usuario</th>
+              <th>Producto</th>
+              <th>Asunto</th>
+              <th>Mensaje</th>
+              <th style="text-align: right;">Estado / Acción</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpo">
+            <tr><td colspan="6" class="tabla-vacia">Cargando solicitudes...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <script>
-    const API = "http://localhost:8001/api/solicitudes";
+    import {
+      API_BASE,
+      cerrarSesionManual,
+      obtenerHeadersAuth,
+      protegerPanelAdmin,
+      redirigirPorSesionCaducada,
+    } from "../utils/sesion";
+
+    const API = `${API_BASE}/api/solicitudes`;
+    const sesionValida = protegerPanelAdmin();
 
     type Solicitud = {
       id: number;
@@ -64,7 +146,20 @@ import "../styles/SolicitudesRecibidas.css";
     const resumen = document.getElementById("resumen") as HTMLParagraphElement;
     const mensajeEstado = document.getElementById("mensajeEstado") as HTMLParagraphElement;
 
-    // Evita que un mensaje del usuario inyecte HTML en la página
+    // Nombre en header
+    const nombreGuardado = localStorage.getItem("usuario_nombre");
+    const headerNombre = document.getElementById("nombreAdminHeader");
+    if (headerNombre && nombreGuardado) {
+      headerNombre.textContent = nombreGuardado;
+    }
+
+    // Cerrar sesión
+    document.getElementById("cerrarSesion")?.addEventListener("click", async () => {
+      if (confirm("¿Deseas cerrar la sesión?")) {
+        await cerrarSesionManual("/inicioSeccion");
+      }
+    });
+
     function limpiar(texto: unknown): string {
       const div = document.createElement("div");
       div.textContent = String(texto ?? "");
@@ -80,26 +175,27 @@ import "../styles/SolicitudesRecibidas.css";
       resumen.textContent = `${solicitudes.length} en total · ${pendientes} pendientes`;
 
       if (lista.length === 0) {
-        cuerpo.innerHTML = `<tr><td colspan="6" class="vacio">No hay solicitudes en esta lista.</td></tr>`;
+        cuerpo.innerHTML = `<tr><td colspan="6" class="tabla-vacia">No hay solicitudes en esta categoría.</td></tr>`;
         return;
       }
 
       cuerpo.innerHTML = lista
         .map((s) => {
           const estado = s.estado ?? "pendiente";
+          const clasePill = estado === "atendida" ? "estado-atendida" : "estado-pendiente";
           const boton =
             estado === "pendiente"
-              ? `<button class="btn-atender" data-id="${s.id}">Marcar como atendida</button>`
+              ? `<button class="btn-admin btn-admin-primario btn-admin-sm btn-atender" data-id="${s.id}" style="margin-top: 6px;">Marcar atendida</button>`
               : "";
           return `
             <tr>
-              <td data-label="Fecha">${limpiar(new Date(s.fecha).toLocaleString("es-CO"))}</td>
-              <td data-label="Usuario">${limpiar(s.usuario ?? "—")}</td>
-              <td data-label="Producto">${limpiar(s.producto ?? "—")}</td>
-              <td data-label="Asunto">${limpiar(s.asunto)}</td>
-              <td data-label="Mensaje" class="mensaje">${limpiar(s.descripcion)}</td>
-              <td data-label="Estado">
-                <span class="etiqueta ${estado}">${limpiar(estado)}</span>
+              <td>${limpiar(new Date(s.fecha).toLocaleString("es-CO"))}</td>
+              <td><strong>${limpiar(s.usuario ?? "—")}</strong></td>
+              <td>${limpiar(s.producto ?? "—")}</td>
+              <td>${limpiar(s.asunto)}</td>
+              <td style="max-width: 320px; line-height: 1.5; color: #57534e;">${limpiar(s.descripcion)}</td>
+              <td style="text-align: right; white-space: nowrap;">
+                <div><span class="estado-pill ${clasePill}">${limpiar(estado)}</span></div>
                 ${boton}
               </td>
             </tr>`;
@@ -109,15 +205,27 @@ import "../styles/SolicitudesRecibidas.css";
 
     async function cargar() {
       try {
-        const res = await fetch(API);
+        const res = await fetch(API, {
+          credentials: "include",
+          headers: obtenerHeadersAuth(),
+        });
+        if (res.status === 401) {
+          redirigirPorSesionCaducada();
+          return;
+        }
+        if (res.status === 403) {
+          window.location.replace("/usuario");
+          return;
+        }
         if (!res.ok) throw new Error("Respuesta inválida del servidor");
         solicitudes = await res.json();
-        mensajeEstado.textContent = "";
+        mensajeEstado.hidden = true;
         pintar();
       } catch (error) {
         console.error(error);
         mensajeEstado.textContent =
-          "No se pudieron cargar las solicitudes. Verifica que el backend esté corriendo en el puerto 8001.";
+          "No se pudieron cargar las solicitudes del servidor.";
+        mensajeEstado.hidden = false;
       }
     }
 
@@ -125,8 +233,12 @@ import "../styles/SolicitudesRecibidas.css";
     document.querySelectorAll<HTMLButtonElement>(".filtro").forEach((btn) => {
       btn.addEventListener("click", () => {
         filtroActual = btn.dataset.estado ?? "todas";
-        document.querySelectorAll(".filtro").forEach((b) => b.classList.remove("activo"));
-        btn.classList.add("activo");
+        document.querySelectorAll(".filtro").forEach((b) => {
+          b.classList.remove("activo", "btn-admin-primario");
+          b.classList.add("btn-admin-outline");
+        });
+        btn.classList.add("activo", "btn-admin-primario");
+        btn.classList.remove("btn-admin-outline");
         pintar();
       });
     });
@@ -139,21 +251,34 @@ import "../styles/SolicitudesRecibidas.css";
       try {
         const res = await fetch(`${API}/${btn.dataset.id}`, {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            ...obtenerHeadersAuth(),
+          },
           body: JSON.stringify({ estado: "atendida" }),
         });
+        if (res.status === 401) {
+          redirigirPorSesionCaducada();
+          return;
+        }
+        if (res.status === 403) {
+          window.location.replace("/usuario");
+          return;
+        }
         if (!res.ok) throw new Error("No se pudo actualizar");
         await cargar();
       } catch (error) {
         console.error(error);
-        mensajeEstado.textContent = "No se pudo marcar la solicitud como atendida.";
+        alert("No se pudo marcar la solicitud como atendida.");
         btn.disabled = false;
       }
     });
 
-    cargar();
-    setInterval(cargar, 15000); // se actualiza cada 15 segundos
+    if (sesionValida) {
+      cargar();
+    }
+    setInterval(cargar, 15000);
   </script>
-
 </body>
 </html>

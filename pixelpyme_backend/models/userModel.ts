@@ -19,6 +19,16 @@ export async function buscarUsuarioPorEmail(email: string) {
   return resultado;
 }
 
+// BUSCAR USUARIO POR ID (SIN CONTRASEÑA)
+export async function buscarUsuarioPorId(idUsuario: number) {
+  const resultado = await client.query(
+    "SELECT id_usuario, nombres, apellidos, email, rol FROM usuarios WHERE id_usuario = ?",
+    [idUsuario]
+  );
+
+  return resultado;
+}
+
 // REGISTRAR USUARIO
 export async function registrarUsuario(
   nombres: string,
@@ -167,37 +177,43 @@ export async function actualizarPasswordUsuario(
   );
 }
 
-
-
 export async function guardarVerificacionCorreo(
   nombres: string,
   apellidos: string,
   email: string,
   passwordHash: string,
   codigoHash: string,
-  expiraEn: string
+  expiraEn: string,
+  aceptaTerminos: boolean,
+  aceptaDatos: boolean
 ) {
   return await client.execute(
     `INSERT INTO verificaciones_correo
-    (nombres, apellidos, email, password_hash, codigo_hash, expira_en, intentos)
-    VALUES (?, ?, ?, ?, ?, ?, 0)
+    (nombres, apellidos, email, password_hash, codigo_hash,
+     expira_en, intentos, acepta_terminos, acepta_datos)
+    VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)
     ON DUPLICATE KEY UPDATE
       nombres = VALUES(nombres),
       apellidos = VALUES(apellidos),
       password_hash = VALUES(password_hash),
       codigo_hash = VALUES(codigo_hash),
       expira_en = VALUES(expira_en),
-      intentos = 0`,
+      intentos = 0,
+      acepta_terminos = VALUES(acepta_terminos),
+      acepta_datos = VALUES(acepta_datos)`,
     [
       nombres,
       apellidos,
       email,
       passwordHash,
       codigoHash,
-      expiraEn
+      expiraEn,
+      aceptaTerminos ? 1 : 0,
+      aceptaDatos ? 1 : 0
     ]
   );
 }
+
 
 
 export async function buscarVerificacionCorreo(email: string) {
@@ -225,5 +241,19 @@ export async function sumarIntentoVerificacion(email: string) {
      SET intentos = intentos + 1
      WHERE email = ?`,
     [email]
+  );
+}
+
+// GUARDAR ACEPTACIÓN DE TÉRMINOS Y POLÍTICA DE PRIVACIDAD
+export async function guardarAceptacionLegal(
+  idUsuario: number,
+  versionTerminos: string,
+  versionPrivacidad: string
+) {
+  return await client.execute(
+    `INSERT INTO aceptaciones_legales
+    (id_usuario, version_terminos, version_privacidad)
+    VALUES (?, ?, ?)`,
+    [idUsuario, versionTerminos, versionPrivacidad]
   );
 }

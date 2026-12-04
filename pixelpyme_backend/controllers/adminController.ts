@@ -28,6 +28,7 @@ export const getClientes = async (ctx: any) => {
   }
 };
 
+// deno-lint-ignore no-explicit-any
 export const postCliente = async (ctx: any) => {
   try {
     // Si tu registroController lee el body de otra forma, copia esa misma

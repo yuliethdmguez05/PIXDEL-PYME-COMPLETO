@@ -1,5 +1,5 @@
 import { Application } from "@oak/oak";
-import {iniciseccionRouter }from  "./routes/inicioseccionRouter.ts";
+import { iniciseccionRouter } from "./routes/inicioseccionRouter.ts";
 import { registroRouter } from "./routes/registroRouter.ts";
 import { adminRouter } from "./routes/adminRouter.ts";
 import { oakCors } from "./Dependencies/dependencias.ts"
@@ -13,7 +13,7 @@ const app = new Application();
 app.use(oakCors({
   origin: "http://localhost:4321",
   credentials: true,
-  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
 }));
 // Middleware global de manejo de errores (va primero, envuelve todo lo demás)
@@ -32,11 +32,11 @@ app.use(async (ctx, next) => {
   await next();
 });
 
-app.use(iniciseccionRouter .routes());
-app.use(iniciseccionRouter .allowedMethods());
+app.use(iniciseccionRouter.routes());
+app.use(iniciseccionRouter.allowedMethods());
 
-app.use(registroRouter .routes());
-app.use( registroRouter.allowedMethods());
+app.use(registroRouter.routes());
+app.use(registroRouter.allowedMethods());
 
 app.use(recuperacionPasswordRouter.routes());
 app.use(recuperacionPasswordRouter.allowedMethods());

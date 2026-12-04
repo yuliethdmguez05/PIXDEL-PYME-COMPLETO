@@ -72,37 +72,37 @@ const columnasCuotas = [
     <div class="fila">
       <div class="campo campo-grande">
         <label for="cliente">Cliente</label>
-        <input type="text" id="cliente" />
+        <textarea rows="1" id="cliente" class="auto-grow"></textarea>
       </div>
-      <div class="campo">
+      <div class="campo campo-medio">
         <label for="cliente-cel">Cel.</label>
         <input type="text" id="cliente-cel" inputmode="tel" />
       </div>
-      <div class="campo">
+      <div class="campo campo-doc">
         <label for="cliente-doc">C.C. o Nit.</label>
-        <input type="text" id="cliente-doc" inputmode="numeric" />
+        <textarea rows="1" id="cliente-doc" class="auto-grow" inputmode="numeric"></textarea>
       </div>
     </div>
 
     <div class="fila">
       <div class="campo campo-grande">
         <label for="codeudor">Codeudor</label>
-        <input type="text" id="codeudor" />
+        <textarea rows="1" id="codeudor" class="auto-grow"></textarea>
       </div>
-      <div class="campo">
+      <div class="campo campo-medio">
         <label for="codeudor-cel">Cel.</label>
         <input type="text" id="codeudor-cel" inputmode="tel" />
       </div>
-      <div class="campo">
+      <div class="campo campo-doc">
         <label for="codeudor-doc">C.C. o Nit.</label>
-        <input type="text" id="codeudor-doc" inputmode="numeric" />
+        <textarea rows="1" id="codeudor-doc" class="auto-grow" inputmode="numeric"></textarea>
       </div>
     </div>
 
     <div class="fila">
       <div class="campo campo-grande">
         <label for="direccion">Dirección</label>
-        <input type="text" id="direccion" />
+        <textarea rows="1" id="direccion" class="auto-grow"></textarea>
       </div>
       <div class="campo">
         <label for="telefono">Tel.</label>
@@ -125,7 +125,7 @@ const columnasCuotas = [
   {Array.from({ length: filasProductos }).map((_, i) => (
     <tr>
       <td><input type="text" inputmode="numeric" aria-label={`Cantidad fila ${i + 1}`} /></td>
-      <td><input type="text" aria-label={`Detalle fila ${i + 1}`} /></td>
+      <td><textarea rows="1" class="auto-grow" aria-label={`Detalle fila ${i + 1}`}></textarea></td>
       <td><input type="text" inputmode="numeric" aria-label={`Valor total fila ${i + 1}`} /></td>
     </tr>
   ))}
@@ -194,34 +194,125 @@ const columnasCuotas = [
     </div>
   </section>
 
-  <!-- FIRMAS -->
+  <!-- VENDEDOR Y CONSTANCIA FOTOGRÁFICA CLIENTE / CODEUDOR -->
   <section class="firmas">
-    <div class="firma">
+    <div class="firma firma-vendedor">
       <span class="rol">Vendedor</span>
-      <div class="espacio-firma"></div>
-      <div class="linea"></div>
-      <label>C.C. <input type="text" inputmode="numeric" aria-label="C.C. del vendedor" /></label>
+      <div class="vendedor-campos">
+        <label class="campo-vendedor">
+          <span>Nombre:</span>
+          <textarea rows="1" id="vendedor-nombre" class="auto-grow" aria-label="Nombre del vendedor" placeholder="Nombre del vendedor"></textarea>
+        </label>
+        <label class="campo-vendedor">
+          <span>C.C.</span>
+          <textarea rows="1" id="vendedor-doc" class="auto-grow" inputmode="numeric" aria-label="C.C. del vendedor"></textarea>
+        </label>
+      </div>
     </div>
 
-    <div class="firma">
-      <span class="rol">Cliente</span>
-      <div class="espacio-firma"></div>
-      <div class="huella"></div>
-      <div class="linea"></div>
-      <label>C.C. <input type="text" inputmode="numeric" aria-label="C.C. del cliente" /></label>
+    <div class="firma firma-foto" data-persona="cliente">
+      <div class="firma-foto-top">
+        <span class="rol">Cliente (Foto)</span>
+        <button type="button" id="btnRetomarFotoCliente" class="btn-retomar-mini" title="Tomar otra foto" hidden>🔄</button>
+      </div>
+      <input type="hidden" id="foto_cliente" name="foto_cliente" />
+      <div class="espacio-foto-persona" id="espacioFotoCliente">
+        <button type="button" id="btnTomarFotoCliente" class="btn-foto-persona">
+          <span>📷 Tomar Foto Cliente</span>
+        </button>
+        <div id="previewFotoCliente" class="preview-foto-persona" hidden>
+          <img id="imgFotoCliente" src="" alt="Foto del cliente" />
+        </div>
+      </div>
+      <label>C.C. <textarea rows="1" class="auto-grow" inputmode="numeric" aria-label="C.C. del cliente"></textarea></label>
     </div>
 
-    <div class="firma">
-      <span class="rol">Codeudor</span>
-      <div class="espacio-firma"></div>
-      <div class="huella"></div>
-      <div class="linea"></div>
-      <label>C.C. <input type="text" inputmode="numeric" aria-label="C.C. del codeudor" /></label>
+    <div class="firma firma-foto" data-persona="codeudor">
+      <div class="firma-foto-top">
+        <span class="rol">Codeudor (Foto)</span>
+        <button type="button" id="btnRetomarFotoCodeudor" class="btn-retomar-mini" title="Tomar otra foto" hidden>🔄</button>
+      </div>
+      <input type="hidden" id="foto_codeudor" name="foto_codeudor" />
+      <div class="espacio-foto-persona" id="espacioFotoCodeudor">
+        <button type="button" id="btnTomarFotoCodeudor" class="btn-foto-persona">
+          <span>📷 Tomar Foto Codeudor</span>
+        </button>
+        <div id="previewFotoCodeudor" class="preview-foto-persona" hidden>
+          <img id="imgFotoCodeudor" src="" alt="Foto del codeudor" />
+        </div>
+      </div>
+      <label>C.C. <textarea rows="1" class="auto-grow" inputmode="numeric" aria-label="C.C. del codeudor"></textarea></label>
     </div>
   </section>
+
+  <!-- DATOS Y VISUALIZACIÓN DEL SELLO OFICIAL -->
+  <input type="hidden" id="sello_cancelado" name="sello_cancelado" value="" />
+  <input type="hidden" id="fecha_sello" name="fecha_sello" value="" />
+
+  <div id="selloTriunfoMer" class="sello-oficial" style="display: none;" hidden aria-label="Sello oficial Triunfo Mer Cancelado Entregado">
+    <div class="sello-borde">
+      <span class="sello-local">TRIUNFO MER</span>
+      <span class="sello-separador"></span>
+      <span class="sello-estado">CANCELADO - ENTREGADO</span>
+      <span class="sello-fecha" id="selloFechaTexto"></span>
+    </div>
+  </div>
 </article>
 
+<!-- MODAL VISOR DE CÁMARA EN DIRECTO -->
+<div id="modalCamaraEnVivo" class="modal-camara-fondo" style="display: none;" hidden>
+  <div class="modal-camara-caja">
+    <div class="modal-camara-header">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-size: 1.3rem;">🔴</span>
+        <strong id="tituloModalCamara">Cámara en Directo (Captura Oficial)</strong>
+      </div>
+      <button type="button" id="btnCerrarCamara" class="btn-cerrar-modal-camara" title="Cancelar">✕</button>
+    </div>
+
+    <div class="video-contenedor">
+      <video id="videoEnVivo" autoplay playsinline muted></video>
+      <div id="alertaErrorCamara" class="alerta-error-camara" style="display: none;" hidden>
+        No se pudo acceder a la cámara. Por favor permite el acceso a la cámara en tu navegador.
+      </div>
+      <input
+        type="file"
+        id="inputCamaraDispositivo"
+        accept="image/*"
+        capture="environment"
+        style="display: none;"
+      />
+    </div>
+
+    <div class="modal-camara-footer">
+      <button type="button" id="btnCancelarCamara" class="btn-camara-cancelar">
+        Cancelar
+      </button>
+      <div style="display: flex; gap: 8px;">
+        <button type="button" id="btnCámaraNativa" class="btn-camara-cancelar" style="display: none; background: #2563eb; color: #fff;">
+          📱 Abrir cámara del sistema
+        </button>
+        <button type="button" id="btnDispararFoto" class="btn-disparar-foto">
+          <span>📸 Capturar Foto Ahora</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
+  function ajustarAlturaTextarea(el: HTMLTextAreaElement) {
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }
+
+  function inicializarAutoAjusteTextareas() {
+    document.querySelectorAll<HTMLTextAreaElement>(".factura textarea.auto-grow").forEach((ta) => {
+      ajustarAlturaTextarea(ta);
+      ta.addEventListener("input", () => ajustarAlturaTextarea(ta));
+    });
+  }
+
   // Ajusta la factura al tamaño de la pantalla
   function ajustar() {
     const hoja = document.querySelector<HTMLElement>(".factura");
@@ -235,6 +326,10 @@ const columnasCuotas = [
     hoja.style.zoom = String(Math.min(1, escalaAlto, escalaAncho));
   }
 
+  inicializarAutoAjusteTextareas();
   ajustar();
-  window.addEventListener("resize", ajustar);
+  window.addEventListener("resize", () => {
+    document.querySelectorAll<HTMLTextAreaElement>(".factura textarea.auto-grow").forEach(ajustarAlturaTextarea);
+    ajustar();
+  });
 </script>
